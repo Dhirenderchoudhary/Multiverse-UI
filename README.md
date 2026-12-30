@@ -29,10 +29,10 @@ Open [the gallery](http://localhost:3000). Choose a universe and a power, then t
 
 ## Install in a React project
 
-Download the archive from **Documentation** or copy `apps/web/public/multiverse-ui-react.tgz` beside your package manifest. React and React DOM 19 are peer dependencies. pnpm installs the icon and font packages. The package ships ESM, declarations, source and CSS.
+React and React DOM 19 are peer dependencies. The npm package includes ES modules, TypeScript declarations and CSS. Your package manager installs the icon and font packages.
 
 ```sh
-pnpm add ./multiverse-ui-react.tgz
+npm install @multiverse-ui/react
 ```
 
 ```tsx

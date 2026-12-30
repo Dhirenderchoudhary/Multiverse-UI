@@ -20,19 +20,24 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./src/styles.css",
+    "./styles.css": "./dist/styles.css",
     "./effects": {
       "types": "./dist/effects.d.ts",
       "import": "./dist/effects.js"
     }
   },
   "files": [
-    "dist",
-    "src",
+    "dist/*.js",
+    "dist/*.d.ts",
+    "dist/styles.css",
     "LICENSE"
   ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
   "scripts": {
-    "build": "tsup src/index.ts src/effects.ts --format esm --dts --clean --splitting --external react --external react-dom"
+    "build": "tsup src/index.ts src/effects.ts src/styles.css --format esm --dts --clean --minify --splitting --external react --external react-dom"
   },
   "peerDependencies": {
     "react": "^19",

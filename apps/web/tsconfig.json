@@ -5,7 +5,10 @@
     "incremental": true,
     "allowJs": true,
     "isolatedModules": true,
-    "paths": { "@multiverse-ui/react": ["../../packages/ui/src/index.ts"] }
+    "paths": {
+      "@multiverse-ui/react": ["../../packages/ui/src/index.ts"],
+      "@multiverse-ui/react/styles.css": ["../../packages/ui/src/styles.css"]
+    }
   },
   "include": [
     "next-env.d.ts",

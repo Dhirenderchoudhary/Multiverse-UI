@@ -18,7 +18,9 @@ const write = (name, code) => writeFileSync(new URL(name + '.tsx', import.meta.u
 
 export function verify({ snippet, settings, usePrefs }) {
   const styles = new URL(import.meta.resolve('@multiverse-ui/react/styles.css'))
-  for (const match of readFileSync(styles, 'utf8').matchAll(/@import\s*["']([^"']+)["']/g)) {
+  const css = readFileSync(styles, 'utf8')
+  assert(css.includes('.mv-root') && css.includes('.mv-lettering'), 'Missing component styles')
+  for (const match of css.matchAll(/@import\s*["']([^"']+)["']/g)) {
     createRequire(styles).resolve(match[1])
   }
   emit({ x: 0, y: 0 }, { power: 'speed-force' })

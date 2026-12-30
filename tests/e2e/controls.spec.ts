@@ -183,9 +183,7 @@ test.describe('buttons', () => {
     await btn.click()
     await expect(btn).toContainText('Copied!')
     await expect(root.locator('[role=status]')).toHaveText('Copied to clipboard')
-    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-      'pnpm add ./multiverse-ui-react.tgz',
-    )
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('npm install @multiverse-ui/react')
   })
 
   test('like button toggles with count and burst', async () => {

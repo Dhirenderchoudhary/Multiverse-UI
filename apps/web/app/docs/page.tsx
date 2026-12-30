@@ -92,10 +92,11 @@ export default function Docs() {
         <p>Install the React package, import the stylesheet once, and copy a demo into your app.</p>
         <h2 id="Installation">Installation</h2>
         <p>
-          Download the local release and place it beside your project's package.json. Use React and React DOM
-          19. The archive includes TypeScript declarations, source and styles. Your package manager installs
-          Lucide.
+          Use React 19 and React DOM 19. The package includes styles and TypeScript declarations. Your package
+          manager installs the icons and fonts.
         </p>
+        <Code code="npm install @multiverse-ui/react" />
+        <p>For a local install, download the archive into your project and run the command below.</p>
         <a className="action" href="/multiverse-ui-react.tgz" download>
           <Download />
           Download React package

@@ -2,13 +2,13 @@
 
 By [Dhirender Choudhary](https://github.com/Dhirenderchoudhary)
 
-Install the gallery download alongside React 19 and React DOM 19.
+Install the package in a project with React 19 and React DOM 19.
 
 ```sh
-pnpm add ./multiverse-ui-react.tgz
+npm install @multiverse-ui/react
 ```
 
-Import the CSS once in your app. The package includes TypeScript declarations and the source in `src`.
+Import the CSS once in your app. The package includes ES modules, styles and TypeScript declarations.
 
 ```tsx
 'use client'

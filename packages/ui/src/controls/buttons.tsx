@@ -764,7 +764,7 @@ export function DownloadButton({
 }
 
 export function CopyButton({
-  text = 'pnpm add ./multiverse-ui-react.tgz',
+  text = 'npm install @multiverse-ui/react',
   label = 'Copy',
   resetMs = 1600,
   onCopy,

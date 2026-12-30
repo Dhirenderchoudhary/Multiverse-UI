@@ -31,16 +31,11 @@ try {
   run(process.execPath, [process.env.npm_execpath, 'install', '--prefer-offline', '--ignore-scripts'])
 
   const pkg = join(cwd, 'node_modules/@multiverse-ui/react')
-  const source = 'packages/ui/src'
-  const files = (dir) =>
-    readdirSync(dir, { recursive: true, withFileTypes: true })
-      .filter((entry) => entry.isFile())
-      .map((entry) => join(entry.parentPath, entry.name).slice(dir.length + 1))
-      .sort()
-  const names = files(source)
-  assert.deepEqual(files(join(pkg, 'src')), names)
-  for (const name of names) {
-    assert(readFileSync(join(source, name)).equals(readFileSync(join(pkg, 'src', name))), name)
+  assert.deepEqual(readdirSync(pkg).sort(), ['LICENSE', 'README.md', 'dist', 'package.json'])
+  for (const name of readdirSync(join(pkg, 'dist'))) {
+    assert.match(name, /^(?:[\w-]+\.(?:js|d\.ts)|styles\.css)$/, 'Unexpected release file: ' + name)
+    const contents = readFileSync(join(pkg, 'dist', name), 'utf8')
+    assert(!/sourceMappingURL|sourcesContent/.test(contents), 'Source map in ' + name)
   }
   assert(readFileSync('LICENSE').equals(readFileSync(join(pkg, 'LICENSE'))), 'Package license')
 
@@ -69,7 +64,7 @@ try {
     'es2022',
     ...readdirSync(cwd).filter((name) => name.endsWith('.tsx')),
   ])
-  console.log('Package source, license, exports, CSS, examples and server rendering passed.')
+  console.log('Package contents, license, exports, CSS, examples and server rendering passed.')
 } finally {
   rmSync(cwd, { recursive: true, force: true })
 }
