@@ -1,16 +1,25 @@
-# Multiverse UI
+<h1 align="center">
+  <a href="https://multiverse-ui.dhirenderchoudhary.com/">
+    <img src="docs/multiverse-ui.svg" alt="Multiverse UI" width="360">
+  </a>
+</h1>
 
-[Gallery](https://multiverse-ui.dhirenderchoudhary.com/) · [Playground](https://multiverse-ui.dhirenderchoudhary.com/playground) · [Effects](https://multiverse-ui.dhirenderchoudhary.com/effects) · [Docs](https://multiverse-ui.dhirenderchoudhary.com/docs) · [npm](https://www.npmjs.com/package/@multiverse-ui/react)
+<p align="center"><strong>Every interaction has a superpower.</strong></p>
 
-I built Multiverse UI to bring comic book physics to React buttons, sliders, and switches.
+<p align="center">
+  <a href="https://multiverse-ui.dhirenderchoudhary.com/">Gallery</a> ·
+  <a href="https://multiverse-ui.dhirenderchoudhary.com/playground">Playground</a> ·
+  <a href="https://multiverse-ui.dhirenderchoudhary.com/effects">Effects</a> ·
+  <a href="https://multiverse-ui.dhirenderchoudhary.com/docs">Docs</a>
+</p>
 
-[![Multiverse UI. Every interaction has a superpower.](apps/web/public/multiverse-ui.jpg)](https://multiverse-ui.dhirenderchoudhary.com/)
+[![Web Sling, Stone Gauntlet, and Storm Hammer in the Multiverse UI gallery](docs/gallery.png)](https://multiverse-ui.dhirenderchoudhary.com/)
 
-In the [gallery](https://multiverse-ui.dhirenderchoudhary.com/), select **DC**. Type anything in **Discount code**, then click **Absolute Zero**. The checkout freezes and shatters. Your code stays put.
+I built Multiverse UI to bring comic book physics to React. Try **Web Sling** in the [gallery](https://multiverse-ui.dhirenderchoudhary.com/). Pull the slider down, aim, and let go. The arrow keys work too.
 
 ## Add a button to your app
 
-Install the package in a project with React 19 and React DOM 19.
+Install [`@multiverse-ui/react`](https://www.npmjs.com/package/@multiverse-ui/react) in a project with React 19 and React DOM 19.
 
 ```sh
 npm install @multiverse-ui/react
