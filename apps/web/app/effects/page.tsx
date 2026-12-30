@@ -46,9 +46,9 @@ function EffectCard({ index: i, options: o }: { index: number; options: Settings
       gone = false,
       wait = 0
     const draw = (ms: number) => {
-      const w = stage.clientWidth,
-        h = stage.clientHeight,
-        ratio = Math.min(2, devicePixelRatio),
+      const { clientWidth: w, clientHeight: h } = stage
+      if (!w || !h) return
+      const ratio = Math.min(2, devicePixelRatio),
         k = Math.min(1, h / 270)
       for (const [canvas, layer] of layers) {
         if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {

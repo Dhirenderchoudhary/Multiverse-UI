@@ -21,6 +21,21 @@ const drawn = (p: Page, name: string) =>
 
 test.describe('with reduced motion', () => {
   test.use({ contextOptions: { reducedMotion: 'reduce' } })
+  test('a preview can be hidden and shown again without freezing the page', async ({ page: p }) => {
+    const errors: Error[] = []
+    p.on('pageerror', (error) => errors.push(error))
+    await open(p)
+    const shield = p.getByRole('button', { name: 'Play Star Shield' })
+    await expect.poll(() => drawn(p, 'Star Shield')).toBeGreaterThan(0.03)
+    await shield.evaluate(async (el) => {
+      el.style.display = 'none'
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+      el.style.display = ''
+    })
+    await expect.poll(() => drawn(p, 'Star Shield')).toBeGreaterThan(0.03)
+    expect(errors).toEqual([])
+  })
+
   test('every effect shows a still drawing of itself', async ({ page: p }) => {
     await open(p)
     for (const u of Object.keys(names) as (keyof typeof names)[]) {
