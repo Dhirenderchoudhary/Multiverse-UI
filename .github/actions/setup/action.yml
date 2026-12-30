@@ -1,0 +1,13 @@
+name: Install workspace
+description: Use the Node runtime and pnpm version pinned by the project.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+      with:
+        node-version: 22
+        package-manager-cache: false
+    - shell: bash
+      run: |
+        corepack enable
+        pnpm install --frozen-lockfile
