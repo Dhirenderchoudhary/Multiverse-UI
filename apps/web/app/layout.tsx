@@ -5,6 +5,7 @@ import './worlds.css'
 import './arena.css'
 import type { Metadata } from 'next'
 import { Shell } from './Shell'
+import { Analytics } from '@vercel/analytics/next'
 
 const preview = {
   url: '/multiverse-ui.jpg',
@@ -30,6 +31,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <body>
         <Shell>{children}</Shell>
+        <Analytics />
       </body>
     </html>
   )

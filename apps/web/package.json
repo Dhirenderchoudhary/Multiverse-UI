@@ -9,15 +9,16 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource/anton": "6.0.1",
+    "@multiverse-ui/react": "workspace:*",
+    "@tailwindcss/postcss": "^4",
+    "@vercel/analytics": "^2.0.1",
+    "lucide-react": "1.97.0",
+    "motion": "15.0.3",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "@multiverse-ui/react": "workspace:*",
-    "motion": "15.0.3",
-    "lucide-react": "1.97.0",
-    "zustand": "5.1.1",
-    "@fontsource/anton": "6.0.1",
-    "@tailwindcss/postcss": "^4",
-    "tailwindcss": "^4"
+    "tailwindcss": "^4",
+    "zustand": "5.1.1"
   }
 }
