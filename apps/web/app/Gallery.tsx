@@ -13,6 +13,7 @@ import {
   Heart,
   Layers3,
   LayoutGrid,
+  Link2,
   Maximize2,
   Orbit,
   RotateCcw,
@@ -42,7 +43,8 @@ import {
   type Power,
   type EffectOptions,
 } from '@multiverse-ui/react'
-import { GlobalPower, Tool, CopyAction, Modal, Code } from './Common'
+import { GlobalPower, Tool, CopyAction, CopyPrompt, Modal, Code } from './Common'
+import { agentPrompt } from './prompt'
 import { universeKeys, settings, usePrefs, snippet, powers, type Entry } from './state'
 
 const categories = ['All', 'Buttons', 'Inputs', 'Sliders', 'Navigation', 'Feedback', 'Loaders', 'Cards']
@@ -54,9 +56,20 @@ const icons = {
 function PowerLabel({ power }: { power: Power }) {
   const u = universeOf(power)
   const Icon = icons[u][(collections[u] as readonly Power[]).indexOf(power)]
+  const look = { size: 16, strokeWidth: 2.6, color: themes[power].primary }
+  const label = 'Copy icon prompt for ' + themes[power].name
+  function prompt() {
+    const name = Icon.displayName!
+    const code = `import { ${name} } from "lucide-react"
+
+export default function PowerIcon() {
+  return <${name} size={${look.size}} strokeWidth={${look.strokeWidth}} color="${look.color}" aria-hidden="true" />
+}`
+    return agentPrompt(code, { kind: 'icon', name, power, ...look })
+  }
   return (
-    <span className="power-label" style={{ '--tone': themes[power].primary } as CSSProperties}>
-      <Icon strokeWidth={2.6} />
+    <span className="power-label" style={{ '--tone': look.color } as CSSProperties}>
+      <CopyAction label={label} tip={label} icon={<Icon {...look} />} get={prompt} />
       {themes[power].name}
     </span>
   )
@@ -206,6 +219,9 @@ function Demo({ entry, options, expand }: { entry: Entry; options: EffectOptions
             <Maximize2 />
           </Tool>
           <CopyAction get={() => snippet(entry.id, options)} />
+          <CopyPrompt
+            get={() => agentPrompt(snippet(entry.id, options), { kind: 'component', entry, options })}
+          />
         </div>
       </div>
     </article>
@@ -215,6 +231,7 @@ function Expanded({ entry, options, close }: { entry: Entry; options: EffectOpti
   const [compare, toggle] = useState(false)
   const container = useRef<HTMLDivElement>(null)
   const url = '?component=' + entry.id + '&power=' + options.power
+  const code = snippet(entry.id, options)
   const previews = compare
     ? universeKeys.map((universe): EffectOptions => ({
         ...options,
@@ -240,7 +257,7 @@ function Expanded({ entry, options, close }: { entry: Entry; options: EffectOpti
         >
           <RotateCcw />
         </Tool>
-        <CopyAction link label="Share component" get={() => location.origin + '/' + url} />
+        <CopyAction icon={<Link2 />} label="Share component" get={() => location.origin + '/' + url} />
         <Link className="action ml-auto" href={'/playground' + url}>
           Playground ↗
         </Link>
@@ -255,7 +272,7 @@ function Expanded({ entry, options, close }: { entry: Entry; options: EffectOpti
         ))}
       </div>
       <p className="note my-3">{entry.hint}</p>
-      <Code code={snippet(entry.id, options)} />
+      <Code code={code} prompt={() => agentPrompt(code, { kind: 'component', entry, options })} />
     </Modal>
   )
 }

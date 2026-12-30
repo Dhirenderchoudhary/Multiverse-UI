@@ -27,6 +27,8 @@ Open [the gallery](http://localhost:3000). Choose a universe and a power, then t
 - **Playground** edits motion, colors, and audio. Shared links include the configuration. Presets and favorites stay in the browser.
 - **Documentation** covers npm installation, component props and usage examples.
 
+Choose **Copy prompt** beside **Copy code** to give a coding agent the example and instructions to recreate it. Component prompts include a **Playground** link with the current settings. For the icon alone, select the icon beside the power name on a gallery card.
+
 ## Install in a React project
 
 React and React DOM 19 are peer dependencies. The npm package includes ES modules, TypeScript declarations and CSS. Your package manager installs the icon and font packages.

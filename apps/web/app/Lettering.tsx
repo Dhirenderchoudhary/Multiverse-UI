@@ -1,8 +1,9 @@
 'use client'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
-import { Check, CodeXml, Copy, Download, RotateCcw } from 'lucide-react'
+import { useState, type CSSProperties } from 'react'
+import { CodeXml, Download, RotateCcw } from 'lucide-react'
 import { ComicWord, wordCode, wordSvg, words, type EffectOptions, type Word } from '@multiverse-ui/react'
-import { Tool } from './Common'
+import { CopyAction, CopyPrompt, Tool } from './Common'
+import { agentPrompt } from './prompt'
 import './lettering.css'
 
 const swatches = [
@@ -24,32 +25,6 @@ const langs = [
 ] as const
 type Look = { color?: string; size: number; speed: number }
 
-function CopyTool({ label, get, children }: { label: string; get: () => string; children: ReactNode }) {
-  const [status, update] = useState('')
-  const timer = useRef(0)
-  useEffect(() => () => clearTimeout(timer.current), [])
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(get())
-      update('Copied!')
-    } catch {
-      update('Copy failed')
-    }
-    clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => update(''), 1600)
-  }
-  return (
-    <Tool label={label} onClick={copy}>
-      {status === 'Copied!' ? <Check className="pop" /> : children}
-      {status && (
-        <span role="status" className="copied">
-          {status}
-        </span>
-      )}
-    </Tool>
-  )
-}
-
 function Card({
   word,
   look,
@@ -67,6 +42,7 @@ function Card({
       '</title>',
       `</title><style>.mv-lettering-svg{--mv-lettering-speed:${look.speed}}${process.env.MV_LETTERING_MOTION}</style>`,
     )
+  const code = () => wordCode(word, look, effects)
   function download() {
     const url = URL.createObjectURL(new Blob([svg()], { type: 'image/svg+xml' }))
     Object.assign(document.createElement('a'), { href: url, download: `${word.id}.svg` }).click()
@@ -95,15 +71,12 @@ function Card({
           <Tool label={'Replay ' + word.text} onClick={() => replay(play + 1)}>
             <RotateCcw />
           </Tool>
-          <CopyTool label="Copy SVG" get={svg}>
-            <Copy />
-          </CopyTool>
+          <CopyAction label="Copy SVG" get={svg} />
           <Tool label="Download SVG" onClick={download}>
             <Download />
           </Tool>
-          <CopyTool label="Copy component code" get={() => wordCode(word, look, effects)}>
-            <CodeXml />
-          </CopyTool>
+          <CopyAction label="Copy component code" icon={<CodeXml />} get={code} />
+          <CopyPrompt get={() => agentPrompt(code(), { kind: 'lettering', word, ...look, effects })} />
         </div>
       </div>
     </article>

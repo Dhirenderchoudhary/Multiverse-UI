@@ -53,3 +53,6 @@ export function encode(c: Config) {
   if (!c.options.chaos) params.set('chaos', '')
   return params.toString()
 }
+export function playgroundUrl(c: Config) {
+  return location.origin + '/playground?' + encode(c)
+}

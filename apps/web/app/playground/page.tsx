@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useState, useRef } from 'react'
-import { Download, Dices, Maximize2, RotateCcw, Save, X, Trash2 } from 'lucide-react'
+import { Download, Dices, Link2, Maximize2, RotateCcw, Save, X, Trash2 } from 'lucide-react'
 import {
   components,
   collections,
@@ -14,8 +14,9 @@ import {
   type Settings,
 } from '@multiverse-ui/react'
 import { powers, usePrefs, settings, snippet, universeKeys } from '../state'
-import { Code, CopyAction, Tool, Modal } from '../Common'
-import { sliders, sliderKeys, configure, encode, type Config } from './config'
+import { Code, CopyAction, CopyPrompt, Tool, Modal } from '../Common'
+import { agentPrompt } from '../prompt'
+import { sliders, sliderKeys, configure, encode, playgroundUrl, type Config } from './config'
 import './play.css'
 
 function pick<T>(items: readonly T[]) {
@@ -142,7 +143,7 @@ export default function Playground() {
             <Dices />
             Randomize
           </Tool>
-          <CopyAction link text label="Share" get={() => location.origin + '/playground?' + encode(c)} />
+          <CopyAction icon={<Link2 />} text label="Share" get={() => playgroundUrl(c)} />
           <a download={component + '.json'} className="action" href={download}>
             <Download />
             JSON
@@ -307,7 +308,13 @@ export default function Playground() {
             <p className="note">
               {entry.hint} · {themes[o.power].name}
             </p>
-            <CopyAction text get={() => code} />
+            <div className="tools">
+              <CopyAction text get={() => code} />
+              <CopyPrompt
+                text
+                get={() => agentPrompt(code, { kind: 'component', entry, options: o, background })}
+              />
+            </div>
           </div>
           <Code code={code} />
         </div>

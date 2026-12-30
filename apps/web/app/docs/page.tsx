@@ -3,6 +3,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { components, PowerComponent, resolve } from '@multiverse-ui/react'
 import { Code, GlobalPower } from '../Common'
+import { agentPrompt } from '../prompt'
 import { settings, snippet, usePrefs } from '../state'
 import propMap from './component-props.json'
 import './docs.css'
@@ -65,7 +66,8 @@ export default function Docs() {
   const s = usePrefs()
   const [index, choose] = useState(0)
   const entry = components[index],
-    o = settings(s, index)
+    o = settings(s, index),
+    code = snippet(entry.id, o)
   return (
     <section className="documentation">
       <aside>
@@ -116,7 +118,7 @@ export default function Docs() {
         <div className="stage">
           <PowerComponent key={entry.id} id={entry.id} {...o} />
         </div>
-        <Code code={snippet(entry.id, o)} />
+        <Code code={code} prompt={() => agentPrompt(code, { kind: 'component', entry, options: o })} />
         <h3 className="font-bold">{entry.name} props</h3>
         <p>
           {index < 3 ? (
