@@ -90,7 +90,7 @@ export function universeOf(power: Power): Universe {
 }
 export function resolve(options: EffectOptions = {}): Settings {
   const power = options.power ?? collections[options.universe ?? 'marvel'][0]
-  const { name, tilt, ...character } = themes[power]
+  const { name: _name, tilt: _tilt, ...character } = themes[power]
   return {
     ...character,
     particles: 32,

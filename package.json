@@ -7,6 +7,7 @@
     "build": "pnpm release && pnpm --filter web build",
     "release": "node scripts/props.mjs && pnpm --filter @multiverse-ui/react build && pnpm --filter @multiverse-ui/react pack --out apps/web/public/multiverse-ui-react.tgz",
     "typecheck": "node scripts/props.mjs && tsc --noEmit --noUnusedLocals --noUnusedParameters && pnpm --filter web typecheck",
+    "lint": "oxlint --deny-warnings",
     "format:check": "prettier --check .",
     "test": "vitest run tests/unit",
     "e2e": "playwright test",
@@ -17,6 +18,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "oxlint": "1.100.0",
     "prettier": "3.10.3",
     "typescript": "~5.9.3",
     "vitest": "5.1.2"
