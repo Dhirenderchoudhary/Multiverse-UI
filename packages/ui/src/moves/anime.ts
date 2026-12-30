@@ -1,6 +1,7 @@
 import type { Move, Pose } from './engine'
+import type { PowerOf } from '../powers'
 
-export const anime: Record<string, Move> = {
+export const anime: Record<PowerOf<'anime'>, Move> = {
   // Splits into shadow clones that dash both ways, then they slam back into one.
   chakra: () => ({
     hit: 235,

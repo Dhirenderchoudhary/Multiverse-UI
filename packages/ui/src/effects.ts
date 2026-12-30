@@ -1,4 +1,6 @@
 import { sound } from './audio'
+import { specs } from './powers'
+import type { Mode } from './powers/spec'
 import { resolve } from './themes'
 import { move } from './physics'
 import { pull, ribbon, type Trail } from './render/trail'
@@ -8,7 +10,7 @@ import type { Shout } from './render/word'
 export type { Gesture, EffectOptions, Power, Settings, Universe } from './types'
 export { resolve, collections, themes } from './themes'
 
-const groups = {
+const groups: Record<Universe, () => Promise<Record<string, Paint>>> = {
   marvel: () => import('./render/marvel').then((m) => m.marvel),
   dc: () => import('./render/dc').then((m) => m.dc),
   anime: () => import('./render/anime').then((m) => m.anime),
@@ -30,51 +32,6 @@ const tools = () =>
     ink = a
     word = b
   })
-type Mode =
-  'smoke' | 'stone' | 'spark' | 'flame' | 'chip' | 'bubble' | 'ink' | 'dust' | 'star' | 'confetti' | 'leaf'
-const modes: Record<Power, Mode> = {
-  'arc-reactor': 'spark',
-  'thunder-god': 'star',
-  'web-slinger': 'ink',
-  'mystic-portal': 'spark',
-  'gamma-rage': 'stone',
-  vibranium: 'chip',
-  'chaos-magic': 'flame',
-  'cosmic-infinity': 'dust',
-  symbiote: 'ink',
-  'star-shield': 'star',
-  'adamantium-claws': 'spark',
-  'quantum-shrink': 'dust',
-  'hellfire-rider': 'flame',
-  'dark-vigilante': 'smoke',
-  'solar-strength': 'flame',
-  'speed-force': 'spark',
-  'emerald-constructs': 'chip',
-  'amazon-warrior': 'star',
-  'ocean-king': 'bubble',
-  'chaos-carnival': 'confetti',
-  'cosmic-tyrant': 'stone',
-  'absolute-zero': 'chip',
-  'poison-garden': 'leaf',
-  'emerald-archer': 'spark',
-  'fear-toxin': 'smoke',
-  chakra: 'smoke',
-  'dragon-ball': 'flame',
-  'jujutsu-kaisen': 'ink',
-  'demon-slayer': 'leaf',
-  'one-piece': 'smoke',
-  'attack-on-titan': 'stone',
-  bleach: 'ink',
-  'solo-leveling': 'dust',
-  'my-hero-academia': 'star',
-  'chainsaw-man': 'spark',
-  'hunter-x-hunter': 'chip',
-  'classic-anime': 'confetti',
-  'one-punch-man': 'stone',
-  jojo: 'star',
-  'fullmetal-alchemist': 'chip',
-  'sailor-moon': 'star',
-}
 type Particle = {
   x: number
   y: number
@@ -438,7 +395,7 @@ function spawn(g: Gesture, s: Settings, speak: boolean) {
     s.radius * factor * Math.sqrt(s.intensity) * (1 + Math.min(1, (g.held || 0) / 1400) * 0.4 + speed * 0.08),
   )
   const seed = Math.random() * 7 + 0.1
-  const mode = modes[s.power]
+  const mode = specs[s.power].particle
   const box: [number, number] = g.box ? [g.box[0] / 2, g.box[1] / 2] : [26, 20]
   const b: Burst = {
     g,

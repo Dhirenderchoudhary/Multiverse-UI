@@ -1,0 +1,183 @@
+.mv-root:is(
+    [data-power='arc-reactor'],
+    [data-power='thunder-god'],
+    [data-power='speed-force'],
+    [data-power='dragon-ball'],
+    [data-power='chakra'],
+    [data-power='hunter-x-hunter'],
+    [data-power='classic-anime']
+  )
+  :is(
+    .mv-check-box:has(input:checked),
+    .mv-radio-opt:has(input:checked) .mv-radio-dot,
+    .mv-star[data-on] svg,
+    .mv-vol-bars i[data-on],
+    .mv-dual-fill,
+    .mv-pw-meter i[data-on]
+  ) {
+  filter: drop-shadow(0 0 3px var(--p1)) drop-shadow(0 0 8px var(--p2));
+}
+.mv-root:is(
+    [data-power='arc-reactor'],
+    [data-power='thunder-god'],
+    [data-power='speed-force'],
+    [data-power='dragon-ball'],
+    [data-power='chakra'],
+    [data-power='hunter-x-hunter'],
+    [data-power='classic-anime']
+  )
+  .mv-cp-hue::-webkit-slider-thumb {
+  box-shadow:
+    1.5px 2px 0 var(--cast),
+    0 0 9px var(--p1);
+}
+.mv-root:is(
+    [data-power='demon-slayer'],
+    [data-power='chainsaw-man'],
+    [data-power='jujutsu-kaisen'],
+    [data-power='bleach'],
+    [data-power='one-piece'],
+    [data-power='amazon-warrior'],
+    [data-power='dark-vigilante'],
+    [data-power='attack-on-titan']
+  )
+  .mv-check-box {
+  border-radius: 9px 4px 10px 5px;
+}
+.mv-root:is(
+    [data-power='demon-slayer'],
+    [data-power='chainsaw-man'],
+    [data-power='jujutsu-kaisen'],
+    [data-power='bleach'],
+    [data-power='one-piece'],
+    [data-power='amazon-warrior'],
+    [data-power='dark-vigilante'],
+    [data-power='attack-on-titan']
+  )
+  .mv-check-box:has(input:checked) {
+  rotate: -4deg;
+}
+.mv-root:is(
+    [data-power='demon-slayer'],
+    [data-power='chainsaw-man'],
+    [data-power='jujutsu-kaisen'],
+    [data-power='bleach'],
+    [data-power='one-piece'],
+    [data-power='amazon-warrior'],
+    [data-power='dark-vigilante'],
+    [data-power='attack-on-titan']
+  )
+  .mv-dual-fill {
+  background: repeating-linear-gradient(115deg, var(--p1) 0 8px, var(--p2) 8px 16px);
+}
+.mv-root:is(
+    [data-power='demon-slayer'],
+    [data-power='chainsaw-man'],
+    [data-power='jujutsu-kaisen'],
+    [data-power='bleach'],
+    [data-power='one-piece'],
+    [data-power='amazon-warrior'],
+    [data-power='dark-vigilante'],
+    [data-power='attack-on-titan']
+  )
+  .mv-radio-opt {
+  border-radius: 7px;
+  transform: skewX(-6deg);
+}
+.mv-root:is(
+    [data-power='demon-slayer'],
+    [data-power='chainsaw-man'],
+    [data-power='jujutsu-kaisen'],
+    [data-power='bleach'],
+    [data-power='one-piece'],
+    [data-power='amazon-warrior'],
+    [data-power='dark-vigilante'],
+    [data-power='attack-on-titan']
+  )
+  .mv-radio-opt
+  > * {
+  transform: skewX(6deg);
+}
+.mv-root:is(
+    [data-power='cosmic-infinity'],
+    [data-power='cosmic-tyrant'],
+    [data-power='chaos-magic'],
+    [data-power='mystic-portal'],
+    [data-power='symbiote'],
+    [data-power='solo-leveling'],
+    [data-power='chaos-carnival']
+  )
+  .mv-check-box::after {
+  animation-name: mvf-twinkle;
+  animation-duration: 1.1s;
+  animation-iteration-count: infinite;
+}
+.mv-root:is(
+    [data-power='cosmic-infinity'],
+    [data-power='cosmic-tyrant'],
+    [data-power='chaos-magic'],
+    [data-power='mystic-portal'],
+    [data-power='symbiote'],
+    [data-power='solo-leveling'],
+    [data-power='chaos-carnival']
+  )
+  :is(.mv-otp-row input[data-filled], .mv-ms-chips li, .mv-cp-chip) {
+  box-shadow:
+    var(--hard),
+    0 0 7px color-mix(in srgb, var(--p2) 45%, transparent);
+}
+.mv-root:is(
+    [data-power='gamma-rage'],
+    [data-power='vibranium'],
+    [data-power='solar-strength'],
+    [data-power='emerald-constructs'],
+    [data-power='ocean-king'],
+    [data-power='my-hero-academia'],
+    [data-power='web-slinger']
+  )
+  :is(
+    .mv-dd-btn,
+    .mv-date-btn,
+    .mv-ms-box,
+    .mv-search-field,
+    .mv-step-num,
+    .mv-bright-panel,
+    .mv-drop-zone,
+    .mv-text-input,
+    .mv-pw-field input,
+    .mv-area textarea,
+    .mv-cp-pad
+  ) {
+  box-shadow: 3px 4px 0 var(--cast);
+}
+.mv-root:is(
+    [data-power='gamma-rage'],
+    [data-power='vibranium'],
+    [data-power='solar-strength'],
+    [data-power='emerald-constructs'],
+    [data-power='ocean-king'],
+    [data-power='my-hero-academia'],
+    [data-power='web-slinger']
+  )
+  :is(.mv-list, .mv-cal, .mv-search-list) {
+  transition-timing-function: steps(3, end);
+}
+.mv-root[data-power='chakra'] .mv-check-box:has(input:checked) .mv-check-tick {
+  animation-timing-function: steps(3);
+}
+.mv-root[data-power='speed-force'] :is(.mv-dual-tip, .mv-step-pop, .mv-search-list li) {
+  animation-duration: 0.3s;
+}
+.mv-root[data-power='gamma-rage']
+  :is(.mv-check-box:hover, .mv-star:hover svg, .mv-dd-btn:hover, .mv-date-btn:hover) {
+  animation: mvf-shake 0.35s linear 2;
+}
+.mv-root[data-power='web-slinger'] .mv-dual-fill {
+  background:
+    repeating-radial-gradient(circle, #0000 0 2.6px, #ffffff33 2.6px 3.6px),
+    linear-gradient(90deg, var(--p1), var(--p2));
+}
+.mv-root[data-power='dragon-ball'] .mv-star[data-on] svg {
+  fill: #ffe82c;
+  filter: drop-shadow(0 0 6px #ffe82c99);
+}

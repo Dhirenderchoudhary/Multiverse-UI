@@ -1,4 +1,5 @@
-import type { Power, Gesture, Settings } from './types'
+import { specs } from './powers'
+import type { Gesture, Settings } from './types'
 
 /** body: wave, start Hz, end Hz, seconds, level. */
 type Body = readonly [OscillatorType, number, number, number, number]
@@ -128,49 +129,6 @@ const recipes = {
   },
 } as const satisfies Record<string, Recipe>
 export type Cue = keyof typeof recipes
-const voices: Record<Power, Cue> = {
-  'arc-reactor': 'beam',
-  'web-slinger': 'whoosh',
-  'thunder-god': 'zap',
-  'gamma-rage': 'boom',
-  'mystic-portal': 'portal',
-  vibranium: 'clang',
-  'chaos-magic': 'portal',
-  'cosmic-infinity': 'snap',
-  symbiote: 'splash',
-  'star-shield': 'clang',
-  'adamantium-claws': 'slash',
-  'quantum-shrink': 'boing',
-  'hellfire-rider': 'boom',
-  'dark-vigilante': 'thud',
-  'solar-strength': 'boom',
-  'speed-force': 'zap',
-  'emerald-constructs': 'clang',
-  'amazon-warrior': 'slash',
-  'ocean-king': 'splash',
-  'chaos-carnival': 'boing',
-  'cosmic-tyrant': 'boom',
-  'absolute-zero': 'sparkle',
-  'poison-garden': 'whoosh',
-  'emerald-archer': 'thud',
-  'fear-toxin': 'dust',
-  chakra: 'pop',
-  'dragon-ball': 'boom',
-  'jujutsu-kaisen': 'thud',
-  'demon-slayer': 'splash',
-  'one-piece': 'boing',
-  'attack-on-titan': 'slash',
-  bleach: 'slash',
-  'solo-leveling': 'portal',
-  'my-hero-academia': 'boom',
-  'chainsaw-man': 'saw',
-  'hunter-x-hunter': 'zap',
-  'classic-anime': 'sparkle',
-  'one-punch-man': 'boom',
-  jojo: 'thud',
-  'fullmetal-alchemist': 'zap',
-  'sailor-moon': 'sparkle',
-}
 type Desk = { ctx: AudioContext; out: AudioNode; room: AudioNode; grit: AudioBuffer }
 let desk: Desk | undefined,
   last = 0
@@ -267,5 +225,5 @@ export function sound(s: Settings, g: Gesture) {
   if (g.phase === 'charge') play('rise', s.volume * 0.7, 1)
   else if (g.phase === 'change') play('pop', s.volume * 0.35, 0.8 + (g.x / innerWidth) * 0.9)
   // Every hit in a combo climbs a little in pitch.
-  else play(voices[s.power], s.volume * 1.4, 1 + 0.07 * Math.max(0, (g.combo || 1) - 1))
+  else play(specs[s.power].sound, s.volume * 1.4, 1 + 0.07 * Math.max(0, (g.combo || 1) - 1))
 }

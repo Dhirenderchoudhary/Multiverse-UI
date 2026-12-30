@@ -1,0 +1,98 @@
+.mv-party {
+  position: relative;
+  width: clamp(215px, 19vw, 300px);
+  max-width: 100%;
+  height: 140px;
+  display: grid;
+  place-items: center;
+  --mv-a: var(--p1);
+  --mv-b: var(--p2);
+  --mv-k: var(--k);
+}
+.mv-party-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.mv-party-burst {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  font: italic 900 46px/1 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--p2);
+  rotate: var(--mv-tilt, -7deg);
+  text-shadow:
+    3px 3px 0 var(--cast),
+    -1.5px -1.5px 0 var(--cast),
+    1.5px -1.5px 0 var(--cast),
+    -1.5px 1.5px 0 var(--cast);
+}
+.mv-party-btn {
+  position: relative;
+  z-index: 1;
+}
+
+.mv-count {
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+}
+.mv-count-label {
+  font: 800 11px/1 var(--mv-face, 'DM Sans Variable', system-ui, sans-serif);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--k) 55%, var(--sf));
+}
+.mv-count-num {
+  font: italic 900 46px/1 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  letter-spacing: 0.02em;
+  transition:
+    scale 0.15s ease,
+    rotate 0.15s ease;
+}
+.mv-count-digits {
+  display: inline-flex;
+  align-items: flex-start;
+}
+.mv-count-col {
+  display: block;
+  height: 1.15em;
+  overflow: visible clip;
+}
+.mv-count-col > span {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d, 0) * -10%));
+  transition: transform 0.5s cubic-bezier(0.25, 1.4, 0.35, 1);
+}
+/* A narrow 1 leans on what follows it, so "1,280" reads as one number. */
+.mv-count-col i {
+  display: block;
+  text-align: end;
+  height: 1.15em;
+  line-height: 1.15;
+  font-style: italic;
+}
+.mv-count-sep {
+  display: block;
+}
+.mv-count-btns {
+  display: flex;
+  gap: 8px;
+}
+.mv-count-btns button {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+.mv-count-btns button:first-child {
+  width: 38px;
+  padding: 0;
+}

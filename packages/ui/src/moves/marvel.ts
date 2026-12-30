@@ -1,6 +1,7 @@
 import type { Move, Pose } from './engine'
+import type { PowerOf } from '../powers'
 
-export const marvel: Record<string, Move> = {
+export const marvel: Record<PowerOf<'marvel'>, Move> = {
   // Charges until it is nearly white, fires to the right, and is shoved left by its own shot.
   'arc-reactor': () => ({
     hit: 190,
