@@ -1,0 +1,401 @@
+.mv-lettering-bg,
+.mv-lettering-l {
+  transform-box: fill-box;
+  transform-origin: 50% 50%;
+  animation: var(--mv-lettering-b) calc(var(--mv-lettering-d) / var(--mv-lettering-speed, 1))
+    var(--mv-lettering-e, cubic-bezier(0.2, 1.3, 0.4, 1)) both;
+}
+.mv-lettering-l {
+  animation-name: var(--mv-lettering-l);
+  animation-delay: calc((80ms + var(--i, 0) * var(--mv-lettering-st, 55ms)) / var(--mv-lettering-speed, 1));
+}
+
+.mv-lettering-svg[data-motion='pop'] {
+  --mv-lettering-l: mv-lettering-pop;
+  --mv-lettering-b: mv-lettering-burst;
+  --mv-lettering-d: 650ms;
+}
+.mv-lettering-svg[data-motion='slam'] {
+  --mv-lettering-l: mv-lettering-slam;
+  --mv-lettering-b: mv-lettering-thump;
+  --mv-lettering-d: 620ms;
+  --mv-lettering-st: 40ms;
+}
+.mv-lettering-svg[data-motion='zip'] {
+  --mv-lettering-l: mv-lettering-zip;
+  --mv-lettering-b: mv-lettering-streak;
+  --mv-lettering-d: 620ms;
+  --mv-lettering-st: 45ms;
+  --mv-lettering-e: cubic-bezier(0.15, 0.9, 0.3, 1);
+}
+.mv-lettering-svg[data-motion='zip'] .mv-lettering-bg {
+  transform-origin: 100% 50%;
+}
+.mv-lettering-svg[data-motion='slash'] {
+  --mv-lettering-l: mv-lettering-cut;
+  --mv-lettering-b: mv-lettering-sweep;
+  --mv-lettering-d: 560ms;
+  --mv-lettering-st: 30ms;
+  --mv-lettering-e: cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.mv-lettering-svg[data-motion='slash'] .mv-lettering-bg {
+  transform-origin: 0 100%;
+}
+.mv-lettering-svg[data-motion='zap'] {
+  --mv-lettering-l: mv-lettering-zap;
+  --mv-lettering-b: mv-lettering-flicker;
+  --mv-lettering-d: 900ms;
+  --mv-lettering-st: 35ms;
+  --mv-lettering-e: linear;
+}
+.mv-lettering-svg[data-motion='rumble'] {
+  --mv-lettering-l: mv-lettering-rumble;
+  --mv-lettering-b: mv-lettering-throb;
+  --mv-lettering-d: 1400ms;
+  --mv-lettering-st: 90ms;
+  --mv-lettering-e: ease-out;
+}
+.mv-lettering-svg[data-motion='twinkle'] {
+  --mv-lettering-l: mv-lettering-twinkle;
+  --mv-lettering-b: mv-lettering-glint;
+  --mv-lettering-d: 800ms;
+  --mv-lettering-st: 80ms;
+}
+.mv-lettering-svg[data-motion='shake'] {
+  --mv-lettering-l: mv-lettering-jolt;
+  --mv-lettering-b: mv-lettering-quake;
+  --mv-lettering-d: 780ms;
+  --mv-lettering-st: 25ms;
+  --mv-lettering-e: ease-out;
+}
+.mv-lettering-svg[data-motion='stretch'] {
+  --mv-lettering-l: mv-lettering-stretch;
+  --mv-lettering-b: mv-lettering-boing;
+  --mv-lettering-d: 850ms;
+  --mv-lettering-st: 60ms;
+  --mv-lettering-e: ease-out;
+}
+.mv-lettering-svg[data-motion='spin'] {
+  --mv-lettering-l: mv-lettering-spin;
+  --mv-lettering-b: mv-lettering-whirl;
+  --mv-lettering-d: 800ms;
+  --mv-lettering-st: 50ms;
+}
+
+@keyframes mv-lettering-pop {
+  0% {
+    transform: scale(0) rotate(-14deg);
+  }
+  60% {
+    transform: scale(1.25) rotate(4deg);
+  }
+  80% {
+    transform: scale(0.94);
+  }
+}
+@keyframes mv-lettering-burst {
+  0% {
+    transform: scale(0.2) rotate(-25deg);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.12) rotate(4deg);
+    opacity: 1;
+  }
+}
+@keyframes mv-lettering-slam {
+  0% {
+    transform: translateY(-130%) scale(1.5);
+    opacity: 0;
+  }
+  45% {
+    transform: scale(1.15, 0.72);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(0.92, 1.1);
+  }
+}
+@keyframes mv-lettering-thump {
+  0%,
+  30% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+  62% {
+    transform: scale(0.96) rotate(-2deg);
+  }
+  76% {
+    transform: rotate(1.5deg);
+  }
+}
+@keyframes mv-lettering-zip {
+  0% {
+    transform: translateX(-220%) skewX(-35deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateX(12%) skewX(12deg);
+    opacity: 1;
+  }
+  80% {
+    transform: translateX(-4%) skewX(-4deg);
+  }
+}
+@keyframes mv-lettering-streak {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  70% {
+    transform: scaleX(1.06);
+  }
+}
+@keyframes mv-lettering-cut {
+  0% {
+    transform: translate(-30%, 25%) rotate(-10deg);
+    opacity: 0;
+  }
+  45% {
+    transform: translate(6%, -5%);
+    opacity: 1;
+  }
+  65% {
+    transform: none;
+  }
+  78% {
+    transform: translate(3%, -3%) rotate(2deg);
+  }
+}
+@keyframes mv-lettering-sweep {
+  0% {
+    transform: rotate(-40deg) scale(0.3);
+    opacity: 0;
+  }
+  35% {
+    opacity: 1;
+  }
+}
+@keyframes mv-lettering-zap {
+  0% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  20% {
+    transform: translate(3%, -2%) scale(1.1);
+    opacity: 0.2;
+  }
+  30% {
+    transform: translate(-3%, 2%);
+    opacity: 1;
+  }
+  45% {
+    opacity: 0.4;
+  }
+  55% {
+    transform: translate(2%, 1%) scale(1.05);
+    opacity: 1;
+  }
+}
+@keyframes mv-lettering-flicker {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  25% {
+    opacity: 0.3;
+  }
+  35% {
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.02);
+    opacity: 0.6;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@keyframes mv-lettering-rumble {
+  0% {
+    transform: translateY(40%) scale(0.6);
+    opacity: 0;
+  }
+  15% {
+    transform: none;
+    opacity: 1;
+  }
+  20%,
+  40%,
+  60%,
+  80% {
+    transform: translate(-2%, 1.5%) rotate(-1.5deg);
+  }
+  30%,
+  50%,
+  70%,
+  90% {
+    transform: translate(2%, -1.5%) rotate(1.5deg);
+  }
+}
+@keyframes mv-lettering-throb {
+  0% {
+    transform: scale(0.7);
+    opacity: 0;
+  }
+  20% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  35%,
+  65% {
+    transform: scale(0.98);
+  }
+  50%,
+  80% {
+    transform: scale(1.04);
+  }
+}
+@keyframes mv-lettering-twinkle {
+  0% {
+    transform: scale(0) rotate(-30deg);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.2) rotate(8deg);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(0.95);
+  }
+}
+@keyframes mv-lettering-glint {
+  0% {
+    transform: scale(0.5) rotate(-20deg);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+  70% {
+    transform: scale(0.98) rotate(2deg);
+  }
+}
+@keyframes mv-lettering-jolt {
+  0% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  25% {
+    transform: scale(0.95);
+    opacity: 1;
+  }
+  35% {
+    transform: translateX(-6%) rotate(-3deg);
+  }
+  45% {
+    transform: translateX(5%) rotate(3deg);
+  }
+  55% {
+    transform: translateX(-4%);
+  }
+  65% {
+    transform: translateX(3%);
+  }
+  75% {
+    transform: translateX(-1.5%);
+  }
+}
+@keyframes mv-lettering-quake {
+  0% {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  40% {
+    transform: translateX(-3%) rotate(-2deg);
+  }
+  50% {
+    transform: translateX(3%) rotate(2deg);
+  }
+  60% {
+    transform: translateX(-2%);
+  }
+  70% {
+    transform: translateX(1%);
+  }
+}
+@keyframes mv-lettering-stretch {
+  0% {
+    transform: scale(0.2, 1.8);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.35, 0.7);
+    opacity: 1;
+  }
+  55% {
+    transform: scale(0.88, 1.15);
+  }
+  75% {
+    transform: scale(1.06, 0.95);
+  }
+}
+@keyframes mv-lettering-boing {
+  0% {
+    transform: scale(1.5, 0.2);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(0.9, 1.12);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1.05, 0.96);
+  }
+}
+@keyframes mv-lettering-spin {
+  0% {
+    transform: rotate(-200deg) scale(0);
+    opacity: 0;
+  }
+  70% {
+    transform: rotate(10deg) scale(1.12);
+    opacity: 1;
+  }
+}
+@keyframes mv-lettering-whirl {
+  0% {
+    transform: rotate(140deg) scale(0.2);
+    opacity: 0;
+  }
+  70% {
+    transform: rotate(-6deg) scale(1.05);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mv-lettering-svg * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
