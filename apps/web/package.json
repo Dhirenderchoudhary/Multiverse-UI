@@ -1,0 +1,23 @@
+{
+  "name": "web",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev",
+    "start": "next start",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "@multiverse-ui/react": "workspace:*",
+    "motion": "15.0.3",
+    "lucide-react": "1.97.0",
+    "zustand": "5.1.1",
+    "@fontsource/anton": "6.0.1",
+    "@tailwindcss/postcss": "^4",
+    "tailwindcss": "^4"
+  }
+}

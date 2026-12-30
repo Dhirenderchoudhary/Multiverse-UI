@@ -1,0 +1,51 @@
+{
+  "name": "@multiverse-ui/react",
+  "version": "1.0.0",
+  "description": "Interactive React controls, procedural visual effects and animated SVG lettering.",
+  "author": "Dhirender Choudhary (https://github.com/Dhirenderchoudhary)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Dhirenderchoudhary/Multiverse-UI.git",
+    "directory": "packages/ui"
+  },
+  "homepage": "https://github.com/Dhirenderchoudhary/Multiverse-UI#readme",
+  "bugs": "https://github.com/Dhirenderchoudhary/Multiverse-UI/issues",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./styles.css": "./src/styles.css",
+    "./effects": {
+      "types": "./dist/effects.d.ts",
+      "import": "./dist/effects.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts src/effects.ts --format esm --dts --clean --splitting --external react --external react-dom"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "dependencies": {
+    "lucide-react": "1.97.0",
+    "@fontsource-variable/dm-sans": "6.0.1",
+    "@fontsource/barlow-condensed": "6.0.1",
+    "@fontsource/teko": "6.0.0",
+    "@fontsource/bangers": "6.0.1"
+  },
+  "devDependencies": {
+    "tsup": "9.0.0"
+  }
+}
