@@ -701,6 +701,7 @@ test.describe('feedback', () => {
   test('success toast dismisses and swipes away', async () => {
     const root = demo('success-toast')
     const toast = root.locator('.mv-toast')
+    await root.getByRole('button', { name: 'Save hero' }).click()
     await expect(toast).toBeVisible()
     await expect(toast).toContainText('Saved!')
     await root.getByRole('button', { name: 'Dismiss' }).click()
@@ -717,6 +718,7 @@ test.describe('feedback', () => {
 
   test('error toast retries and reopens', async () => {
     const root = demo('error-toast')
+    await root.getByRole('button', { name: 'Open portal' }).click()
     await expect(root.locator('[role=alert] .mv-toast')).toBeVisible()
     await expect(root.locator('[role=alert] .mv-toast')).toContainText('Mission failed')
     await root.getByRole('button', { name: 'Retry' }).click()
