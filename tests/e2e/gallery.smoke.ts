@@ -1,0 +1,43 @@
+import { test, expect } from '@playwright/test'
+
+test('gallery, controls, popovers, lettering, shared links and docs', async ({ page, browserName }) => {
+  const phone = browserName === 'webkit'
+  const errors: string[] = []
+  page.on('pageerror', (err) => errors.push(err.message))
+  await page.goto('/')
+  await page.locator('html[data-off=false]').waitFor()
+  await expect(page.locator('.demo')).toHaveCount(68)
+  for (const u of ['DC', 'Anime', 'Marvel']) {
+    const selector = page.getByRole('button', { name: u, exact: true })
+    if (phone) await selector.tap()
+    else await selector.click()
+    await expect(selector).toHaveAttribute('aria-pressed', 'true')
+    await page.locator('button.mv-activate').click()
+    const toggle = page.getByRole('switch', { name: 'Toggle power' })
+    const before = await toggle.isChecked()
+    if (phone) await toggle.tap()
+    else await toggle.press('Space')
+    await expect(toggle).toBeChecked({ checked: !before })
+  }
+  const range = page.locator('[data-id=range-slider] input')
+  await range.press('ArrowRight')
+  await expect(range).toHaveValue('73')
+  const panel = page.locator('.mv-bell-panel')
+  await page.locator('.mv-bell-btn').click()
+  await expect(panel).toBeVisible()
+  await panel.getByText('Mark all read').click()
+  await expect(page.locator('.mv-bell-btn')).toHaveAccessibleName('Notifications, 0 unread')
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeHidden()
+  await expect(page.locator('canvas[data-multiverse]')).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.goto('/effects')
+  await expect(page.locator('.mv-lettering')).toHaveCount(58)
+  await page.locator('.mv-lettering').first().click()
+  await page.goto('/playground?component=toggle-switch&power=chakra')
+  await expect(page.locator('.studio .mv-root')).toHaveAttribute('data-power', 'chakra')
+  await page.locator('.studio .mv-switch').click()
+  await page.goto('/docs')
+  await expect(page.locator('.api-types')).toContainText('onClick')
+  expect(errors).toEqual([])
+})
