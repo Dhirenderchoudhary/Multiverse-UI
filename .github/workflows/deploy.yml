@@ -1,0 +1,52 @@
+name: Deploy gallery
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Vercel environment
+        type: choice
+        options: [preview, production]
+        required: true
+        default: preview
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vercel-${{ inputs.target }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: ${{ inputs.target }}
+      url: ${{ steps.vercel.outputs.url }}
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: npm install --global vercel@69.11.1
+      - name: Deploy the tested commit
+        id: vercel
+        env:
+          TARGET: ${{ inputs.target }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          : "${VERCEL_ORG_ID:?Set VERCEL_ORG_ID in the GitHub environment}"
+          : "${VERCEL_PROJECT_ID:?Set VERCEL_PROJECT_ID in the GitHub environment}"
+          : "${VERCEL_TOKEN:?Set VERCEL_TOKEN in the GitHub environment}"
+          url=$(vercel deploy --yes --environment "$TARGET" --scope "$VERCEL_ORG_ID" --token "$VERCEL_TOKEN")
+          echo "url=$url" >> "$GITHUB_OUTPUT"
