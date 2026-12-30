@@ -12,6 +12,9 @@ for (const [name, width, height] of [
     await p.goto('/')
     await p.locator('html[data-off=false] .demo').first().waitFor()
     await p.keyboard.press('Shift')
+    await p
+      .locator('.grid-cards')
+      .evaluate((grid) => Promise.all(grid.getAnimations().map((a) => a.finished)))
     const dock = p.locator('.dock'),
       worlds = p.getByRole('group', { name: 'Switch universe' })
     await expect(worlds).toHaveCount(0)

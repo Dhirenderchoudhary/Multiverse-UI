@@ -236,9 +236,13 @@
   height: 17px;
   stroke-width: 2.1;
 }
-@media (max-width: 760px) {
+@media (max-height: 500px), (max-width: 760px) {
   .lt-bar {
     position: static;
+  }
+}
+@media (max-width: 760px) {
+  .lt-bar {
     gap: 10px 16px;
   }
   .lt-replay {
@@ -250,5 +254,10 @@
   .lt-swatch {
     width: 22px;
     height: 22px;
+  }
+}
+@media (max-width: 360px) {
+  .lt-seg button {
+    padding-inline: 6px;
   }
 }

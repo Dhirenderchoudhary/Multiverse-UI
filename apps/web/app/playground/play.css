@@ -73,13 +73,56 @@
   max-width: none;
 }
 .studio {
-  min-height: clamp(290px, 41vh, 550px);
+  min-height: clamp(200px, 41vh, 550px);
   border: 1.6px solid var(--edge);
   border-radius: 12px;
   box-shadow: 3px 4px var(--shadow);
   --dots: #8883;
 }
+/* The package sizes with scale, which takes no room. Zoom looks the same and lets the stage grow. */
+.studio[data-large] .mv-root {
+  scale: none;
+  zoom: var(--mv-size);
+}
+/* Popups open in the top layer at their own size, placed in window pixels. */
+.studio[data-large] .mv-root :is([popover], dialog) {
+  zoom: calc(1 / var(--mv-size));
+}
+.studio:is(.full, [data-large]) {
+  place-items: safe center;
+  padding: 24px 16px;
+  overflow: auto;
+}
+.studio.full .mv-root {
+  max-width: none;
+}
+.studio:is(.full, [data-large]) .mv-root {
+  justify-items: safe center;
+}
+.studio.full[data-large] .mv-root:has(.mv-activate) {
+  margin-inline: 36px;
+}
+.studio:not(.full) {
+  container-type: inline-size;
+}
+@container (max-width: 400px) {
+  .studio[data-large] .mv-root .mv-activate {
+    min-width: 0;
+    max-width: 100%;
+    padding-inline: 8px;
+  }
+  .studio[data-large] .mv-marks {
+    width: calc(100% + 34px);
+    left: -17px;
+  }
+}
+/* Invisible until focus, so a wide one would only add empty space to scroll. */
+.studio:is(.full, [data-large]) .mv-motif {
+  width: min(100cqi / var(--mv-size), 100% + 120px);
+}
 .studio.full {
+  padding-block: 66px;
+  overscroll-behavior: contain;
   position: fixed;
   inset: 0;
   z-index: 80;
@@ -92,7 +135,8 @@ body:has(.studio.full) {
   overflow: hidden;
 }
 .studio > .tool {
-  position: absolute;
+  position: fixed;
+  z-index: 1;
   right: 18px;
   top: 18px;
 }
@@ -122,5 +166,37 @@ body:has(.studio.full) {
   }
   .play-header {
     margin: 12px 0;
+  }
+}
+/* Keep the result in view while adjusting the controls below it. */
+@media (max-width: 900px) and (min-height: 600px) {
+  .laboratory {
+    row-gap: 12px;
+  }
+  .bench {
+    display: contents;
+  }
+  .bench > * {
+    order: -1;
+    min-width: 0;
+  }
+  .bench > :first-child {
+    margin-bottom: 0;
+  }
+  .studio:not(.full) {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    min-height: min(240px, 32svh);
+  }
+  .studio[data-large]:not(.full) {
+    padding-inline: 8px;
+    max-height: 40svh;
+  }
+  .studio:not(.full) .mv-gear {
+    max-width: min(100%, 35svh);
+  }
+  .laboratory :is(aside, .source, .play-header) :focus {
+    scroll-margin-top: 42svh;
   }
 }

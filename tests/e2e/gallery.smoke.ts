@@ -1,5 +1,27 @@
 import { test, expect } from '@playwright/test'
 
+test('a saved universe survives a direct playground visit and rotation', async ({ page }) => {
+  const errors: string[] = []
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.goto('/')
+  await page.locator('html[data-off=false]').waitFor()
+  await page.getByRole('button', { name: 'Anime', exact: true }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-world', 'anime')
+  await page.goto('/playground?component=toggle-switch')
+  const toggle = page.locator('.studio .mv-switch')
+  await expect(page.locator('.studio .mv-root')).toHaveAttribute('data-universe', 'anime')
+  await toggle.click()
+  const on = await toggle.isChecked()
+  await page.setViewportSize({ width: 667, height: 320 })
+  await page.getByLabel('Fullscreen preview').click()
+  await expect(toggle).toBeInViewport()
+  await page.setViewportSize({ width: 320, height: 667 })
+  await expect(toggle).toBeChecked({ checked: on })
+  await page.getByLabel('Exit fullscreen').click()
+  await expect(page.locator('.studio.full')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('gallery, controls, popovers, lettering, shared links and docs', async ({ page, browserName }) => {
   const phone = browserName === 'webkit'
   const errors: string[] = []
@@ -12,7 +34,7 @@ test('gallery, controls, popovers, lettering, shared links and docs', async ({ p
     if (phone) await selector.tap()
     else await selector.click()
     await expect(selector).toHaveAttribute('aria-pressed', 'true')
-    await page.locator('button.mv-activate').click()
+    await page.getByRole('button', { name: 'Activate', exact: true }).click()
     const toggle = page.getByRole('switch', { name: 'Toggle power' })
     const before = await toggle.isChecked()
     if (phone) await toggle.tap()

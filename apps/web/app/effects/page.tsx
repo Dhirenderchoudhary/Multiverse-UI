@@ -44,6 +44,7 @@ function EffectCard({ index: i, options: o }: { index: number; options: Settings
     let burst: BurstPlayer | undefined,
       frame = 0,
       gone = false,
+      introduced = false,
       wait = 0
     const draw = (ms: number) => {
       const { clientWidth: w, clientHeight: h } = stage
@@ -64,12 +65,17 @@ function EffectCard({ index: i, options: o }: { index: number; options: Settings
       }
     }
     const pose = () => {
+      clearTimeout(wait)
+      wait = 0
       cancelAnimationFrame(frame)
       frame = 0
       if (burst) draw(burst.duration * (POSE[o.power] ?? 0.3))
     }
     play.current = () => {
-      if (!burst || frame || calm.matches) return
+      if (!burst || frame || (introduced && wait) || calm.matches) return
+      introduced = true
+      clearTimeout(wait)
+      wait = 0
       const { duration } = burst
       let start = 0
       const step = (now: number) => {
@@ -83,23 +89,23 @@ function EffectCard({ index: i, options: o }: { index: number; options: Settings
     // The real burst takes over on a click, so the preview steps aside until it ends.
     rest.current = () => {
       if (!burst || calm.matches) return
+      introduced = true
+      clearTimeout(wait)
       cancelAnimationFrame(frame)
+      frame = 0
       draw(-1)
-      const until = performance.now() + burst.duration
-      const step = (now: number) => {
-        if (now >= until) return pose()
-        frame = requestAnimationFrame(step)
-      }
-      frame = requestAnimationFrame(step)
+      wait = window.setTimeout(pose, burst.duration)
     }
     const size = new ResizeObserver(() => frame || pose())
     const seen = new IntersectionObserver(
       ([entry]) => {
-        if (!entry.isIntersecting || !burst) return
-        seen.disconnect()
-        wait = window.setTimeout(() => play.current(), 120 + (i % 4) * 130)
+        if (!entry.isIntersecting) {
+          if (frame || wait) pose()
+        } else if (!introduced && !calm.matches && entry.intersectionRatio >= 0.6) {
+          wait = window.setTimeout(() => play.current(), 120 + (i % 4) * 130)
+        }
       },
-      { threshold: 0.6 },
+      { threshold: [0, 0.6] },
     )
     void loadBurst(JSON.parse(look))
       .then((loaded) => {

@@ -520,9 +520,14 @@ body {
     font-size: 17px;
   }
 }
-@container (max-width: 230px) {
+@container (max-width: 255px) {
+  .stage[data-universe='marvel'] .power-label .tool {
+    padding-inline: 5px;
+    font-size: 14px;
+  }
   .stage[data-universe='dc'] .power-label .tool {
-    font-size: 13px;
+    font-size: 14px;
+    letter-spacing: normal;
   }
 }
 .stage[data-universe='dc'] .power-label .tool > * {
@@ -637,7 +642,7 @@ body {
     font-size: 17px;
   }
   /* The art gets its own band under the text, so neither covers the other. */
-  :root:not([data-world='dc']) .intro {
+  .intro:not(.arena) {
     padding-bottom: 116px;
   }
   .intro .pow {
@@ -666,10 +671,10 @@ body {
     height: 118%;
   }
   :root[data-world='dc'] .pow {
-    right: 6px;
-    bottom: 26%;
-    width: 34%;
-    height: 42%;
+    right: 12px;
+    bottom: 6px;
+    width: 190px;
+    height: 105px;
   }
   .demo {
     box-shadow: 4px 4px 0 var(--shadow);
@@ -744,6 +749,12 @@ body {
 .dock-worlds {
   display: flex;
   gap: 5px;
+}
+.dock .categories {
+  gap: 3px;
+}
+.dock[data-stuck] .categories > * {
+  padding-inline: 7px;
 }
 .dock-worlds button {
   width: 54px;
@@ -832,8 +843,63 @@ html:has(.dock) {
     font-size: 12px;
   }
 }
-@media (max-width: 400px) {
+@media (max-width: 460px) {
+  .dock[data-stuck] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 38px;
+  }
+  .dock[data-stuck] .filters-end {
+    display: contents;
+  }
+  .dock[data-stuck] .search {
+    order: 0;
+    width: auto;
+  }
   .dock[data-stuck] .favorites:first-child {
+    grid-area: 2 / 3;
+  }
+  .dock[data-stuck] .categories {
+    grid-area: 2 / 1 / auto / span 2;
+  }
+  .dock .search:focus-within > svg,
+  .dock .search:has(button) > svg {
     display: none;
+  }
+}
+@media (max-width: 340px) {
+  .dock-worlds button {
+    width: 40px;
+    font-size: 11px;
+  }
+  .dock .search > svg {
+    display: none;
+  }
+}
+@media (min-width: 510px) and (max-width: 1130px) and (max-height: 500px) {
+  .dock,
+  .dock[data-stuck] {
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding-block: 7px;
+  }
+  .dock .categories {
+    order: 0;
+    flex: 1;
+  }
+  .dock .filters-end {
+    flex: none;
+  }
+  .dock .filters-end .search {
+    flex: none;
+    width: clamp(100px, 18vw, 170px);
+  }
+  .dock .search kbd {
+    display: none;
+  }
+  html:has(.dock) {
+    scroll-padding-top: 62px;
+  }
+  .dock[data-stuck] :is(button, input, select) {
+    scroll-margin-top: -62px;
   }
 }

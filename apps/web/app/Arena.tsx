@@ -43,7 +43,7 @@ export function Arena() {
     if (chosen && row.scrollWidth > row.clientWidth)
       row.scrollTo({
         left: chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2,
-        behavior: 'smooth',
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
       })
   }, [power])
   const options = { ...settings(s), power, universe: s.universe }

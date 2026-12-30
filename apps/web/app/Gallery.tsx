@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties, type RefObject } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
@@ -321,17 +321,15 @@ function tally(n: number, kind: string, words: string) {
   const name = kind === 'All' ? 'controls' : kind.toLowerCase() + (kind.endsWith('s') ? '' : ' controls')
   return `${n} ${n === 1 ? name.slice(0, -1) : name}${words ? ` for “${words}”` : ''}`
 }
-export function Gallery() {
+function Filters({ results }: { results: RefObject<HTMLDivElement | null> }) {
   const s = usePrefs()
   const { category, search, faves } = useBrowse()
   const filter = (category: string) => useBrowse.setState({ category })
   const query = (search: string) => useBrowse.setState({ search })
   const onlyFaves = (faves: boolean) => useBrowse.setState({ faves })
-  const clear = () => useBrowse.setState({ category: 'All', search: '', faves: false })
   const input = useRef<HTMLInputElement>(null),
     mark = useRef<HTMLDivElement>(null),
-    dock = useRef<HTMLDivElement>(null),
-    results = useRef<HTMLDivElement>(null)
+    dock = useRef<HTMLDivElement>(null)
   const travel = useTravel()
   const reduced = useReducedMotion()
   // Once the filters stick to the top of the window, they also carry the universes.
@@ -367,35 +365,8 @@ export function Gallery() {
     window.addEventListener('keydown', focus)
     return () => window.removeEventListener('keydown', focus)
   }, [])
-  const visible = components.flatMap((entry, i) => {
-    const options = settings(s, i)
-    const text = [
-      entry.name,
-      entry.id.replaceAll('-', ' '),
-      entry.category,
-      themes[options.power!].name,
-    ].join(' ')
-    return (category === 'All' || category === entry.category) &&
-      (!faves || s.favorites.includes(entry.id)) &&
-      text.toLowerCase().includes(search.trim().toLowerCase())
-      ? [{ entry, options }]
-      : []
-  })
-  const words = search.trim()
-  const filtered = category !== 'All' || faves || !!words
-  const home = visible.filter(({ entry }) => isHome(entry, s.universe))
-  const card = ({ entry, options }: (typeof visible)[number]) => (
-    <Demo
-      key={entry.id}
-      entry={entry}
-      options={options}
-      expand={() => history.pushState(null, '', '?component=' + entry.id + '&power=' + options.power)}
-    />
-  )
   return (
     <>
-      <Arena />
-      <UniverseBar />
       <div ref={mark} />
       <div className="filters dock" data-stuck={stuck || undefined} data-mv-piece ref={dock}>
         {stuck && (
@@ -463,6 +434,44 @@ export function Gallery() {
           )}
         </div>
       </div>
+    </>
+  )
+}
+export function Gallery() {
+  const s = usePrefs()
+  const { category, search, faves } = useBrowse()
+  const results = useRef<HTMLDivElement>(null)
+  const clear = () => useBrowse.setState({ category: 'All', search: '', faves: false })
+  const visible = components.flatMap((entry, i) => {
+    const options = settings(s, i)
+    const text = [
+      entry.name,
+      entry.id.replaceAll('-', ' '),
+      entry.category,
+      themes[options.power!].name,
+    ].join(' ')
+    return (category === 'All' || category === entry.category) &&
+      (!faves || s.favorites.includes(entry.id)) &&
+      text.toLowerCase().includes(search.trim().toLowerCase())
+      ? [{ entry, options }]
+      : []
+  })
+  const words = search.trim()
+  const filtered = category !== 'All' || faves || !!words
+  const home = visible.filter(({ entry }) => isHome(entry, s.universe))
+  const card = ({ entry, options }: (typeof visible)[number]) => (
+    <Demo
+      key={entry.id}
+      entry={entry}
+      options={options}
+      expand={() => history.pushState(null, '', '?component=' + entry.id + '&power=' + options.power)}
+    />
+  )
+  return (
+    <>
+      <Arena />
+      <UniverseBar />
+      <Filters results={results} />
       <div data-mv-scene="hold" ref={results}>
         {filtered && !!visible.length && (
           <div className="gallery-head found" data-mv-piece>

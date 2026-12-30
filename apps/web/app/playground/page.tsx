@@ -27,20 +27,21 @@ const color = () =>
   Math.floor(Math.random() * 16777216)
     .toString(16)
     .padStart(6, '0')
-function initial(): Config {
+function initial(prefs = usePrefs.getState()): Config {
   return {
     component: components[0].id,
     background: '#ffffff',
-    options: resolve(settings(usePrefs.getState())),
+    options: resolve(settings(prefs)),
   }
 }
 export default function Playground() {
   const { set, presets } = usePrefs()
-  const [c, change] = useState<Config>(initial)
+  const [c, change] = useState(() => initial(usePrefs.getInitialState()))
   const [saving, save] = useState(false)
   const [name, rename] = useState('')
   const [full, expand] = useState(false)
   const preview = useRef<HTMLDivElement>(null)
+  const opener = useRef<HTMLButtonElement>(null)
   const { options: o, component, background } = c
   const entry = components.find((e) => e.id === component)!
   useEffect(() => {
@@ -77,11 +78,23 @@ export default function Playground() {
   }, [])
   useEffect(() => {
     if (!full) return
+    const exit = preview.current!.querySelector<HTMLElement>(':scope > .tool')!
+    exit.focus()
+    // Capture runs before the popup closes, so its Escape does not also leave fullscreen.
     const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') expand(false)
+      if (e.key === 'Escape' && !document.querySelector('dialog[open], :popover-open')) expand(false)
     }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
+    const keep = (e: FocusEvent) => {
+      const el = e.target as Element
+      if (!preview.current?.contains(el) && !el.closest('dialog')) exit.focus()
+    }
+    window.addEventListener('keydown', key, true)
+    document.addEventListener('focusin', keep)
+    return () => {
+      window.removeEventListener('keydown', key, true)
+      document.removeEventListener('focusin', keep)
+      opener.current?.focus()
+    }
   }, [full])
   function update(fields: Partial<Settings>) {
     change({ ...c, options: { ...o, ...fields } })
@@ -301,13 +314,14 @@ export default function Playground() {
               <Tool label="Replay animation" onClick={replay}>
                 <RotateCcw />
               </Tool>
-              <Tool label="Fullscreen preview" onClick={() => expand(true)}>
+              <Tool ref={opener} label="Fullscreen preview" onClick={() => expand(true)}>
                 <Maximize2 />
               </Tool>
             </div>
           </div>
           <div
             className={'stage studio' + (full ? ' full' : '')}
+            data-large={o.size > 1 || undefined}
             style={{ backgroundColor: background }}
             ref={preview}
           >

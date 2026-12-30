@@ -146,6 +146,8 @@ test('katana slide confirms on a full pull and on nothing less', async ({ page: 
   await p.mouse.up()
   await expect(status).toHaveText('Confirmed')
   await expect(p.locator('canvas[data-multiverse-act]')).toHaveCount(0, { timeout: 9000 })
+  // The blade can still be returning after the page effect has ended.
+  await expect(root.locator('.mv-katana-next').last()).toHaveAttribute('opacity', '1')
   await drag([310, 66], [325, 66])
   await expect(status).toHaveText('')
   await p.mouse.up()

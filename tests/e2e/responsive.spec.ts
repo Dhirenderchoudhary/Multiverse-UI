@@ -1,5 +1,105 @@
 import { test, expect } from '@playwright/test'
 
+test('checkout items, preview controls and sticky filters fit across breakpoints', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.locator('html[data-off=false] .demo').first().waitFor()
+  await page.evaluate(() => document.fonts.ready)
+  for (const [width, height] of [
+    [280, 620],
+    [320, 568],
+    [568, 320],
+    [681, 920],
+    [768, 1024],
+    [991, 768],
+    [1440, 900],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await page.evaluate(() => scrollTo(0, 2800))
+    await expect(page.locator('.dock[data-stuck]')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Favorites', exact: true })).toBeInViewport()
+    const overflow = await page.evaluate(() => {
+      const bad = [...document.querySelectorAll('.order-item, .dock, .demo')].filter(
+        (element) => element.scrollWidth > element.clientWidth + 1,
+      )
+      return bad.map((element) => element.getAttribute('data-id') ?? element.className)
+    })
+    expect.soft(overflow, String(width)).toEqual([])
+    const bar = await page.locator('.dock').boundingBox()
+    expect(bar!.height).toBeLessThan(height / 4)
+  }
+})
+
+test('a small phone can search, compare previews and rotate without losing the dialog', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  await page.locator('html[data-off=false] .demo').first().waitFor()
+  await page.locator('[data-id=toggle-switch]').scrollIntoViewIfNeeded()
+  const search = page.locator('.dock[data-stuck] input')
+  await search.fill('gauntlet')
+  await expect(page.locator('.demo')).toHaveCount(1)
+  await page.getByLabel('Expand preview').click()
+  const modal = page.getByRole('dialog', { name: 'Stone gauntlet' })
+  await modal.getByRole('button', { name: 'Compare' }).click()
+  await expect(modal.locator('.stage')).toHaveCount(3)
+  const snap = modal.locator('.mv-gauntlet-snap').last()
+  for (const [width, height] of [
+    [320, 568],
+    [568, 320],
+  ]) {
+    await page.setViewportSize({ width, height })
+    await expect.poll(() => modal.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0)
+    if (width === 320) await snap.click()
+    await expect(snap).toHaveText('Snap')
+  }
+  await page.keyboard.press('Escape')
+  await expect(page.getByLabel('Search components', { exact: true })).toHaveValue('gauntlet')
+})
+
+test('a large playground preview stays usable in fullscreen on a short phone', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/playground?component=stone-gauntlet&size=1.8')
+  const snap = page.locator('.studio .mv-gauntlet-snap')
+  await expect(snap).toHaveText('Add all')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
+  const open = page.getByLabel('Fullscreen preview')
+  await open.click()
+  const close = page.getByLabel('Exit fullscreen')
+  await expect(close).toBeFocused()
+  await page.setViewportSize({ width: 568, height: 320 })
+  await snap.click()
+  await expect(snap).toHaveText('Snap')
+  await expect(close).toBeInViewport({ ratio: 1 })
+  await page.keyboard.press('Escape')
+  await expect(open).toBeFocused()
+  await expect(snap).toHaveText('Snap')
+})
+
+test('mobile tuning keeps the preview in sight and toast actions inside it', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/playground?component=error-toast')
+  const stage = page.locator('.studio')
+  const gravity = page.getByRole('slider', { name: 'Gravity', exact: true })
+  await gravity.evaluate((el) => el.scrollIntoView({ block: 'center' }))
+  await gravity.press('ArrowRight')
+  await expect(gravity).toBeInViewport()
+  const preview = (await stage.boundingBox())!
+  expect(Math.abs(preview.y)).toBeLessThan(1)
+  expect(preview.y + preview.height).toBeLessThan((await gravity.boundingBox())!.y)
+  await stage.locator('.mv-toast-trigger').click()
+  const toast = stage.locator('.mv-toast')
+  await expect(toast).toBeVisible()
+  const box = (await stage.boundingBox())!
+  const notice = (await toast.boundingBox())!
+  expect(notice.y).toBeGreaterThanOrEqual(box.y)
+  expect(notice.y + notice.height).toBeLessThanOrEqual(box.y + box.height)
+  await toast.getByRole('button', { name: 'Retry' }).click()
+  await expect(toast).toHaveCount(0)
+})
+
 test('the GitHub menu links to the author and npm instructions on desktop and mobile', async ({ page }) => {
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 800 })

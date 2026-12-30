@@ -69,6 +69,7 @@ test('each power icon has a visible prompt action for its own artwork', async ({
       const icon = card.getByRole('button', { name: /^Copy icon prompt/ })
       await expect(icon.getByText('Icon prompt', { exact: true })).toBeVisible()
       await expect(icon.locator('img')).toBeVisible()
+      expect(await icon.evaluate((el) => el.scrollWidth <= el.clientWidth), power).toBe(true)
       const button = await icon.boundingBox()
       const favorite = await card.getByRole('button', { name: /^Favorite / }).boundingBox()
       expect(button!.x + button!.width, power).toBeLessThan(favorite!.x)
