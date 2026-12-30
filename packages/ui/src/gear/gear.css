@@ -155,85 +155,153 @@
   display: grid;
   justify-items: center;
 }
-.mv-gauntlet-shelf {
-  stroke: var(--k);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  opacity: 0.28;
-}
-.mv-gauntlet-name {
-  font: 800 11px/1 var(--mv-face);
+.mv-gauntlet-pad ellipse {
   fill: var(--k);
+  opacity: 0.16;
+}
+.mv-gauntlet-pad text {
+  font: 750 13px/1 var(--mv-face);
+  fill: var(--k);
+}
+.mv-gauntlet-pad {
+  transition: opacity 0.25s;
+}
+.mv-gauntlet-pad[data-empty] {
+  opacity: 0.35;
 }
 .mv-gauntlet-glove {
   stroke: #1a1206;
-  stroke-width: 3;
+  stroke-width: 2.6;
   stroke-linejoin: round;
+  transition: filter 0.5s;
 }
-.mv-gauntlet-shade {
-  fill: #8a4304;
-  opacity: 0.42;
+.mv-gauntlet[data-full] .mv-gauntlet-glove {
+  cursor: pointer;
+}
+/* A snap burns the glove. It recovers once the stones have left. */
+.mv-gauntlet[data-spent] .mv-gauntlet-glove {
+  filter: brightness(0.55) saturate(0.45);
+  transition-duration: 0.12s;
+}
+.mv-gauntlet-core {
+  fill: #4a2706;
   stroke: none;
 }
-.mv-gauntlet-trim,
+.mv-gauntlet-shade {
+  fill: #7a3903;
+  opacity: 0.38;
+  stroke: none;
+}
 .mv-gauntlet-cut {
   fill: none;
-  stroke-width: 2.2;
+  stroke: #6b3503;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 .mv-gauntlet-lit {
   fill: none;
   stroke: #fffbe0;
-  stroke-width: 3.4;
-  stroke-linecap: round;
-}
-.mv-gauntlet-socket {
-  fill: #3a2205;
-  stroke-width: 2.4;
-}
-.mv-gauntlet-veins {
-  fill: none;
-  stroke: #fffbe0;
   stroke-width: 3;
   stroke-linecap: round;
-  opacity: calc(var(--n) * 0.95);
-  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--p1));
-  transition: opacity 0.4s;
+}
+.mv-gauntlet-plate {
+  stroke-width: 2;
+}
+.mv-gauntlet-inlay {
+  fill: #6b3503;
+  stroke-width: 2;
+  transition: fill 0.4s;
+}
+.mv-gauntlet[data-full] .mv-gauntlet-inlay {
+  fill: #fffbe0;
+}
+.mv-gauntlet-rim {
+  stroke-width: 2.2;
+}
+.mv-gauntlet-hole {
+  fill: #2c1604;
+  stroke-width: 1.6;
+}
+/* An empty socket shows the colour of the stone it is waiting for. */
+.mv-gauntlet-ask {
+  fill: color-mix(in srgb, var(--gem) 26%, transparent);
+  stroke: var(--gem);
+  stroke-width: 2;
+  stroke-dasharray: 3.2 3;
+  opacity: 0.85;
+}
+.mv-gauntlet-socket[data-aim] .mv-gauntlet-ask {
+  fill: color-mix(in srgb, var(--gem) 75%, transparent);
+  stroke: #fff;
+  opacity: 1;
+}
+.mv-gauntlet-vein path {
+  fill: none;
+  stroke: var(--gem);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 1 1.2;
+  stroke-dashoffset: 1.1;
+  transition: stroke-dashoffset 0.4s 0.3s;
+}
+.mv-gauntlet-vein path + path {
+  stroke: #fff;
+  stroke-width: 2;
+}
+.mv-gauntlet-vein[data-on] path {
+  stroke-dashoffset: 0;
 }
 .mv-gauntlet-gem {
   cursor: grab;
   touch-action: none;
   stroke: #17110a;
-  stroke-width: 1.8;
   stroke-linejoin: round;
 }
 .mv-gauntlet-gem:active {
   cursor: grabbing;
 }
+.mv-gauntlet-gem:focus-visible {
+  outline: none;
+}
+.mv-gauntlet-gem:focus-visible .mv-gear-reach {
+  stroke: var(--p1);
+  stroke-width: 3;
+}
 .mv-gem {
+  stroke: none;
+  transition: scale 0.18s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.mv-gauntlet-gem:hover .mv-gem {
+  scale: 1.14;
+}
+.mv-gem-body {
   fill: var(--gem);
+  stroke: #17110a;
+  stroke-width: 3;
 }
-.mv-gem-dark {
-  fill: #12061f;
-  opacity: 0.32;
-  stroke: none;
+.mv-gem-top {
+  fill: color-mix(in srgb, var(--gem) 74%, #fff);
 }
-.mv-gem-lit {
-  fill: #fff;
-  opacity: 0.6;
-  stroke: none;
-}
-.mv-gem-cut {
-  fill: color-mix(in srgb, var(--gem) 70%, #fff);
-  stroke: none;
+.mv-gem-glint {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
 .mv-gauntlet-gem[aria-checked='true'] {
   filter: drop-shadow(0 0 4px var(--gem));
 }
 .mv-gauntlet-flash {
+  pointer-events: none;
+}
+.mv-gauntlet-flash path {
   fill: #fffdf0;
   stroke: #ffb61e;
   stroke-width: 2;
-  pointer-events: none;
+}
+.mv-gauntlet-flash circle {
+  fill: none;
+  stroke-width: 3.4;
 }
 .mv-gauntlet[data-full] .mv-gauntlet-aura {
   transform-box: fill-box;
@@ -246,24 +314,22 @@
   }
 }
 .mv-c .mv-gauntlet-snap {
-  min-width: 116px;
-  min-height: 38px;
-  margin-top: 10px;
-  padding: 4px 18px;
+  min-width: 124px;
+  min-height: 44px;
+  margin-top: 12px;
+  padding: 4px 20px;
+  color: var(--k);
+  background: var(--sf);
+  border: 2.5px solid var(--k);
+  border-radius: var(--mv-rounding);
+  font: 750 16px/1 var(--mv-face);
+}
+.mv-c .mv-gauntlet-snap[data-ready] {
   color: #141419;
   background: linear-gradient(#ffe777, #ffb61e);
-  border: 2.5px solid #141419;
-  border-radius: var(--mv-rounding);
+  border-color: #141419;
   box-shadow: var(--hard);
-  font: 900 21px/1 var(--mv-display);
-}
-.mv-c .mv-gauntlet-snap:disabled {
-  color: var(--k);
-  background: none;
-  border-color: transparent;
-  box-shadow: none;
-  font: 750 14px/1 var(--mv-face);
-  opacity: 0.8;
+  font: 900 23px/1 var(--mv-display);
 }
 
 /* Signal light */

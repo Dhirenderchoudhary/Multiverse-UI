@@ -58,7 +58,7 @@ test('a denied clipboard shows an error and allows retry', async ({ page, contex
   expect(await copy(action)).toContain(await page.locator('.bench code').textContent())
 })
 
-test('each power icon has a visible Copy prompt action for its own artwork', async ({ page }) => {
+test('each power icon has a visible prompt action for its own artwork', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 740 })
   await page.goto('/')
   await page.evaluate(() => document.fonts.ready)
@@ -67,7 +67,7 @@ test('each power icon has a visible Copy prompt action for its own artwork', asy
     for (const [index, power] of powers.entries()) {
       const card = page.locator('.grid-cards .demo').nth(index)
       const icon = card.getByRole('button', { name: /^Copy icon prompt/ })
-      await expect(icon.getByText('Copy prompt', { exact: true })).toBeVisible()
+      await expect(icon.getByText('Icon prompt', { exact: true })).toBeVisible()
       await expect(icon.locator('img')).toBeVisible()
       const button = await icon.boundingBox()
       const favorite = await card.getByRole('button', { name: /^Favorite / }).boundingBox()

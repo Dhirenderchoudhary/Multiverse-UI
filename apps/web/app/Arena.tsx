@@ -35,6 +35,17 @@ export function Arena() {
   const order = useRef<HTMLDivElement>(null)
   const pay = useRef<HTMLButtonElement>(null)
   const [gift, wrap] = useState(false)
+  // On a phone the powers scroll sideways, so the chosen one is brought into view.
+  const arsenal = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const row = arsenal.current!,
+      chosen = row.querySelector<HTMLElement>('[aria-pressed=true]')
+    if (chosen && row.scrollWidth > row.clientWidth)
+      row.scrollTo({
+        left: chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2,
+        behavior: 'smooth',
+      })
+  }, [power])
   const options = { ...settings(s), power, universe: s.universe }
 
   function hit(next: Power, whole = false, at?: { x: number; y: number }) {
@@ -132,6 +143,7 @@ export function Arena() {
       </div>
       <div
         className="arsenal"
+        ref={arsenal}
         role="group"
         aria-label="Powers"
         style={{ '--n': list.length > 9 ? Math.ceil(list.length / 2) : list.length } as CSSProperties}

@@ -88,6 +88,8 @@ export function Modal({
   useEffect(() => {
     const el = dlg.current!
     el.showModal()
+    // Opening a dialog focuses its first button, which is Close. A search field should win.
+    el.querySelector<HTMLElement>('[data-first]')?.focus()
     return () => el.close()
   }, [])
   return (

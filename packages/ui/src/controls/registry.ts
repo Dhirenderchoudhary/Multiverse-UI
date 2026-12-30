@@ -62,7 +62,8 @@ import {
   WarningAlert,
 } from './feedback'
 import { StormHammer } from '../gear/hammer'
-import { StoneGauntlet, WebSling } from '../gear/marvel'
+import { StoneGauntlet } from '../gear/gauntlet'
+import { WebSling } from '../gear/marvel'
 import { PowerRing } from '../gear/ring'
 import { Scouter } from '../gear/scouter'
 import { SignalLight, VaultDial } from '../gear/dc'
@@ -552,7 +553,7 @@ export const components = [
     id: 'stone-gauntlet',
     name: 'Stone gauntlet',
     category: 'Gear',
-    hint: 'Put in all six stones, then snap',
+    hint: 'Drop in the stones, then snap',
     signature: 'cosmic-infinity',
     Component: StoneGauntlet,
   },

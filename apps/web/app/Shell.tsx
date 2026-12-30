@@ -109,7 +109,7 @@ function Commands({ close }: { close: () => void }) {
       <label className="search">
         <Search />
         <input
-          autoFocus
+          data-first
           placeholder="Search components and pages"
           aria-label="Commands"
           value={query}
@@ -221,6 +221,14 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="tools">
             <Tool label="GitHub" onClick={() => open('Source code')} className="github">
               <GitHub />
+            </Tool>
+            <Tool
+              label="Search everything"
+              title="Search everything (Ctrl K)"
+              className="finder"
+              onClick={() => open('Command menu')}
+            >
+              <Search />
             </Tool>
             <span className="divider" />
             <Tool
