@@ -25,7 +25,7 @@ Open [the gallery](http://localhost:3000). Choose a universe and a power, then t
 - **Gallery** compares controls across universes and generates React examples.
 - **Effects** exports Comic Lettering as SVG and previews standalone effects.
 - **Playground** edits motion, colors, and audio. Shared links include the configuration. Presets and favorites stay in the browser.
-- **Documentation** lists the props for each control and provides the React package download.
+- **Documentation** covers npm installation, component props and usage examples.
 
 ## Install in a React project
 
@@ -116,7 +116,7 @@ Override `--mv-ink`, `--mv-paper`, `--mv-display` and `--mv-face` on `.mv-root` 
 
 [Report a bug](https://github.com/Dhirenderchoudhary/Multiverse-UI/issues) with the browser, component, power, and steps to reproduce it. For a pull request, describe the behavior you changed and include a test. A short recording helps reviewers check motion changes.
 
-The gallery imports the workspace source for live updates. The download is a snapshot. Run `pnpm release` after editing the library to rebuild the archive and the props reference. This command only writes local files.
+The gallery imports the workspace source and generates the props reference during development and builds. Run `pnpm release` to create `artifacts/multiverse-ui-react.tgz` locally without publishing it.
 
 | Path                                                   | What to edit                                                   |
 | ------------------------------------------------------ | -------------------------------------------------------------- |

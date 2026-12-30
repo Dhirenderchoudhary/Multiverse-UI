@@ -3,15 +3,15 @@
   "private": true,
   "packageManager": "pnpm@10.34.10",
   "scripts": {
-    "dev": "pnpm release && pnpm --filter web dev",
-    "build": "pnpm release && pnpm --filter web build",
-    "release": "node scripts/props.mjs && pnpm --filter @multiverse-ui/react build && pnpm --filter @multiverse-ui/react pack --out apps/web/public/multiverse-ui-react.tgz",
+    "dev": "node scripts/props.mjs && pnpm --filter web dev",
+    "build": "node scripts/props.mjs && pnpm --filter web build",
+    "release": "pnpm --filter @multiverse-ui/react build && pnpm --filter @multiverse-ui/react pack --out artifacts/multiverse-ui-react.tgz",
     "typecheck": "node scripts/props.mjs && tsc --noEmit --noUnusedLocals --noUnusedParameters && pnpm --filter web typecheck",
     "lint": "oxlint --deny-warnings",
     "format:check": "prettier --check .",
     "test": "vitest run tests/unit",
     "e2e": "playwright test",
-    "test:package": "node scripts/check-package.mjs"
+    "test:package": "pnpm release && node scripts/check-package.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",

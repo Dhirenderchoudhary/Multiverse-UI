@@ -128,7 +128,7 @@ test('link previews share a public image on Open Graph and X', async ({ page }) 
   expect(response.headers()['content-type']).toContain('image/jpeg')
 })
 
-test('routes, effects and package', async ({ page: p }) => {
+test('routes, effects and npm installation', async ({ page: p }) => {
   await p.locator('.nav').getByText('Effects').click()
   await expect(p.locator('.mv-lettering').first()).toBeVisible()
   expect(await p.locator('.mv-lettering').count()).toBeGreaterThanOrEqual(50)
@@ -137,9 +137,12 @@ test('routes, effects and package', async ({ page: p }) => {
   await byName(p, 'Play Arc Reactor').click()
   await p.getByRole('link', { name: 'Documentation' }).click()
   await expect(p.getByRole('heading', { name: 'Installation' })).toBeVisible()
-  const res = await p.request.get('/multiverse-ui-react.tgz')
-  expect(res.status()).toBe(200)
-  expect((await res.body()).subarray(0, 2).toString('hex')).toBe('1f8b')
+  await expect(p.locator('a[download]')).toHaveCount(0)
+  expect((await p.request.get('/multiverse-ui-react.tgz')).status()).toBe(404)
+  await p.getByRole('button', { name: 'Copy code' }).first().click()
+  await expect
+    .poll(() => p.evaluate(() => navigator.clipboard.readText()))
+    .toBe('npm install @multiverse-ui/react')
   for (const link of await p
     .locator('a[href^="/"]')
     .evaluateAll((links) => [...new Set(links.map((a) => a.getAttribute('href')!))]))

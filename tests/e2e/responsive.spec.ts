@@ -1,8 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-test('the GitHub menu links to the author and ships the React package on desktop and mobile', async ({
-  page,
-}) => {
+test('the GitHub menu links to the author and npm instructions on desktop and mobile', async ({ page }) => {
   for (const width of [1440, 320]) {
     await page.setViewportSize({ width, height: 800 })
     await page.goto('/')
@@ -23,10 +21,9 @@ test('the GitHub menu links to the author and ships the React package on desktop
     await expect(profile).toHaveAttribute('target', '_blank')
     await page.evaluate(() => document.fonts.ready)
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
-    const download = page.waitForEvent('download')
-    await dialog.getByRole('link', { name: 'Download React package' }).click()
-    expect((await download).suggestedFilename()).toBe('multiverse-ui-react.tgz')
-    await page.keyboard.press('Escape')
+    await expect(dialog.locator('a[download]')).toHaveCount(0)
+    await dialog.getByRole('link', { name: 'Installation instructions' }).click()
+    await expect(page.getByText('npm install @multiverse-ui/react', { exact: true })).toBeVisible()
   }
 })
 

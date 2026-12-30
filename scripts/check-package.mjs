@@ -14,7 +14,7 @@ const cwd = mkdtempSync(join(tmpdir(), 'multiverse-check-'))
 const run = (command, args) => execFileSync(command, args, { cwd, stdio: 'inherit' })
 
 try {
-  copyFileSync('apps/web/public/' + archive, join(cwd, archive))
+  copyFileSync(join('artifacts', archive), join(cwd, archive))
   const manifest = {
     private: true,
     type: 'module',

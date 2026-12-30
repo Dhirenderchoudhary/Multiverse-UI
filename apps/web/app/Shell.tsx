@@ -10,7 +10,6 @@ import {
   Moon,
   SlidersHorizontal,
   ArrowUpRight,
-  Download,
   Search,
   Shuffle,
 } from 'lucide-react'
@@ -278,10 +277,6 @@ export function Shell({ children }: { children: ReactNode }) {
               >
                 <GitHub />
                 @Dhirenderchoudhary <ArrowUpRight />
-              </a>
-              <a download className="action" href="/multiverse-ui-react.tgz">
-                <Download />
-                Download React package
               </a>
               <Link href="/docs" onClick={close}>
                 Installation instructions →

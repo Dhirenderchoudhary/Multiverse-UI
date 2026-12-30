@@ -1,7 +1,6 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { Download } from 'lucide-react'
 import { components, PowerComponent, resolve } from '@multiverse-ui/react'
 import { Code, GlobalPower } from '../Common'
 import { settings, snippet, usePrefs } from '../state'
@@ -96,12 +95,6 @@ export default function Docs() {
           manager installs the icons and fonts.
         </p>
         <Code code="npm install @multiverse-ui/react" />
-        <p>For a local install, download the archive into your project and run the command below.</p>
-        <a className="action" href="/multiverse-ui-react.tgz" download>
-          <Download />
-          Download React package
-        </a>
-        <Code code="pnpm add ./multiverse-ui-react.tgz" />
         <h2 id="Components">Components</h2>
         <p>
           Choose a component to try it here. To adjust the motion, open the{' '}
