@@ -3,7 +3,8 @@ import { resolve } from './themes'
 import { move } from './physics'
 import { pull, ribbon, type Trail } from './render/trail'
 import type { Gesture, EffectOptions, Power, Settings, Universe } from './types'
-import type { Paint } from './render/brush'
+import type { Brush, Paint } from './render/brush'
+import type { Shout } from './render/word'
 export type { Gesture, EffectOptions, Power, Settings, Universe } from './types'
 export { resolve, collections, themes } from './themes'
 
@@ -13,6 +14,22 @@ const groups = {
   anime: () => import('./render/anime').then((m) => m.anime),
 }
 const cache: Partial<Record<Universe, Promise<Record<string, Paint>>>> = {}
+let ink: typeof import('./render/brush') | undefined, word: typeof import('./render/word') | undefined
+const paints = (u: Universe) =>
+  (cache[u] ??= groups[u]().catch((e) => {
+    delete cache[u]
+    throw e
+  }))
+/** Fetches a power's drawings ahead of the first click, so its first burst is not late. */
+export function ready(options: EffectOptions = {}) {
+  void Promise.all([tools(), paints(resolve(options).universe)]).catch(() => {})
+}
+/** Drawing tools load with the first use, so pages that never fire a burst do not pay for them. */
+const tools = () =>
+  Promise.all([import('./render/brush'), import('./render/word')]).then(([a, b]) => {
+    ink = a
+    word = b
+  })
 type Mode =
   'smoke' | 'stone' | 'spark' | 'flame' | 'chip' | 'bubble' | 'ink' | 'dust' | 'star' | 'confetti' | 'leaf'
 const modes: Record<Power, Mode> = {
@@ -68,8 +85,15 @@ type Burst = {
   radius: number
   ttl: number
   parts: Particle[]
-  direction: number
+  box: [number, number]
+  under?: Under
+  /** Panels and cards keep their text clear, so nothing is painted over them. */
+  panel: boolean
 }
+/** Canvas slipped beneath a control, so bursts erupt from behind it and its label stays readable. */
+type Under = { canvas: HTMLCanvasElement; c: CanvasRenderingContext2D; x: number; y: number; dpr: number }
+const unders = new Map<HTMLElement, Under>()
+const shouts = new Map<HTMLElement | null, Shout>()
 const trails = new Map<Power, Trail>()
 const pool: Particle[] = [],
   live: Burst[] = []
@@ -106,6 +130,9 @@ function cleanup() {
   frame = 0
   for (const b of live) pool.push(...b.parts)
   live.length = 0
+  shouts.clear()
+  for (const under of unders.values()) under.canvas.remove()
+  unders.clear()
   trails.clear()
   pool.length = Math.min(500, pool.length)
   window.removeEventListener('resize', fit)
@@ -114,81 +141,124 @@ function cleanup() {
   surface = undefined
   ctx = null
 }
+function slip(
+  root: HTMLElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  size: number,
+): Under | undefined {
+  const known = unders.get(root)
+  if (known) return known
+  const c = document.createElement('canvas').getContext('2d')
+  if (!c) return
+  // Stop at the viewport edge so a burst near it cannot add a scrollbar.
+  const x0 = Math.max(0, x - w),
+    x1 = Math.min(document.documentElement.clientWidth, x + w),
+    y0 = y - h
+  if (x1 - x0 < 2) return
+  const rect = root.getBoundingClientRect(),
+    ratio = Math.min(2, devicePixelRatio)
+  const canvas = c.canvas
+  canvas.width = (x1 - x0) * ratio
+  canvas.height = h * 2 * ratio
+  canvas.setAttribute('aria-hidden', 'true')
+  canvas.dataset.multiverseUnder = ''
+  canvas.style.cssText = `position:absolute;z-index:-1;pointer-events:none;max-width:none;margin:0;left:${(x0 - rect.x) / size}px;top:${(y0 - rect.y) / size}px;width:${(x1 - x0) / size}px;height:${(h * 2) / size}px`
+  root.appendChild(canvas)
+  const under = { canvas, c, x: x0 + scrollX, y: y0 + scrollY, dpr: ratio }
+  unders.set(root, under)
+  return under
+}
 function draw(c: CanvasRenderingContext2D, p: Particle, b: Burst, t: number) {
-  const size = p.size * (1 - t * 0.63)
-  c.save()
-  c.translate(p.x, p.y)
-  c.rotate(t * p.spin)
-  c.fillStyle = p.color
-  c.strokeStyle = '#15111a'
-  c.lineWidth = 1
-  c.globalAlpha = Math.min(1, (1 - t) * 2.6)
-  c.beginPath()
+  if (!ink) return
+  const { x, y, color } = p,
+    { universe } = b.s
+  const size = p.size * (1 - t) ** 0.6,
+    line = ink.INK[universe]
+  if (size < 0.6) return
   switch (b.mode) {
-    case 'spark':
-      c.rotate(Math.atan2(p.vy, p.vx) - t * p.spin)
-      c.moveTo(size, 0)
-      c.lineTo(0, -1.4)
-      c.lineTo(-size * 5, 0)
-      c.lineTo(0, 1.4)
-      break
+    case 'smoke':
+      ink.puff(
+        c,
+        x,
+        y,
+        size * 1.5,
+        universe === 'dc' ? '#3a4058' : '#fff',
+        universe === 'dc' ? '#141827' : '#cfdcff',
+        line,
+        p.spin,
+      )
+      return
     case 'stone':
     case 'chip':
-      c.moveTo(-size, -size * 0.7)
-      c.lineTo(0, -size)
-      c.lineTo(size, -size * 0.35)
-      c.lineTo(size * 0.55, size)
-      c.lineTo(-size, size * 0.7)
-      c.closePath()
-      c.fill()
-      c.stroke()
-      c.fillStyle = '#15112488'
-      c.beginPath()
-      c.moveTo(-size, -size * 0.7)
-      c.lineTo(0, 0)
-      c.lineTo(size * 0.55, size)
-      c.lineTo(-size, size * 0.7)
-      break
-    case 'bubble':
-    case 'smoke':
-      c.globalAlpha *= b.mode === 'smoke' ? 0.78 : 0.45
-      c.arc(0, 0, size * (1 + t * 2), 0, Math.PI * 2)
-      c.stroke()
-      if (b.mode === 'bubble') {
-        c.fill()
-        c.fillStyle = 'white'
-        c.beginPath()
-        c.arc(-size * 0.4, -size * 0.4, size * 0.32, 0, 6.29)
-      }
-      break
-    case 'ink':
-      c.ellipse(0, 0, size * 0.7, size * 1.6, 0, 0, 6.29)
-      break
+      ink.chunk(c, x, y, size * 0.8, t * p.spin + p.spin, ['#fff', color, line], line)
+      return
+    case 'spark':
+    case 'dust': {
+      const l = Math.hypot(p.vx, p.vy) || 1,
+        k = Math.min(26, size * 1.2 + l * 0.05)
+      c.fillStyle = color
+      c.fill(
+        ink.blade(
+          [
+            [x, y],
+            [x - (p.vx / l) * k, y - (p.vy / l) * k],
+          ],
+          (u) => size * 0.9 * (1 - u),
+        ),
+      )
+      return
+    }
     case 'star':
-      for (let j = 0; j < 8; j++) {
-        const a = (j * Math.PI) / 4,
-          k = size * (j % 2 ? 0.3 : 1.5)
-        c.lineTo(Math.cos(a) * k, Math.sin(a) * k)
-      }
-      break
-    case 'leaf':
-    case 'flame':
-      c.moveTo(0, size)
-      c.bezierCurveTo(size * 2, 0, 0, -size, 0, -3 * size)
-      c.quadraticCurveTo(-size * 1.9, 0, 0, size)
-      break
-    case 'confetti':
-      c.rect(-size, -size * 0.4, 2 * size, size * 0.8)
-      break
-    case 'dust':
-      c.rect(0, 0, size, size)
-      break
+      ink.ink(c, ink.twinkle(x, y, size * 1.7), color, line, 1.2)
+      return
   }
-  c.fill()
+  c.save()
+  c.translate(x, y)
+  c.rotate(t * p.spin)
+  const shape = new Path2D()
+  if (b.mode === 'ink' || b.mode === 'bubble') shape.ellipse(0, 0, size * 0.7, size, 0, 0, Math.PI * 2)
+  else if (b.mode === 'confetti') shape.rect(-size, -size * 0.45, 2 * size, size * 0.9)
+  else {
+    shape.moveTo(0, size)
+    shape.bezierCurveTo(size * 1.8, 0, 0, -size, 0, -2.4 * size)
+    shape.quadraticCurveTo(-size * 1.7, 0, 0, size)
+  }
+  ink.ink(c, shape, b.mode === 'bubble' ? '#eaffff' : color, line, 1.3)
+  c.restore()
+}
+/** Marvel and anime are drawn on held frames. DC moves continuously. */
+const HOLD: Record<Universe, number> = { marvel: 42, dc: 0, anime: 83 }
+function paint(c: CanvasRenderingContext2D, b: Burst, ms: number, back: boolean) {
+  if (!ink || !b.paint) return
+  const { s, g } = b,
+    [w, h] = b.box
+  const hold = HOLD[s.universe]
+  // Held frames start on their second drawing, otherwise the first one would be blank.
+  const t = Math.min(0.999, (hold ? (Math.floor(ms / hold) + 0.7) * hold : ms) / b.ttl)
+  const brush: Brush = { c, back, s, g, t, r: b.radius, w, h, seed: b.seed }
+  c.save()
+  c.translate(g.x, g.y)
+  // Ink never fades. Shapes are eaten away and then cut, except in DC where light is allowed to die out.
+  if (hold && t > 0.88) {
+    c.restore()
+    return
+  }
+  c.globalAlpha = (s.reducedFlash ? 0.5 : 1) * (hold ? 1 : Math.min(1, (1 - t) * 5))
+  if (g.phase === 'charge' || g.phase === 'restore') {
+    if (back) ink.gather(brush)
+  } else if (back && !s.reducedFlash && s.universe !== 'dc' && ms < 45) {
+    // One impact frame in pure black and white.
+    const k = b.radius
+    ink.ink(c, ink.star(14, w + k, h + k * 0.86, 0.5, b.seed), ink.INK[s.universe], '#fff', 3)
+    ink.ink(c, ink.star(14, w + k * 0.6, h + k * 0.5, 0.55, b.seed + 1), '#fff', '#fff', 0)
+  } else b.paint(brush)
   c.restore()
 }
 function tick(now: number) {
-  if (!ctx || (!live.length && !trails.size)) {
+  if (!ctx || (!live.length && !trails.size && !shouts.size)) {
     cleanup()
     return
   }
@@ -198,31 +268,32 @@ function tick(now: number) {
   previous = now
   quality = Math.min(1, Math.max(0.27, quality + (elapsed > 26 ? -0.075 : 0.009)))
   c.clearRect(0, 0, innerWidth, innerHeight)
+  for (const { canvas, c } of unders.values()) {
+    c.setTransform(1, 0, 0, 1, 0, 0)
+    c.clearRect(0, 0, canvas.width, canvas.height)
+  }
   for (let j = live.length - 1; j >= 0; j--) {
-    const b = live[j],
-      { g, s, parts } = b
-    const t = Math.max(0, (now - b.start) / b.ttl)
-    if (t >= 1 || g.target?.isConnected === false) {
-      pool.push(...parts)
+    const b = live[j]
+    if (now - b.start >= b.ttl || b.g.target?.isConnected === false) {
+      pool.push(...b.parts)
       live.splice(j, 1)
-      continue
+    }
+  }
+  for (const b of live) {
+    const { g, s, parts, under } = b
+    const ms = Math.max(0, now - b.start),
+      t = ms / b.ttl
+    if (under) {
+      const { c: low, dpr: k } = under
+      low.setTransform(k, 0, 0, k, (b.scrollX - under.x) * k, (b.scrollY - under.y) * k)
+      paint(low, b, ms, true)
     }
     c.save()
     if (g.target) c.translate(b.scrollX - scrollX, b.scrollY - scrollY)
+    if (!under) paint(c, b, ms, true)
+    if (!b.panel) paint(c, b, ms, false)
+    c.globalAlpha = s.reducedFlash ? 0.5 : 1
     const inward = g.phase === 'charge' || g.phase === 'restore'
-    if (b.paint && t < 0.86) {
-      c.save()
-      c.translate(g.x, g.y)
-      c.rotate(b.direction)
-      c.globalAlpha = Math.min(s.reducedFlash ? 0.36 : 0.96, (1 - t / 0.86) * 1.4)
-      if (!s.reducedFlash && s.glow > 0 && quality > 0.6) {
-        c.shadowColor = s.secondary
-        c.shadowBlur = s.glow * 6
-      }
-      const k = inward ? 1 - t : 1 - (1 - t) ** 4
-      b.paint({ c, s, g, t, r: Math.max(1, k * b.radius), seed: b.seed })
-      c.restore()
-    }
     for (const p of parts) {
       if (t >= p.life) continue
       if (inward || s.power === 'jujutsu-kaisen') {
@@ -235,14 +306,78 @@ function tick(now: number) {
     }
     c.restore()
   }
+  for (const [root, under] of unders)
+    if (!live.some((b) => b.under === under)) {
+      under.canvas.remove()
+      unders.delete(root)
+    }
   for (const [id, trail] of trails) if (!ribbon(c, trail, now, dt)) trails.delete(id)
-  if (live.length || trails.size) frame = requestAnimationFrame(tick)
+  if (word)
+    for (const [key, item] of shouts)
+      if (key?.isConnected === false || !word.shout(c, item, now)) shouts.delete(key)
+  if (live.length || trails.size || shouts.size) frame = requestAnimationFrame(tick)
   else cleanup()
 }
-function spawn(g: Gesture, s: Settings) {
+/** Puts the power's sound effect word above a hit. */
+function call(g: Gesture, s: Settings, size: number, start: number) {
+  const [w, h] = g.box ? [g.box[0] / 2, g.box[1] / 2] : [26, 20]
+  const seed = Math.random() * 7 + 0.1,
+    reach = Math.min(innerWidth / 2, size * 1.9)
+  shouts.set(g.target ?? null, {
+    s,
+    x: Math.max(reach, Math.min(innerWidth - reach, g.x + (seed % 2 > 1 ? 1 : -1) * w * 0.3)),
+    y: Math.max(size * 0.62, g.y - h - size * 0.42 - (g.box?.[1] ? 20 : 0) - (g.rise ?? 0)),
+    size,
+    start,
+    ttl: Math.max(860, s.duration * 0.95),
+    seed,
+  })
+}
+/** The spot in a scene where a word hides the least, counting headings most, near the hit when tied. */
+function clear(
+  box: { x: number; y: number; w: number; h: number },
+  pieces: readonly { el: HTMLElement; x: number; y: number; w: number; h: number }[],
+  size: number,
+  hx: number,
+  hy: number,
+): [number, number] {
+  const w = size * 1.5,
+    h = size * 0.5
+  let best: [number, number] = [hx, hy],
+    least = Infinity
+  for (let i = 0; i <= 10; i++)
+    for (let j = 0; j <= 10; j++) {
+      const x = Math.max(w, Math.min(innerWidth - w, box.x + (box.w * i) / 10)),
+        y = Math.max(h + 80, Math.min(innerHeight - h, box.y + (box.h * j) / 10))
+      let cost = Math.hypot(x - hx, y - hy) * size * 0.12
+      for (const p of pieces) {
+        const over =
+          Math.max(0, Math.min(x + w, p.x + p.w / 2) - Math.max(x - w, p.x - p.w / 2)) *
+          Math.max(0, Math.min(y + h, p.y + p.h / 2) - Math.max(y - h, p.y - p.h / 2))
+        cost += over * (/^H[1-3]$/.test(p.el.tagName) ? 4 : 1)
+      }
+      // The hit itself stays visible.
+      if (Math.abs(x - hx) < w && Math.abs(y - hy) < h + 60) cost += w * h * 2
+      if (cost < least) {
+        least = cost
+        best = [x, y]
+      }
+    }
+  return best
+}
+function wake(g: Gesture) {
+  overlay(g)
+  if (!frame) {
+    previous = performance.now()
+    frame = requestAnimationFrame(tick)
+  }
+}
+function spawn(g: Gesture, s: Settings, speak: boolean) {
   const phase = g.phase ?? 'release'
+  // A press only squashes the control. The hit belongs to the release.
+  if (phase === 'press') return
   const trail = phase === 'trail' || phase === 'hover' || phase === 'change'
-  const factor = trail ? (phase === 'change' ? 0.36 : 0.18) : phase === 'press' ? 0.42 : 1
+  const factor = trail ? (phase === 'change' ? 0.36 : 0.18) : g.calm ? 0.55 : 1
   const now = performance.now()
   const vx = g.vx || 0,
     vy = g.vy || 0,
@@ -253,6 +388,7 @@ function spawn(g: Gesture, s: Settings) {
   )
   const seed = Math.random() * 7 + 0.1
   const mode = modes[s.power]
+  const box: [number, number] = g.box ? [g.box[0] / 2, g.box[1] / 2] : [26, 20]
   const b: Burst = {
     g,
     s,
@@ -260,24 +396,31 @@ function spawn(g: Gesture, s: Settings) {
     scrollY,
     mode,
     radius,
+    box,
     start: now,
-    ttl: Math.max(100, s.duration * (trail ? 0.36 : phase === 'press' ? 0.44 : 1)),
+    // Held drawings need a beat longer to read than a continuous move does.
+    ttl: Math.max(100, s.duration * (trail ? 0.36 : s.universe === 'dc' ? 1.2 : 1.3)),
     parts: [],
     seed,
-    direction:
-      s.power !== 'web-slinger' && s.power !== 'thunder-god' && speed > 0.15 ? Math.atan2(vy, vx) : 0,
+    panel: g.calm || (!g.box && !!g.target && (g.target.offsetWidth > 270 || g.target.offsetHeight > 130)),
   }
+  const big = phase === 'release' || phase === 'destroy'
   if (!trail) {
-    const registry = (cache[s.universe] ??= groups[s.universe]())
-    void registry
+    void paints(s.universe)
       .then((paints) => {
         b.paint = paints[s.power]
       })
-      .catch(() => {
-        delete cache[s.universe]
-      })
+      .catch(() => {})
+    const root = g.target?.closest<HTMLElement>('.mv-root')
+    if (root) b.under = slip(root, g.x, g.y, box[0] + s.radius * 2.2, box[1] + s.radius * 2.2, s.size)
   }
-  const big = phase === 'release' || phase === 'destroy'
+  if (big && speak && s.lettering && !g.calm && (g.box || !g.target))
+    call(
+      g,
+      s,
+      Math.min(92, 58 + box[1] * 0.35) * (1 + 0.07 * (g.combo || 0)) * Math.min(1.15, s.intensity ** 0.4),
+      now,
+    )
   if (big && (s.power === 'web-slinger' || s.power === 'thunder-god') && g.target && !g.anchors) {
     const anchors: [number, number][] = []
     const card = g.target.closest('[data-id]')
@@ -290,59 +433,30 @@ function spawn(g: Gesture, s: Settings) {
     }
     b.g = { ...g, anchors }
   }
-  if (
-    big &&
-    g.target &&
-    !s.reducedFlash &&
-    ['cosmic-infinity', 'chaos-carnival', 'jujutsu-kaisen'].includes(s.power)
-  ) {
-    g.target.animate(
-      [{ filter: 'drop-shadow(5px 0 #fc2263) drop-shadow(-4px 0 #0cf)' }, { filter: 'none' }],
-      { duration: 230 },
-    )
-  }
-  if (
-    big &&
-    s.shake &&
-    g.target &&
-    !g.target.querySelector('[popover], dialog') &&
-    ['stone', 'flame', 'chip'].includes(mode)
-  ) {
-    const a = s.shake * s.intensity
-    g.target.animate(
-      [
-        { translate: '0' },
-        { translate: a + 'px -2px' },
-        { translate: -a + 'px 1px' },
-        { translate: a * 0.4 + 'px 0px' },
-        { translate: '0' },
-      ],
-      { duration: 190 },
-    )
-  }
-  if (big && g.target && ['speed-force', 'chakra', 'one-piece'].includes(s.power)) {
-    g.target.animate(
-      [
-        { filter: 'drop-shadow(-24px 0 ' + s.primary + '66) drop-shadow(-48px 0 ' + s.secondary + '55)' },
-        { filter: 'none' },
-      ],
-      { duration: s.duration * 0.55 },
-    )
-  }
-  const limit = innerWidth < 600 ? 215 : 500
-  const left = limit - live.reduce((n, x) => n + x.parts.length, 0)
+  const limit = innerWidth < 600 ? 90 : 220
+  const left = Math.max(0, limit - live.reduce((n, x) => n + x.parts.length, 0))
+  // Clouds and blocks are large drawings, so a few of them carry the same weight as many sparks.
+  const heavy = mode === 'smoke' || mode === 'stone' || mode === 'chip'
   const count = Math.min(
     left,
-    Math.round(s.particles * quality * factor * s.intensity * (trail ? 0.4 : 1) * (1 + 0.1 * (g.combo || 0))),
+    Math.round(
+      s.particles *
+        quality *
+        factor *
+        s.intensity *
+        (heavy ? 0.28 : 0.6) *
+        (trail ? 0.7 : 1) *
+        (1 + 0.1 * (g.combo || 0)),
+    ),
   )
-  const rainbow = s.power === 'cosmic-infinity' || mode === 'confetti' || seed > 6.97
+  const rainbow = mode === 'confetti' || seed > 6.97
+  const incoming = phase === 'charge' || phase === 'restore'
   for (let i = 0; i < count; i++) {
     const a = Math.random() * 6.283,
-      v = (radius * (0.42 + Math.random() * 1.8) * 1900) / b.ttl
+      v = (radius * (0.8 + Math.random() * 1.7) * 1900) / b.ttl
     const p = pool.pop() ?? ({} as Particle)
-    const incoming = phase === 'charge' || phase === 'restore'
-    p.x = g.x + Math.cos(a) * (incoming ? radius : 3)
-    p.y = g.y + Math.sin(a) * (incoming ? radius : 3)
+    p.x = g.x + Math.cos(a) * (incoming ? radius : trail ? 3 : box[0])
+    p.y = g.y + Math.sin(a) * (incoming ? radius : trail ? 3 : box[1])
     if (phase === 'destroy' && mode === 'dust') {
       p.x += (Math.random() - 0.5) * 130
       p.y += (Math.random() - 0.5) * 44
@@ -351,32 +465,63 @@ function spawn(g: Gesture, s: Settings) {
     p.vy = incoming ? 0 : Math.sin(a) * v + Math.max(-4, Math.min(4, vy)) * 42 - (s.gravity > 300 ? 100 : 0)
     p.life = 0.42 + Math.random() * 0.58
     p.spin = (Math.random() - 0.5) * 12
-    p.size = (2 + Math.random() * (mode === 'smoke' ? 12 : mode === 'stone' ? 9 : 5)) * (trail ? 0.53 : 1)
+    p.size = (3 + Math.random() * (heavy ? 7 : 5)) * (trail ? 0.6 : 1)
     p.color = rainbow
       ? ['#ffc928', '#e3312c', '#04dc86', '#366bff', '#c248ea', '#ff9134'][i % 6]
-      : mode === 'smoke' && s.universe === 'anime'
-        ? '#fff'
-        : i % 3
-          ? s.primary
-          : s.secondary
+      : i % 3
+        ? s.secondary
+        : s.primary
     b.parts.push(p)
   }
   if (phase === 'trail' && s.trail > 0) trails.set(s.power, pull(trails.get(s.power), g, s, now))
   if (!b.parts.length && trail && !trails.size) return
-  if (live.length > 48) pool.push(...live.shift()!.parts)
+  if (live.length > 24) pool.push(...live.shift()!.parts)
   if (!trail || b.parts.length) live.push(b)
-  overlay(g)
-  if (!frame) {
-    previous = now
-    frame = requestAnimationFrame(tick)
-  }
+  wake(g)
+}
+const allowed = (s: Settings) =>
+  s.intensity > 0 && !document.hidden && !matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/**
+ * Lets a power loose on real elements. Everything visible inside `root` is thrown, cut, flooded or
+ * dusted, then returns to its place. Mark elements with `data-mv-piece` to choose what is affected.
+ */
+export function unleash(
+  root: HTMLElement,
+  options: EffectOptions = {},
+  from?: { x: number; y: number },
+): Promise<void> {
+  const s = resolve(options)
+  if (typeof window === 'undefined' || !allowed(s)) return Promise.resolve()
+  const b = root.getBoundingClientRect(),
+    x = from?.x ?? b.x + b.width / 2,
+    y = from?.y ?? Math.min(innerHeight, Math.max(0, b.y) + Math.min(b.height, innerHeight) / 2)
+  return Promise.all([import('./acts/stage'), tools()])
+    .then(([stage]) => stage.perform(root, s, { x, y }))
+    .then((act) => {
+      if (!s.lettering || !act) return
+      const size = innerWidth < 600 ? 70 : 104
+      const [wx, wy] = clear(act.box, act.pieces, size, x, y)
+      // `call` lifts the word above a control. This one is already where it belongs.
+      const g: Gesture = { x: wx, y: wy + size * 0.42, box: [0, 0] }
+      call(g, s, size, performance.now() + act.say)
+      wake(g)
+    })
+    .catch(() => {})
+}
+/** Knocks the neighbours of an ordinary click. */
+export function bump(root: HTMLElement, options: EffectOptions, from: { x: number; y: number }, force = 1) {
+  const s = resolve(options)
+  if (typeof window === 'undefined' || !allowed(s)) return
+  void import('./acts/stage').then((stage) => stage.bump(root, s, from, force * s.intensity)).catch(() => {})
 }
 export function emit(gesture: Gesture, options: EffectOptions = {}) {
   if (typeof window === 'undefined' || !Number.isFinite(gesture.x) || !Number.isFinite(gesture.y)) return
   const s = resolve(options)
   sound(s, gesture)
-  if (s.intensity <= 0 || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-  spawn(gesture, s)
+  if (!allowed(s)) return
+  if (!ink) void tools().catch(() => {})
+  spawn(gesture, s, true)
   if (s.chaos && s.chaos !== s.power)
     spawn(
       gesture,
@@ -386,6 +531,8 @@ export function emit(gesture: Gesture, options: EffectOptions = {}) {
         reducedFlash: s.reducedFlash,
         particles: s.particles * 0.6,
         radius: s.radius * 0.9,
+        size: s.size,
       }),
+      false,
     )
 }

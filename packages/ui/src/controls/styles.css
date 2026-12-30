@@ -2,8 +2,14 @@
   --p1: var(--mv-primary);
   --p2: var(--mv-secondary);
   --k: #141419;
-  --tint: color-mix(in srgb, var(--p1) 14%, white);
-  --hard: 2px 3px var(--k);
+  /* Surface behind text, and the darkest plate. A universe can swap both. */
+  --sf: #fff;
+  --slab: #141419;
+  --tint: color-mix(in srgb, var(--p1) 14%, var(--sf));
+  /* Colour of a hard cast shadow, and of accent text and icons. */
+  --cast: var(--k);
+  --acc: var(--p1);
+  --hard: 2px 3px var(--cast);
   --curve: cubic-bezier(0.2, 1.55, 0.33, 1);
   position: relative;
   max-width: 100%;
@@ -51,7 +57,7 @@
 .mv-float {
   color: var(--k);
   border-radius: 10px;
-  background: white;
+  background: var(--sf);
   border: 2px solid var(--k);
   box-shadow: var(--hard);
   max-width: 92vw;
@@ -91,7 +97,7 @@
   min-height: 45px;
   position: relative;
   color: var(--k);
-  background: white;
+  background: var(--sf);
   padding: 10px 21px;
   box-shadow: var(--hard);
   border: 2px solid var(--k);
@@ -112,16 +118,16 @@
   box-shadow: none;
 }
 .mv-btn2 {
-  background: linear-gradient(120deg, #fff 60%, var(--tint));
+  background: linear-gradient(120deg, var(--sf) 60%, var(--tint));
   border-radius: 40px;
   padding-inline: 24px;
   box-shadow:
-    2px 3px var(--k),
+    2px 3px var(--cast),
     5px 6px var(--p1);
 }
 .mv-btn2-ico {
   stroke-width: 3;
-  color: var(--p1);
+  color: var(--acc);
   transition: translate 0.25s var(--curve);
 }
 .mv-btn2:hover .mv-btn2-ico {
@@ -172,7 +178,7 @@
   stroke: white;
   transition: rotate 0.25s var(--curve);
   stroke-width: 3;
-  filter: drop-shadow(1px 2px var(--k));
+  filter: drop-shadow(1px 2px var(--cast));
 }
 .mv-fab-item {
   position: absolute;
@@ -204,7 +210,7 @@
 .mv-hold,
 .mv-combo-btn,
 .mv-dl {
-  background: var(--k);
+  background: var(--slab);
   color: white;
   isolation: isolate;
   overflow: hidden;
@@ -296,6 +302,11 @@
   fill: none;
   stroke: white;
 }
+/* Out of the row, or the gap beside this empty span pushes the icon to the right. */
+.mv-dbl-leds {
+  position: absolute;
+  inset: 0;
+}
 .mv-dbl-leds i {
   position: absolute;
   inset: 0;
@@ -304,7 +315,8 @@
 .mv-dbl-leds i:before {
   content: '';
   position: absolute;
-  top: -11px;
+  top: -13px;
+  left: calc(50% - 1.5px);
   background: var(--p1);
   height: 6px;
   width: 3px;
@@ -316,7 +328,7 @@
 }
 .mv-dbl-tag {
   display: block;
-  margin-top: 13px;
+  margin-top: 17px;
 }
 .mv-combo-hud {
   min-height: 34px;
@@ -329,7 +341,7 @@
   animation: mv-pop-in 0.2s var(--curve);
 }
 .mv-combo-count em {
-  color: var(--p1);
+  color: var(--acc);
   margin-left: 6px;
 }
 .mv-combo-timer {
@@ -361,7 +373,11 @@
   overflow-wrap: anywhere;
 }
 .mv-copy-btn {
-  padding: 7px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 10px;
   border-radius: 6px;
   background: #fff3;
 }
@@ -377,11 +393,11 @@
 }
 .mv-like[aria-pressed='true'] svg,
 .mv-bm[aria-pressed='true'] svg {
-  fill: var(--p1);
+  fill: var(--acc);
   animation: mv-pop-in 0.3s var(--curve);
 }
 .mv-like-count {
-  color: #595864;
+  color: color-mix(in srgb, var(--k) 70%, transparent);
 }
 .mv-follow-av,
 .mv-av-pic {
@@ -503,7 +519,7 @@
   border: 2px solid var(--k);
   box-shadow: var(--hard);
   border-radius: 8px;
-  background: white;
+  background: var(--sf);
   position: relative;
   padding: 3px;
   margin-top: 8px;
@@ -572,7 +588,7 @@
 .mv-bar-ticks i {
   height: 6px;
   width: 2px;
-  background: var(--k);
+  background: var(--slab);
 }
 .mv-ring,
 .mv-spin,
@@ -589,10 +605,10 @@
   stroke-width: 11;
 }
 .mv-ring-track {
-  stroke: #e1dfed;
+  stroke: color-mix(in srgb, var(--k) 13%, var(--sf));
 }
 .mv-ring-fill {
-  stroke: var(--p1);
+  stroke: var(--acc);
   stroke-dasharray: calc(100 * var(--p)) 100;
   transition: stroke-dasharray 0.44s;
 }
@@ -644,9 +660,6 @@
   border-radius: 50%;
   background: var(--p1);
 }
-.mv-spin[data-mv-fx='shatter'] .mv-spin-art {
-  border-radius: 14%;
-}
 .mv-nrg-head b {
   margin-left: auto;
 }
@@ -662,7 +675,7 @@
   height: 24px;
   flex: 1;
   border: 2px solid var(--k);
-  background: white;
+  background: var(--sf);
 }
 .mv-nrg-pips [data-on] {
   background: var(--p1);
@@ -685,7 +698,7 @@
   height: 48%;
   width: 10px;
   border-radius: 4px;
-  background: var(--k);
+  background: var(--slab);
 }
 .mv-batt-fill {
   height: 43px;
@@ -703,7 +716,7 @@
   top: 50%;
   left: 50%;
   translate: -50% -50%;
-  background: white;
+  background: var(--sf);
   border-radius: 3px;
 }
 .mv-batt-meta,
@@ -723,7 +736,7 @@
   border: 2px solid var(--k);
   border-radius: var(--mv-rounding);
   box-shadow: var(--hard);
-  background: white;
+  background: var(--sf);
   padding: 11px;
 }
 .mv-skel-card {
@@ -790,7 +803,7 @@
   height: 106px;
   border: 1.5px solid var(--k);
   color: white;
-  text-shadow: 1px 2px var(--k);
+  text-shadow: 1px 2px var(--cast);
 }
 .mv-card-planet {
   width: 50px;
@@ -847,7 +860,7 @@
   transform: rotateY(180deg);
 }
 .mv-flip-back {
-  background: white;
+  background: var(--sf);
 }
 .mv-flip-stat {
   font-size: 11px;
@@ -905,7 +918,21 @@
   font: italic 900 23px var(--mv-display);
 }
 .mv-car-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   padding-top: 6px;
+}
+/* The dots sit in the middle of the card, whatever stands beside them. */
+.mv-car-bar > button {
+  grid-area: 1 / 3;
+  justify-self: end;
+}
+.mv-car-bar > button:first-child {
+  grid-area: 1 / 1;
+  justify-self: start;
+}
+.mv-car-bar > button:not(:first-child, :last-child) {
+  margin-right: 32px;
 }
 .mv-car-bar button {
   padding: 5px;
@@ -953,10 +980,10 @@
 }
 .mv-scene-sun {
   position: absolute;
-  left: 35%;
-  top: 15%;
-  width: 75px;
-  height: 75px;
+  right: 9%;
+  top: 8%;
+  width: 40px;
+  height: 40px;
   background: #ffdd62;
   border-radius: 50%;
 }
@@ -973,12 +1000,12 @@
 }
 .mv-scene-pow {
   position: absolute;
-  top: 22%;
-  left: 14%;
-  font: 400 52px Bangers;
+  top: 7%;
+  left: 7%;
+  font: 400 42px/1.2 Bangers;
   color: white;
   text-shadow: 3px 3px black;
-  rotate: -9deg;
+  rotate: -5deg;
 }
 .mv-reveal-tag {
   position: absolute;
@@ -1003,7 +1030,21 @@
   background: linear-gradient(to right, transparent 46%, white 46% 54%, transparent 54%);
 }
 .mv-reveal-handle svg {
-  background: white;
+  box-sizing: content-box;
+  width: 13px;
+  height: 26px;
+  color: var(--k);
+  background: var(--sf);
+  border: 2px solid var(--k);
+  border-radius: 0 99px 99px 0;
+  border-left: 0;
+  padding-right: 3px;
+}
+.mv-reveal-handle svg:first-child {
+  border: 2px solid var(--k);
+  border-right: 0;
+  border-radius: 99px 0 0 99px;
+  padding: 0 0 0 3px;
 }
 .mv-av-pic {
   width: var(--size);
@@ -1066,6 +1107,14 @@
     0 69%,
     12% 50%
   );
+}
+/* The star is the badge, so the pill behind it goes, and the star gets the outline and shadow. */
+.mv-badge[data-variant='burst'] {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  filter: drop-shadow(1.5px 0 var(--k)) drop-shadow(-1.5px 0 var(--k)) drop-shadow(0 1.5px var(--k))
+    drop-shadow(0 -1.5px var(--k)) drop-shadow(2px 3px var(--cast));
 }
 .mv-badge:hover {
   rotate: 5deg;

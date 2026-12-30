@@ -33,6 +33,8 @@ export function Controls() {
 
 Import `PowerComponent` for the whole registry. Use `id` to pick a control, pass its props in `componentProps` and set `power` or `universe` on the wrapper. Read `components`, `collections`, `themes` and `words` for the available choices. Use `PowerSurface` to attach effects to custom children. Render animated lettering with `<ComicWord word="boom" />`. Use `wordSvg` for standalone SVG output.
 
+Wrap plain HTML or library controls in `<PowerScene power="bleach" trigger="tap">` and the power cuts, floods or throws the real elements inside, then puts them back. Without React, call `unleash(element, { power: "bleach" })` from `@multiverse-ui/react/effects`. Add `data-mv-piece` to choose which elements move.
+
 The vanilla renderer is available as `emit` from `@multiverse-ui/react/effects`. Call it with viewport coordinates and an options object.
 
 Sound requires a user gesture and explicit opt-in. Set intensity to zero to disable motion effects. Use descriptive labels for keyboard and screen reader users. Test contrast when changing colors.

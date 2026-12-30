@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { CopyAction, CopyPrompt, GlobalPower, Tool } from '../Common'
-import { Intro, UniverseBar } from '../Gallery'
+import { Intro, UniverseBar, toneOf } from '../Gallery'
 import { agentPrompt } from '../prompt'
 import { usePrefs, settings } from '../state'
 import { collections, emit, resolve, themes, words, type Settings } from '@multiverse-ui/react'
@@ -30,6 +30,8 @@ button?.addEventListener('click', event => {
       <button
         ref={trigger}
         className="stage w-full"
+        data-universe={o.universe}
+        style={toneOf(o.power)}
         aria-label={'Play ' + name}
         onClick={(e) => {
           const el = e.currentTarget,

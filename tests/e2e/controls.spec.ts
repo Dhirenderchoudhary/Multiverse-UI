@@ -34,6 +34,7 @@ test.afterEach(async () => {
   expect(errors, errors.join('\n')).toEqual([])
 })
 
+// Afterimages of a moving control are marked with data-mv-ghost.
 const demo = (id: string) => page.locator(`[data-id="${id}"] .mv-root`)
 const fullDate = (d: Date) => new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(d)
 
@@ -113,7 +114,7 @@ test.describe('buttons', () => {
     await expect(root.locator('[role=status]')).toHaveText('Deleted')
     await root.locator('.mv-del-undo').click()
     await expect(root.locator('.mv-del[data-state="idle"]')).toHaveCount(1)
-    await expect(root.locator('.mv-del-btn')).toBeFocused()
+    await expect(root.locator('.mv-del-btn:not([data-mv-ghost] *)')).toBeFocused()
   })
 
   test('magnetic button drifts toward the cursor and snaps back', async () => {
@@ -221,10 +222,10 @@ test.describe('buttons', () => {
     await expect(root.locator('.mv-follow[data-on]')).toHaveCount(0)
     await btn.click()
     await expect(btn).toHaveAttribute('aria-pressed', 'true')
-    await expect(root.locator('.mv-follow-on')).toHaveText('Following')
+    await expect(root.locator('.mv-follow-on:not([data-mv-ghost] *)')).toHaveText('Following')
     await expect(root.locator('.mv-follow[data-on]')).toHaveCount(1)
     await btn.click()
-    await expect(root.locator('.mv-follow-on')).toHaveText('Follow')
+    await expect(root.locator('.mv-follow-on:not([data-mv-ghost] *)')).toHaveText('Follow')
     await expect(root.locator('.mv-follow[data-on]')).toHaveCount(0)
   })
 
@@ -626,7 +627,7 @@ test.describe('navigation', () => {
 
   test('breadcrumbs expand the hidden trail and focus the next crumb', async () => {
     const root = demo('breadcrumbs')
-    await expect(root.locator('ol li')).toHaveCount(3)
+    await expect(root.locator('ol li')).toHaveCount(4)
     await expect(root.getByText('Marvel', { exact: true })).toHaveCount(0)
     await root.getByRole('button', { name: 'Show 2 more' }).click()
     await expect(root.locator('ol li')).toHaveCount(5)
@@ -879,9 +880,19 @@ test.describe('loaders', () => {
     await expect(pips).toHaveAttribute('aria-valuenow', '7')
     await expect(root.locator('.mv-nrg-pips i[data-on]')).toHaveCount(7)
     await expect(pips).toHaveAttribute('aria-valuenow', '8')
+    // The refusal lasts under half a second, so the page records it as it happens.
+    const refusal = root.locator('.mv-nrg').evaluate(
+      (meter) =>
+        new Promise<string | null>((done) => {
+          new MutationObserver((_, watch) => {
+            if (!meter.hasAttribute('data-deny')) return
+            watch.disconnect()
+            done(meter.querySelector('.mv-nrg-btn')!.textContent)
+          }).observe(meter, { attributes: true })
+        }),
+    )
     for (let strike = 0; strike < 4; strike++) await blast.press('Enter')
-    await expect(root.locator('.mv-nrg[data-deny]')).toHaveCount(1)
-    await expect(blast).toContainText('Recharging…')
+    expect(await refusal).toContain('Recharging…')
   })
 
   test('battery indicator plugs in and charges', async () => {

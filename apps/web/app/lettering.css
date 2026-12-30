@@ -93,7 +93,25 @@
   outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
+@media (max-width: 440px) {
+  .lt-colors {
+    gap: 4px;
+  }
+  .lt-swatch {
+    width: 22px;
+    height: 22px;
+  }
+}
+@media (max-width: 384px) {
+  .lt-colors {
+    display: grid;
+    grid-template-columns: repeat(6, 22px);
+    gap: 8px 14px;
+  }
+}
 .lt-range {
+  flex: 1 1 auto;
+  max-width: 220px;
   display: flex;
   align-items: center;
   gap: 9px;
@@ -102,7 +120,9 @@
   letter-spacing: -0.02em;
 }
 .lt-range input {
-  width: 88px;
+  flex: 1;
+  width: 56px;
+  min-width: 56px;
   accent-color: var(--accent);
 }
 .lt-range output {
@@ -114,6 +134,12 @@
 }
 .lt-replay {
   margin-left: auto;
+}
+/* Two even rows, so the last button never sits alone. */
+@media (min-width: 720px) and (max-width: 1179px) {
+  .lt-colors {
+    flex: 1 1 60%;
+  }
 }
 .lt-grid {
   display: grid;

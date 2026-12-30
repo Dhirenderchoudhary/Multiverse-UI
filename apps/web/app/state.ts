@@ -8,6 +8,7 @@ import {
   universes,
   type Universe,
   type Power,
+  universeOf,
   type EffectOptions,
 } from '@multiverse-ui/react'
 
@@ -47,9 +48,12 @@ export const usePrefs = create<Store>()(
 export function settings(s: Prefs, index = 0): EffectOptions {
   const { universe, sound, volume, intensity, chaos, reducedFlash } = s
   const list = collections[universe]
+  const entry: Entry | undefined = components[index]
+  const own =
+    entry && 'signature' in entry && universeOf(entry.signature) === universe ? entry.signature : undefined
   return {
     universe,
-    power: s.power === 'mixed' ? list[index % list.length] : s.power,
+    power: s.power === 'mixed' ? (own ?? list[index % list.length]) : s.power,
     sound,
     volume,
     intensity,

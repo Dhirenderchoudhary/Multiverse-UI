@@ -6,7 +6,9 @@
 @import './controls/styles.css';
 @import './controls/forms.css';
 @import './controls/feedback.css';
+@import './gear/gear.css';
 @import './lettering/styles.css';
+@import './universes.css';
 .mv-root {
   display: inline-grid;
   grid-template-columns: minmax(0, 1fr);
@@ -303,24 +305,6 @@
   text-align: right;
   min-width: 52px;
 }
-.mv-root[data-universe='dc'] .mv-activate {
-  border-radius: 2px;
-  transform: skew(-10deg);
-  background: linear-gradient(120deg, #060912, var(--mv-primary));
-  color: var(--mv-secondary);
-  outline: 1px solid var(--mv-secondary);
-  outline-offset: -6px;
-}
-.mv-root[data-universe='anime'] .mv-activate {
-  transform: rotate(-6deg);
-  border-radius: 48% 45% 30% 30%/27% 35% 18% 28%;
-  font-weight: 400;
-  -webkit-text-stroke: 1px #111;
-  letter-spacing: 1.5px;
-  box-shadow:
-    2px 4px #111,
-    4px 6px var(--mv-secondary);
-}
 .mv-root[data-power='web-slinger'] .mv-knob,
 .mv-root[data-power='one-piece'] .mv-knob {
   transition-timing-function: linear(0, 0.14, 0.82, 1.14, 0.91, 1.045, 0.985, 1);
@@ -492,16 +476,11 @@
   background: repeating-linear-gradient(178deg, transparent 0 5px, var(--mv-primary) 6px 8px);
   mask-image: linear-gradient(90deg, transparent, #000);
 }
-[data-power='gamma-rage'] .mv-activate {
-  font-size: 28px;
-  transform: skew(-3deg);
-  box-shadow: 0 7px #101014;
-}
-[data-power='symbiote'] .mv-activate {
+.mv-root[data-power='symbiote'] .mv-activate {
   border-radius: 35% 15% 45% 17%;
   background: radial-gradient(ellipse at 50% -60%, var(--mv-secondary), #110c1e 72%);
 }
-[data-power='cosmic-infinity'] .mv-activate {
+.mv-root[data-power='cosmic-infinity'] .mv-activate {
   background: linear-gradient(120deg, #481487, var(--mv-primary), #1e31ac);
 }
 .mv-root .mv-del-shards[aria-hidden='true'] {

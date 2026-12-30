@@ -279,7 +279,7 @@ export function Shell({ children }: { children: ReactNode }) {
                 @Dhirenderchoudhary <ArrowUpRight />
               </a>
               <Link href="/docs" onClick={close}>
-                Installation instructions →
+                Installation instructions
               </Link>
             </div>
           ) : modal === 'Command menu' ? (

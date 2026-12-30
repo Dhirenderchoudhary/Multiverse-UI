@@ -47,12 +47,20 @@ export interface Settings {
   sound: boolean
   volume: number
   reducedFlash: boolean
+  /** Shows the power's sound effect word when a button lands. */
+  lettering: boolean
   size: number
   rounding: number
   chaos?: Power
 }
 export type EffectOptions = Partial<Settings>
 export interface Gesture {
+  /** How far the control is above its place when the blow lands, in pixels. The word clears it. */
+  rise?: number
+  /** One part of a larger control was hit. The burst is smaller, stays behind it and has no word. */
+  calm?: boolean
+  /** The big moment of an object. Inside a `PowerScene` it hits the whole scene. */
+  finale?: boolean
   x: number
   y: number
   vx?: number
@@ -62,4 +70,6 @@ export interface Gesture {
   target?: HTMLElement
   combo?: number
   anchors?: [number, number][]
+  /** Width and height of the control the burst should surround. Also places the sound effect word. */
+  box?: [number, number]
 }

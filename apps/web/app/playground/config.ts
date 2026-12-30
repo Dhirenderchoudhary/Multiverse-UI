@@ -30,6 +30,7 @@ export function configure(start: Config, data: string | null): Config {
           sound: start.options.sound,
           volume: start.options.volume,
           reducedFlash: start.options.reducedFlash,
+          lettering: start.options.lettering,
           intensity: start.options.intensity,
         })
   for (const k of sliderKeys) {
@@ -44,7 +45,8 @@ export function configure(start: Config, data: string | null): Config {
   options.primary = color('primary', options.primary)
   options.secondary = color('secondary', options.secondary)
   if (params.has('chaos')) options.chaos = powers.find((p) => p === params.get('chaos'))
-  for (const k of ['reducedFlash', 'sound'] as const) if (params.has(k)) options[k] = params.get(k) === 'true'
+  for (const k of ['reducedFlash', 'sound', 'lettering'] as const)
+    if (params.has(k)) options[k] = params.get(k) === 'true'
   return { component, background: color('background', start.background), options }
 }
 export function encode(c: Config) {

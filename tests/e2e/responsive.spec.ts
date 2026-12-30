@@ -54,8 +54,11 @@ test('narrow screens keep every page within the viewport', async ({ page }) => {
 })
 test('the documentation follows the selected component signature', async ({ page }) => {
   await page.goto('/docs')
-  await page.locator('.documentation .stack select').first().selectOption({ label: 'Toggle Switch' })
-  await expect(page.locator('.api-types')).toContainText('onCheckedChange')
+  // A choice made before the page is interactive is lost, so the first one is repeated until it takes.
+  await expect(async () => {
+    await page.locator('.documentation .stack select').first().selectOption({ label: 'Toggle Switch' })
+    await expect(page.locator('.api-types')).toContainText('onCheckedChange', { timeout: 500 })
+  }).toPass({ timeout: 8000 })
   await expect(page.locator('.api-types')).toContainText('boolean')
   await page.locator('.documentation .stack select').first().selectOption({ label: 'File upload' })
   await expect(page.locator('.api-types')).toContainText('onFiles')

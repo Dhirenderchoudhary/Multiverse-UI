@@ -12,8 +12,8 @@ test('render a burst and test each power across the full registry', async ({ pag
       .click()
     for (const power of powers) {
       await page.getByLabel('Power collection').selectOption(power)
-      await expect(page.locator('.demo .mv-root[data-power="' + power + '"]')).toHaveCount(68)
-      await page.locator('[data-id=primary-button] button.mv-activate').click()
+      await expect(page.locator('.demo .mv-root[data-power="' + power + '"]')).toHaveCount(77)
+      await page.locator('[data-id=primary-button] button.mv-activate:not([data-mv-ghost])').click()
       await page.waitForFunction(
         () => {
           const canvas = document.querySelector<HTMLCanvasElement>('canvas[data-multiverse]')
@@ -45,10 +45,10 @@ test('render a burst and test each power across the full registry', async ({ pag
             el.dispatchEvent(
               new PointerEvent(type, { pointerType: 'touch', clientX: x, clientY: y, bubbles: true }),
             )
-          return el.getAnimations().length > 0
+          return el.getAnimations({ subtree: true }).some(({ id }) => id === 'mv-move' || id === 'mv-spring')
         }),
       )
-      expect(result.filter(Boolean).length, power).toBe(68)
+      expect(result.filter(Boolean).length, power).toBe(77)
     }
   }
   await expect(page.locator('canvas[data-multiverse]')).toHaveCount(0)

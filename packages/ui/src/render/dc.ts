@@ -1,82 +1,693 @@
-import { arcs, ring, ripples, ray, tau, speed, wave, type Paint } from './brush'
+import {
+  INK,
+  blade,
+  bolt,
+  crescent,
+  ease,
+  glow,
+  gone,
+  ink,
+  lerp,
+  noise,
+  poly,
+  pop,
+  sector,
+  star,
+  strike,
+  tau,
+  twinkle,
+  type Brush,
+  type Paint,
+  type XY,
+} from './brush'
+const K = INK.dc
+
+/** 0 before `from`, 1 after `from + long`. */
+const span = (t: number, from: number, long: number) => Math.min(1, Math.max(0, (t - from) / long))
+
+/** Broken plates of shadow. They burst out, hang for a moment, then gravity takes them. */
+function shards({ c, s, t, r, w, h, seed }: Brush, n: number, fill: string) {
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * tau + noise(i, seed) * 0.5,
+      far = 0.35 + noise(i, seed + 1) * 0.6,
+      late = noise(i, seed + 4) * 0.14,
+      drop = span(t, 0.3 + late, 0.62)
+    const size = (12 + noise(i, seed + 2) * 17) * (1 - drop ** 2) * ease(t * 7)
+    if (size < 1) continue
+    const d = ease(t * 3.4) * (0.85 + t * 0.4)
+    c.save()
+    c.translate(
+      Math.cos(a) * (w * 0.8 + r * far * d),
+      Math.sin(a) * (h * 0.8 + r * far * d) + drop * drop * r * 1.9,
+    )
+    c.rotate(a + (noise(i, seed + 3) - 0.5) * 7 * t)
+    ink(
+      c,
+      poly([
+        [-size * 0.7, -size * 0.35],
+        [size * 1.5, -size * 0.1],
+        [size * 0.5, size * 0.5],
+        [-size * 0.5, size * 0.4],
+      ]),
+      fill,
+      K,
+      1,
+    )
+    c.strokeStyle = s.secondary
+    c.lineWidth = 1.6
+    c.stroke(new Path2D(`M${-size * 0.7} ${-size * 0.35}L${size * 1.5} ${-size * 0.1}`))
+    c.restore()
+  }
+}
+function bat(x: number, y: number, q: number, flap: number) {
+  const p = new Path2D(),
+    lift = Math.sin(flap) * q * 0.45
+  p.moveTo(x, y + q * 0.35)
+  for (const d of [1, -1]) {
+    const pts: XY[] = [
+      [0.28, 0.12],
+      [0.62, 0.26],
+      [1.1, 0.1],
+      [1.5, -0.34],
+      [0.8, -0.36],
+      [0.24, -0.16],
+      [0.13, -0.42],
+      [0, -0.26],
+    ]
+    const ordered = d > 0 ? pts : pts.slice(0, -1).reverse()
+    for (const [u, v] of ordered) p.lineTo(x + d * u * q, y + v * q - lift * u * 0.8)
+  }
+  p.closePath()
+  return p
+}
+
 export const dc: Record<string, Paint> = {
   'dark-vigilante': (b) => {
-    const { c, t, r, s } = b
-    c.rotate(t * 4)
-    ray(c, r * 1.7, 0, r * 0.33, s.secondary + '99')
-    c.setLineDash([r * 0.2, 6])
-    ring(c, r, s.primary, 4)
-    c.setLineDash([])
-    ring(c, r * 0.75, s.secondary)
-    for (let i = 0; i < 4; i++) {
-      c.rotate(tau / 4)
-      c.fillStyle = s.primary
-      c.fillRect(r * 0.5, -2, r * 0.7, 4)
+    const { c, t, r, s, w, h, seed } = b
+    if (b.back) {
+      // A searchlight swings in, finds the control, loses it again and shuts like an eye.
+      const find = ease(t * 6),
+        lose = span(t, 0.34, 0.6),
+        shut = 1 - span(t, 0.46, 0.5) ** 1.5
+      const px = lerp(-r * 1.5, 0, find) + Math.sin(lose * 5.2) * r * 0.75,
+        py = -Math.sin(lose * 3.1) * r * 0.22
+      const x = (w + r * 0.6) * (0.35 + 0.65 * find),
+        y = (h + r * 0.56) * (0.35 + 0.65 * find) * shut
+      c.save()
+      c.globalAlpha *= Math.min(1, shut * 2)
+      const beam = c.createLinearGradient(0, h + r * 1.5, 0, py)
+      beam.addColorStop(0, s.secondary + '00')
+      beam.addColorStop(1, s.secondary + 'c8')
+      c.fillStyle = beam
+      c.fill(
+        poly([
+          [-12, h + r * 1.6],
+          [12, h + r * 1.6],
+          [px + x * 0.98, py],
+          [px - x * 0.98, py],
+        ]),
+      )
+      c.translate(px, py)
+      glow(c, x * 1.35, Math.max(8, y * 1.35), s.secondary, 0.6 * s.glow)
+      c.fillStyle = s.secondary
+      c.beginPath()
+      c.ellipse(0, 0, x, y, 0, 0, tau)
+      c.fill()
+      c.fillStyle = '#fffbd0'
+      c.beginPath()
+      c.ellipse(-x * 0.06, -y * 0.08, x * 0.8, y * 0.76, 0, 0, tau)
+      c.fill()
+      c.restore()
+    }
+    // The colony breaks out from behind it and leaves over the rooftops.
+    const n = b.back ? 13 : 7
+    for (let i = 0; i < n; i++) {
+      const u = span(t, noise(i, seed + 5) * 0.22, 0.78)
+      if (u <= 0 || u >= 1) continue
+      const a = noise(i, seed) * tau + u * (i % 2 ? 1.5 : -1.5),
+        far = r * (0.5 + noise(i, seed + 1) * 0.8) * u ** 0.6 * 1.7
+      const x = Math.cos(a) * (w * 0.5 + far),
+        y = Math.sin(a) * (h * 0.4 + far * 0.55) - r * 1.15 * u * u
+      const q = (b.back ? 15 : 25) * (0.6 + noise(i, seed + 2) * 0.8) * Math.sin(Math.PI * u ** 0.6)
+      if (q > 1.5 && (b.back || Math.abs(y) > h * 0.9 || Math.abs(x) > w * 1.1)) {
+        c.save()
+        c.translate(x, y)
+        c.rotate(Math.sin(a) * 0.5)
+        ink(c, bat(0, 0, q, t * 46 + i * 2), '#080a14', '#4a5278', 0.9)
+        c.restore()
+      }
     }
   },
   'solar-strength': (b) => {
-    const { c, r, s } = b
-    ripples(b, 3)
-    for (let i = 0; i < 2; i++) {
-      c.rotate(Math.PI)
-      ray(c, r * 2, 0, 11, s.secondary)
-      ray(c, r * 2, 0, 5, '#fff9cd')
-    }
-  },
-  'speed-force': (b) => {
-    speed(b, 20)
-    arcs(b, 3, 1.55)
-  },
-  'emerald-constructs': (b) => {
-    const { c, t, r, s } = b
-    c.rotate(t * 3)
-    c.scale(Math.abs(Math.cos(t * 6)) + 0.05, 1)
-    ripples(b, 4, 4)
-    ring(c, r * 1.3, s.secondary, 2, 8)
-  },
-  'amazon-warrior': (b) => {
-    const { c, s, r, t } = b
-    c.rotate(t * 5)
-    ring(c, r, s.primary, 8)
-    ring(c, r * 0.7, s.secondary, 4, 5)
-    c.scale(1, 0.34)
-    ring(c, 1.45 * r, s.secondary, 5)
-  },
-  'ocean-king': (b) => {
-    const { c, r, s } = b
-    c.scale(1, 0.65)
-    wave(b, 4)
-    ring(c, r, s.primary, 3)
-  },
-  'chaos-carnival': (b) => {
-    const { c, t, r, s } = b
-    c.rotate(Math.floor(t * 10) * 0.3)
-    for (let i = 0; i < 8; i++) {
-      c.rotate(tau / 8)
+    const { c, r, s, t, w, h, seed } = b
+    if (b.back) {
+      const x = w + r * 0.95,
+        y = h + r * 0.85,
+        hot = 1 - t
+      glow(c, x * (0.7 + t * 0.5), y * (0.7 + t * 0.5), '#ffcf4a', 0.85 * s.glow * hot)
+      // Sunlight turns slowly and is let go from the middle outwards.
+      for (let i = 0; i < 20; i++) {
+        const a = (i / 20) * tau + t * 0.7,
+          near = span(t, 0.1 + noise(i, seed) * 0.12, 0.75),
+          far = ease(t * 5) * (i % 2 ? 0.72 : 1) * (1 + t * 0.35)
+        const thick = 0.075 * (1 - near)
+        if (thick < 0.004) continue
+        const at = (e: number, d: number): XY => [Math.cos(e) * x * d, Math.sin(e) * y * d]
+        c.fillStyle = i % 2 ? '#ffd24a' : s.secondary
+        c.fill(poly([at(a - thick, near * far), at(a, far), at(a + thick, near * far)]))
+      }
+      // The ground takes the landing.
+      for (let i = 0; i < 2; i++) {
+        const u = span(t, i * 0.13, 0.62)
+        if (u <= 0 || u >= 1) continue
+        const rx = (w + r * 1.5 * ease(u)) * (1 - i * 0.12)
+        c.save()
+        c.translate(0, h + 10)
+        ink(c, crescent(rx, rx * 0.24, 0, tau * 0.999, 11 * (1 - u), 0.1), i ? s.primary : '#fff3c4', K, 1)
+        c.restore()
+      }
+      for (let i = 0; i < 9; i++) {
+        const u = span(t, 0.02, 0.5 + noise(i, seed + 2) * 0.4)
+        if (u >= 1) continue
+        const dir = (i / 8 - 0.5) * 2,
+          q = (5 + noise(i, seed + 1) * 9) * (1 - u),
+          px = dir * (w + r * 1.1 * ease(u)),
+          py = h + 8 - Math.sin(u * Math.PI) * r * (0.35 + noise(i, seed + 3) * 0.6)
+        ink(
+          c,
+          poly([
+            [px - q, py],
+            [px, py - q],
+            [px + q * 0.9, py + q * 0.2],
+            [px, py + q * 0.7],
+          ]),
+          '#38456e',
+          K,
+          1.2,
+        )
+      }
+      // The cape cracks past, left to right.
+      const from = lerp(-1.5, 1.7, span(t, 0.12, 0.88)),
+        to = lerp(-1.2, 1.9, ease(t * 2.1))
+      if (to - from > 0.05) {
+        const cape = Array.from({ length: 18 }, (_, i): XY => {
+          const u = lerp(from, to, i / 17)
+          return [
+            u * (w + r * 0.45),
+            h * 0.55 - Math.cos(u * 1.1) * (h + r * 0.34) + Math.sin(u * 5 - t * 22) * 11,
+          ]
+        })
+        const body = (k: number) => (u: number) => k * Math.sin(Math.PI * u) ** 0.55 * (1 - t * 0.5)
+        ink(c, blade(cape, body(36)), '#c0141c', K, 2)
+        c.fillStyle = '#ff5a4a'
+        c.fill(
+          blade(
+            cape.map(([px, py]): XY => [px, py - 8]),
+            body(8),
+          ),
+        )
+      }
+    } else {
+      // Heat vision rakes upward, then burns out.
+      const reach = ease(t * 7) * r * 1.5,
+        fat = 12 * (1 - span(t, 0.16, 0.34))
+      if (fat < 0.6) return
       c.save()
-      c.translate(r * 0.83, 0)
-      c.rotate(t * 17 + i)
-      c.fillStyle = i % 2 ? s.primary : s.secondary
-      c.fillRect(-9, -15, 18, 30)
-      ring(c, 7, 'white', 2, 4)
+      c.translate(w + 2, 0)
+      c.rotate(lerp(0.42, -0.6, ease(t * 1.9)))
+      for (const d of [-7, 7]) {
+        const beam: XY[] = [
+          [0, d],
+          [reach, d * 1.7 + Math.sin(t * 60) * 2],
+        ]
+        ink(
+          c,
+          blade(beam, (u) => fat * (0.6 + u * 0.4)),
+          s.secondary,
+          '#5c0400',
+          1.4,
+        )
+        c.fillStyle = '#fff3c4'
+        c.fill(blade(beam, () => fat * 0.36))
+      }
+      const q = 9 + fat * 1.4
+      ink(c, star(9, q, q, 0.5, seed + Math.floor(t * 30)), '#fff3c4', s.secondary, 2)
       c.restore()
     }
   },
-  'cosmic-tyrant': ({ c, s, r, t }) => {
-    c.rotate(t)
-    for (let i = 0; i < 3; i++) {
-      c.rotate(tau / 3)
-      c.beginPath()
-      c.moveTo(0, 0)
-      c.lineTo(r * 0.45, 0)
-      c.lineTo(r * 0.45, r * 0.4)
-      c.lineTo(r * 1.6, r * 0.4)
-      c.strokeStyle = s.primary
-      c.lineWidth = 9
-      c.stroke()
-      c.strokeStyle = s.secondary
-      c.lineWidth = 3
-      c.stroke()
+  'speed-force': (b) => {
+    const { c, r, t, w, h, s, seed } = b
+    const out = gone(t, 0.35),
+      beat = seed + Math.floor(t * 14)
+    if (b.back) {
+      glow(c, w + r * 0.8, h + r * 0.4, s.primary, 0.7 * s.glow * (1 - t))
+      // Every streak is a runner: it enters on the left and leaves on the right.
+      for (let i = 0; i < 26; i++) {
+        const u = span(t, noise(i, seed + 3) * 0.42, 0.5)
+        if (u <= 0 || u >= 1) continue
+        const y = (noise(i, seed) - 0.5) * (h * 2 + r * 1.05),
+          head = lerp(-w - r * 1.3, w + r * 1.5, u ** 0.8),
+          len = (r * 0.7 + noise(i, seed + 1) * r) * Math.sin(Math.PI * u)
+        c.fillStyle = [s.primary, s.secondary, '#fff'][i % 3]
+        c.fill(
+          blade(
+            [
+              [head - len, y],
+              [head, y * 0.92],
+            ],
+            (q) => (3 + noise(i, seed + 2) * 8) * q,
+          ),
+        )
+      }
+      for (let i = 0; i < 5; i++)
+        strike(
+          c,
+          [w * 0.7 + r * out, (i - 2) * 9],
+          [-(w + r * (1.2 + noise(i, seed)) * (1 - out * 0.8)), (i - 2) * r * 0.32],
+          17 * (1 - out),
+          beat + i,
+          ['#7a0503', s.secondary, '#fff'],
+          9,
+        )
+    } else
+      for (let i = 0; i < 4; i++) {
+        const a = i * 1.57 + t * 26,
+          far = 10 + out * 46
+        const b0: XY = [Math.cos(a) * (w + far), Math.sin(a) * (h + far)],
+          b1: XY = [Math.cos(a + 1.1) * (w + far + 6), Math.sin(a + 1.1) * (h + far + 6)]
+        strike(c, b0, b1, 8 * (1 - out), beat + i, ['#7a0503', s.secondary, '#fff'], 5)
+      }
+  },
+  'emerald-constructs': (b) => {
+    const { c, t, r, s, w, h, seed } = b
+    const x = w + r * 0.62,
+      y = h + r * 0.58
+    if (b.back) {
+      glow(c, x * 1.4, y * 1.5, s.secondary, 0.8 * s.glow * (1 - t))
+      c.save()
+      // A machine of hard light: built wedge by wedge, set turning, then flung apart.
+      c.scale(1, y / x)
+      const teeth = 12,
+        turn = t * t * 2.6
+      for (let i = 0; i < teeth; i++) {
+        const born = span(t, (i / teeth) * 0.16, 0.09),
+          leave = span(t, 0.42 + noise(i, seed) * 0.2, 0.36)
+        if (born <= 0 || leave >= 1) continue
+        const step = tau / teeth
+        for (const [r0, r1, spin, tone] of [
+          [0.4, 0.72, -turn * 1.5, '#0b7a45'],
+          [0.75, 1, turn, '#12a35f'],
+          [1, 1.17, turn, '#25d481'],
+        ] as const) {
+          const a = i * step - tau / 4 + spin,
+            mid = a + step / 2,
+            fly = lerp(0.6, 0, ease(born)) + ease(leave) * (0.35 + r0 * 0.6)
+          const tooth = r0 === 1 ? 0.1 : 0.02
+          c.save()
+          c.globalAlpha *= (1 - leave) * 0.86
+          c.translate(Math.cos(mid) * x * fly, Math.sin(mid) * x * fly)
+          ink(c, sector(x * r0, x * r1, a + tooth, a + step - tooth), tone, s.secondary, 0.8)
+          c.restore()
+        }
+      }
+      // The pulse that sets it going.
+      const wave = span(t, 0.02, 0.5)
+      if (wave < 1) {
+        c.strokeStyle = '#d5ffe9'
+        c.lineWidth = 7 * (1 - wave)
+        c.beginPath()
+        c.arc(0, 0, x * (0.4 + ease(wave) * 1.1), 0, tau)
+        c.stroke()
+      }
+      c.restore()
+    } else
+      for (let i = 0; i < 14; i++) {
+        const u = span(t, noise(i, seed + 4) * 0.35, 0.62)
+        if (u <= 0 || u >= 1) continue
+        const a = noise(i, seed) * tau + u * 1.3,
+          d = ease(u) * (0.5 + noise(i, seed + 1) * 0.8),
+          q = (7 + noise(i, seed + 2) * 11) * (1 - u)
+        const px = Math.cos(a) * (w + r * d),
+          py = Math.sin(a) * (h + r * 0.8 * d)
+        if (Math.abs(py) < h && Math.abs(px) < w) continue
+        const thin = Math.abs(Math.cos(t * 14 + i)) * 0.55 + 0.1
+        ink(
+          c,
+          poly([
+            [px, py - q * 1.5],
+            [px + q * thin, py],
+            [px, py + q],
+            [px - q * thin, py],
+          ]),
+          '#49ffb0d8',
+          '#eafff5',
+          0.7,
+        )
+      }
+  },
+  'amazon-warrior': (b) => {
+    const { c, s, r, t, w, h, seed } = b
+    const x = w + r * 0.9,
+      y = h + r * 0.76
+    if (b.back) {
+      glow(c, x, y, s.secondary, 0.75 * s.glow * (1 - t))
+      // Sparks off the bracers fly the whole way out.
+      for (let i = 0; i < 26; i++) {
+        const u = span(t, noise(i, seed) * 0.16, 0.45 + noise(i, seed + 1) * 0.35)
+        if (u <= 0 || u >= 1) continue
+        const a = (i / 26) * tau + noise(i, seed + 2) * 0.3,
+          d0 = 0.35 + ease(u) * 0.85,
+          d1 = d0 + 0.34 * (1 - u)
+        c.fillStyle = i % 3 ? s.primary : '#fff6cf'
+        c.fill(
+          blade(
+            [
+              [Math.cos(a) * x * d1, Math.sin(a) * y * d1],
+              [Math.cos(a) * x * d0, Math.sin(a) * y * d0],
+            ],
+            (q) => 10 * (1 - u) * (1 - q),
+          ),
+        )
+      }
+      // The shield spins up behind it, then opens.
+      const open = span(t, 0.3, 0.45)
+      if (open < 1) {
+        c.save()
+        c.rotate(ease(t * 1.5) * 2.4)
+        const size = r * 0.55 + h
+        ink(
+          c,
+          star(8, size * pop(t, 0.12), size * pop(t, 0.12), 0.66, 3.2, open),
+          '#7a1220',
+          s.secondary,
+          1.6,
+        )
+        c.restore()
+      }
     }
+    // The lasso passes behind the control, then in front. It whirls wide, bites, and is thrown clear.
+    const bite = Math.sin(Math.PI * span(t, 0.12, 0.42)),
+      off = span(t, 0.52, 0.44)
+    for (let k = 0; k < 2; k++) {
+      const grow = pop(t, 0.12) * (1.18 - bite * 0.24 + off * 0.9)
+      const rx = (w + 26 + k * 20) * grow,
+        ry = (h * 0.75 + 15 + k * 11) * grow
+      c.save()
+      c.rotate((k ? 0.3 : -0.3) * Math.cos(t * 9 + k) + off * (k ? 0.5 : -0.5))
+      const rope = crescent(rx, ry, b.back ? Math.PI : 0, b.back ? tau : Math.PI, 8 * (1 - off), 0.12)
+      if (off < 1) ink(c, rope, s.secondary, '#4b2a02', 1.8)
+      c.clip(rope)
+      c.strokeStyle = '#9a5b08'
+      c.lineWidth = 2
+      c.beginPath()
+      for (let i = 0; i < 70; i++) {
+        const a = (i / 70) * tau + t * 7 * (k ? -1 : 1),
+          px = Math.cos(a) * rx,
+          py = Math.sin(a) * ry
+        c.moveTo(px - 5, py - 5)
+        c.lineTo(px + 5, py + 5)
+      }
+      c.stroke()
+      c.restore()
+    }
+    if (!b.back)
+      // A glint runs along the edge of the blow.
+      for (let i = 0; i < 3; i++) {
+        const u = span(t, i * 0.16, 0.3)
+        if (u <= 0 || u >= 1) continue
+        const q = (38 - i * 8) * Math.sin(Math.PI * u ** 0.5)
+        const glints: XY[] = [
+          [w * 0.8, -h],
+          [-w * 0.95, h],
+          [w * 1.05, h * 0.9],
+        ]
+        const at = glints[i]
+        c.save()
+        c.translate(at[0], at[1])
+        c.rotate(u * 1.2)
+        ink(c, twinkle(0, 0, q), '#fff', s.primary, 1.6)
+        c.restore()
+      }
+  },
+  'ocean-king': (b) => {
+    const { c, r, s, t, w, h, seed } = b
+    if (b.back) {
+      glow(c, w + r, h + r * 0.8, s.primary, 0.55 * s.glow * (1 - t))
+      // Two walls of water climb, roll in over the control and fall away as foam.
+      for (const [d, k, late, tone, crest] of [
+        [1, 1, 0, '#04506e', s.primary],
+        [-1, 0.86, 0.1, '#06698a', s.secondary],
+      ] as const) {
+        const u = span(t, late, 0.8),
+          up = ease(u * 3.4),
+          roll = span(u, 0.26, 0.42) ** 1.4,
+          sink = span(u, 0.5, 0.5)
+        if (u <= 0 || sink >= 1) continue
+        const x = w + r * 0.78 * k,
+          y = (h + r * 0.95 * k) * up * (1 - sink) ** 1.3,
+          shift = -d * roll * x * 0.55 + Math.sin(t * 16) * 3
+        const wave = new Path2D()
+        wave.moveTo(-d * x, h + 22)
+        wave.bezierCurveTo(-d * x * 0.5, h + 8, d * x * 0.1 + shift, h - y * 0.3, d * x * 0.34 + shift, h - y)
+        wave.bezierCurveTo(
+          d * x * 0.42 + shift * 1.5,
+          h - y * 1.55,
+          d * x * 1.1 + shift * 1.5,
+          h - y * 1.5,
+          d * x * 1.04 + shift,
+          h - y * 0.85,
+        )
+        wave.bezierCurveTo(
+          d * x * 0.95 + shift,
+          h - y * 1.15,
+          d * x * 0.7 + shift,
+          h - y * 1.05,
+          d * x * 0.72 + shift * 0.6,
+          h - y * 0.6,
+        )
+        wave.bezierCurveTo(d * x * 0.74, h - y * 0.1, d * x, h, d * x * 1.2, h + 22)
+        wave.closePath()
+        ink(c, wave, tone, K, 2.2)
+        c.save()
+        c.clip(wave)
+        c.strokeStyle = crest
+        c.lineWidth = 5
+        // Light runs up the face of the wave.
+        c.setLineDash([46, 26])
+        c.lineDashOffset = -t * 520
+        for (let i = 1; i < 5; i++) {
+          c.beginPath()
+          c.moveTo(-d * x + i * d * 24, h + 26)
+          c.bezierCurveTo(
+            -d * x * 0.3,
+            h + 8,
+            d * x * (0.14 + i * 0.05) + shift,
+            h - y * 0.2,
+            d * x * (0.34 + i * 0.07) + shift,
+            h - y * 1.02,
+          )
+          c.stroke()
+        }
+        c.restore()
+        for (let i = 0; i < 11; i++) {
+          const v = (i / 11 + t * 1.6) % 1,
+            fx = d * x * lerp(0.36, 1.08, v) + shift * 1.25,
+            fy = h - y * (1.02 + Math.sin(v * Math.PI) * 0.36) + sink * 26 * noise(i, seed)
+          const q = (5 + noise(i, seed) * 6) * (1 - sink) * up * Math.sin(Math.PI * (0.15 + v * 0.7))
+          if (q < 0.8) continue
+          c.fillStyle = K
+          c.beginPath()
+          c.arc(fx, fy, q + 1.6, 0, tau)
+          c.fill()
+          c.fillStyle = '#f2ffff'
+          c.beginPath()
+          c.arc(fx, fy, q, 0, tau)
+          c.fill()
+        }
+      }
+      // What is left runs out across the floor.
+      for (let i = 0; i < 3; i++) {
+        const u = span(t, 0.38 + i * 0.13, 0.36)
+        if (u <= 0 || u >= 1) continue
+        c.save()
+        c.translate(0, h + 14)
+        const rx = w * 0.6 + r * 1.3 * ease(u)
+        ink(
+          c,
+          crescent(rx, rx * 0.2, 0, tau * 0.999, 7 * (1 - u), 0.1),
+          i % 2 ? s.secondary : '#f2ffff',
+          K,
+          0.8,
+        )
+        c.restore()
+      }
+    } else {
+      for (let i = 0; i < 20; i++) {
+        const u = span(t, noise(i, seed + 6) * 0.4, 0.5)
+        if (u <= 0 || u >= 1) continue
+        const x = (noise(i, seed) - 0.5) * 2 * (w * 0.8 + r * 1.1 * u),
+          y = h - r * (1.3 + noise(i, seed + 1) * 1.3) * u * (1 - u) * 2.6 + u * u * 30
+        const q = (3 + noise(i, seed + 2) * 5) * (1 - u * 0.7)
+        if (Math.abs(x) < w && Math.abs(y) < h) continue
+        const drop = new Path2D()
+        drop.moveTo(x, y - q * 2.2)
+        drop.bezierCurveTo(x + q * 1.5, y, x + q, y + q, x, y + q)
+        drop.bezierCurveTo(x - q, y + q, x - q * 1.5, y, x, y - q * 2.2)
+        ink(c, drop, '#d9ffff', s.primary, 1.2)
+      }
+      // Foam laps the lower rim, clear of the label.
+      const lap = Math.sin(Math.PI * span(t, 0, 0.8))
+      if (lap > 0.05) {
+        c.save()
+        c.translate(Math.sin(t * 9) * 12, h - 2)
+        ink(c, crescent(w + 22 * lap, 14, 0.1, Math.PI - 0.1, 12 * lap), '#f2ffff', K, 0)
+        c.restore()
+      }
+    }
+  },
+  'chaos-carnival': (b) => {
+    const { c, t, r, s, w, h, seed } = b
+    if (b.back) {
+      // The big top spins up, winds itself tighter and is thrown off from the middle.
+      const x = w + r * 0.72,
+        y = h + r * 0.66,
+        k = pop(t, 0.14) * (1 + t * 0.2),
+        spin = t * 4.2,
+        twist = 0.35 + t * 1.5
+      for (let i = 0; i < 16; i++) {
+        const out = span(t, 0.26 + (i % 4) * 0.06, 0.52)
+        if (out >= 1) continue
+        const arm = Array.from({ length: 9 }, (_, j): XY => {
+          const u = lerp(out, 1, j / 8),
+            a = (i / 16) * tau + u * twist + spin
+          return [Math.cos(a) * x * u * k, Math.sin(a) * y * u * k]
+        })
+        ink(
+          c,
+          blade(
+            arm,
+            (u) => lerp(out, 1, u) * tau * ((x + y) / 2) * 0.062 * (1 - out) * (out ? Math.min(1, u * 5) : 1),
+          ),
+          i % 2 ? '#1a0626' : i % 4 ? s.secondary : s.primary,
+          K,
+          0.6,
+        )
+      }
+      return
+    }
+    // A full hand goes up in the air and comes down somewhere else.
+    for (let i = 0; i < 11; i++) {
+      const u = span(t, (i % 4) * 0.05, 0.82)
+      if (u <= 0 || u >= 1) continue
+      const a = -Math.PI * (0.04 + (i / 10) * 0.92),
+        d = ease(u * 1.3)
+      const x = Math.cos(a) * (w * 0.8 + r * 1.15 * d),
+        y = Math.sin(a) * (h * 0.7 + r * (0.8 + noise(i, seed) * 0.5) * d) + r * 1.9 * u ** 2.4
+      if (Math.abs(x) < w && Math.abs(y) < h) continue
+      const size = 1.05 * (1 - span(u, 0.72, 0.28))
+      c.save()
+      c.translate(x, y)
+      c.rotate(a + Math.PI / 2 + u * (i % 2 ? 9 : -9))
+      const face = Math.cos(u * 17 + i)
+      c.scale(Math.max(0.08, Math.abs(face)) * size, size)
+      const card = new Path2D()
+      card.roundRect(-11, -16, 22, 32, 3)
+      ink(c, card, face > 0 ? '#fdfbff' : s.primary, K, 1.8)
+      c.fillStyle = face < 0 ? s.secondary : i % 2 ? '#d4132f' : '#1a0626'
+      c.fill(
+        i % 2 || face < 0
+          ? poly([
+              [0, -9],
+              [6, 0],
+              [0, 9],
+              [-6, 0],
+            ])
+          : star(4, 9, 9, 0.4, seed),
+      )
+      c.restore()
+    }
+  },
+  'cosmic-tyrant': (b) => {
+    const { c, s, r, t, w, h, seed } = b
+    if (b.back) {
+      glow(c, w + r, h + r * 0.8, s.primary, 0.8 * s.glow * (1 - t))
+      // Weight, drawn as rings that close in from above.
+      for (let i = 0; i < 4; i++) {
+        const u = span(t, i * 0.13, 0.42)
+        if (u <= 0 || u >= 1) continue
+        const rx = lerp(w + r * 1.35, w * 0.9, ease(u))
+        c.save()
+        c.translate(0, lerp(-r * 0.75, h + 6, u ** 1.5))
+        c.globalAlpha *= Math.sin(Math.PI * u)
+        ink(c, crescent(rx, rx * 0.2, 0, tau * 0.999, 3 + 7 * u, 0.1), s.secondary, '#2a0502', 1.4)
+        c.restore()
+      }
+      shards(b, 15, '#220a0e')
+    }
+    // Beams that turn square corners and still find you.
+    const paths: XY[][] = [
+      [
+        [-w - r * 1.1, -h - r * 0.62],
+        [-w - r * 0.3, -h - r * 0.62],
+        [-w - r * 0.3, h + r * 0.3],
+        [-w * 0.55, h + r * 0.3],
+        [-w * 0.55, h + 4],
+      ],
+      [
+        [w + r * 1.1, h + r * 0.62],
+        [w + r * 0.34, h + r * 0.62],
+        [w + r * 0.34, -h - r * 0.36],
+        [w * 0.5, -h - r * 0.36],
+        [w * 0.5, -h - 4],
+      ],
+    ]
+    paths.forEach((path, i) => {
+      const total = path.slice(1).reduce((n, p, j) => n + Math.hypot(p[0] - path[j][0], p[1] - path[j][1]), 0)
+      const lead = span(t, 0.04 + i * 0.1, 0.24),
+        tail = span(t, 0.24 + i * 0.1, 0.26)
+      if (b.back && lead > 0 && tail < 1) {
+        c.save()
+        c.lineJoin = 'miter'
+        // The beam is a length of light that runs along the path and is used up.
+        c.setLineDash([Math.max(0.01, total * (lead - tail)), total * 2])
+        c.lineDashOffset = -total * tail
+        const line = new Path2D('M' + path.map((p) => p.join(' ')).join('L'))
+        for (const [color, width] of [
+          [K, 17],
+          [s.primary, 13],
+          [s.secondary, 7],
+          ['#fff1dc', 2.6],
+        ] as const) {
+          c.strokeStyle = color
+          c.lineWidth = width
+          c.stroke(line)
+        }
+        c.restore()
+      }
+      const burn = span(t, 0.27 + i * 0.1, 0.36)
+      if (!b.back && burn > 0 && burn < 1) {
+        const [x, y] = path[4],
+          q = 40 * (1 - burn) * pop(burn, 0.2)
+        c.save()
+        c.translate(x, y)
+        c.rotate(burn * 2)
+        ink(c, star(8, q, q, 0.42, seed + i + Math.floor(t * 22)), '#fff1dc', s.primary, 2.4)
+        c.restore()
+        c.fillStyle = s.secondary
+        for (let j = 0; j < 3; j++)
+          c.fill(
+            bolt(
+              [x, y],
+              [
+                x + (i ? 1 : -1) * (24 + j * 22) * (0.5 + burn),
+                y + (i ? -1 : 1) * (34 - j * 14) * (0.5 + burn),
+              ],
+              7 * (1 - burn),
+              seed + i + j + Math.floor(t * 18),
+              4,
+            ),
+          )
+      }
+    })
   },
 }
