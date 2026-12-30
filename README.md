@@ -133,33 +133,31 @@ To add a power, declare its ID in [types.ts](packages/ui/src/types.ts) and confi
 
 ### Verify a change
 
+[CI](.github/workflows/ci.yml) runs one job on every pull request and push to `main`. Run the same checks locally with these commands.
+
 ```sh
+pnpm lint
 pnpm format:check
 pnpm typecheck
 pnpm test
 pnpm build
 pnpm test:package
+```
+
+The package test installs the archive in an empty project, compiles the examples, and renders every component.
+
+For UI changes, run the full browser suite locally after the build.
+
+```sh
 pnpm exec playwright install chromium webkit firefox
 pnpm e2e
 ```
 
-The package check installs the tarball in an empty project, compiles the generated examples, and renders every control and word. Playwright starts the production build on port 3128. Set `PORT` to select another free port. Chromium runs the full suite. Mobile WebKit and desktop Firefox run smoke tests. Screenshots go to the ignored `artifacts/` directory.
+Playwright starts the production site on port 3128. Set `PORT` to use another free port. Chromium runs the full suite. WebKit and Firefox run smoke tests. Screenshots go to `artifacts/`.
 
-## Continuous integration and delivery
-
-[CI](.github/workflows/ci.yml) runs on pull requests and pushes to `main`. It checks formatting, types, unit tests, and the installed package. Chromium, Firefox, and WebKit test the same production build in parallel. Failed browser jobs save traces for seven days.
-
-After all three browsers pass on `main`, open the [CI run](https://github.com/Dhirenderchoudhary/Multiverse-UI/actions/workflows/ci.yml) and download `multiverse-ui-<commit>`. The archive contains the source ZIP, the tested React package, and `SHA256SUMS`. Extract it and run `shasum -a 256 -c SHA256SUMS` to verify both files. GitHub retains the bundle for 30 days.
-
-## Deploy the gallery
+## Deploy
 
 For Vercel, set the project root to `apps/web` and allow access to files outside the root. [vercel.json](apps/web/vercel.json) supplies the install and build commands. If you deploy a fork, set `NEXT_PUBLIC_REPOSITORY_URL` to point the source menu to your repository.
-
-1. Create GitHub environments named `preview` and `production`. Restrict deployments to `main`. Add a reviewer for production if your GitHub plan supports it.
-2. In each environment, configure `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, and `VERCEL_TOKEN` as secrets for the intended Vercel project. Keep the token out of the repository.
-3. Open [Deploy gallery](.github/workflows/deploy.yml) in GitHub Actions. Run it on `main` with `preview` selected. Check the deployment URL before running it with `production`.
-
-The manual workflow reruns CI on the selected commit. Only the deployment job receives Vercel credentials. If Vercel also deploys Git pushes, disable that integration to keep deployments manual.
 
 To serve a local production build, run `pnpm build` followed by `pnpm --filter web start`.
 
