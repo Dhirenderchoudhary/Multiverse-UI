@@ -134,7 +134,7 @@ export function Arena() {
         className="arsenal"
         role="group"
         aria-label="Powers"
-        style={{ '--n': list.length > 9 ? list.length / 2 : list.length } as CSSProperties}
+        style={{ '--n': list.length > 9 ? Math.ceil(list.length / 2) : list.length } as CSSProperties}
       >
         {list.map((p) => (
           <button

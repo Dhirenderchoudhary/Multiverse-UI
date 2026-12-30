@@ -4,7 +4,7 @@ Every interaction has a superpower.
 
 [Dhirender Choudhary](https://github.com/Dhirenderchoudhary) · [MIT license](LICENSE)
 
-Multiverse UI pairs React controls with procedural motion, Canvas effects, and animated SVG lettering. Explore 77 controls, 29 power collections, and 58 animated words in the gallery. Use the standalone effects entry in a browser bundle without React.
+Multiverse UI pairs React controls with procedural motion, Canvas effects, and animated SVG lettering. Explore 77 controls, 41 power collections, and 58 animated words in the gallery. Use the standalone effects entry in a browser bundle without React.
 
 ![The gallery with a power button, lightning switch, and energy slider](docs/gallery.png)
 
@@ -164,6 +164,17 @@ document.querySelector('button').addEventListener('click', (event) => {
     { power: 'thunder-god', chaos: 'chakra', particles: 30 },
   )
 })
+```
+
+To draw a burst on your own canvas, for a preview or a poster image, load it with `loadBurst`. You keep the clock. `draw` paints the burst as it looks that many milliseconds after the hit, centred on the canvas origin.
+
+```js
+import { loadBurst } from '@multiverse-ui/react/effects'
+
+const context = document.querySelector('canvas').getContext('2d')
+const burst = await loadBurst({ power: 'star-shield' })
+context.translate(150, 100)
+burst.draw(context, burst.duration * 0.3)
 ```
 
 ## Configure motion and themes

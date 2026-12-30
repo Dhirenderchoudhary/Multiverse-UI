@@ -11,8 +11,19 @@ export function twin(el: HTMLElement) {
     if (field.type !== 'file') field.value = live[i].value
     field.checked = live[i].checked
   })
-  // Live regions would repeat their message, and canvases would copy as blanks.
-  double.querySelectorAll('canvas,[role=status],[role=alert],[aria-live]').forEach((el) => el.remove())
+  // A cloned canvas is blank, so its picture is copied. The library's own layers are left out.
+  const drawn = el.querySelectorAll('canvas')
+  double.querySelectorAll('canvas').forEach((canvas, i) => {
+    if (
+      drawn[i].width &&
+      drawn[i].height &&
+      !Object.keys(drawn[i].dataset).some((k) => k.startsWith('multiverse'))
+    )
+      canvas.getContext('2d')?.drawImage(drawn[i], 0, 0)
+    else canvas.remove()
+  })
+  // Live regions would repeat their message.
+  double.querySelectorAll('[role=status],[role=alert],[aria-live]').forEach((el) => el.remove())
   double.setAttribute('aria-hidden', 'true')
   double.inert = true
   double.dataset.mvGhost = ''

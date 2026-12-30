@@ -33,24 +33,31 @@ async function open(p: Page) {
   await quiet(p)
   return errors
 }
-for (const [u, list] of Object.entries(collections) as [Universe, readonly (keyof typeof themes)[]][])
-  test(`every ${u} power puts the page back`, async ({ page: p }) => {
-    const errors = await open(p)
-    const button = p.getByRole('button', { name: universes[u], exact: true })
-    await button.click()
-    await expect(button).toHaveAttribute('aria-pressed', 'true')
-    await quiet(p)
-    await p.getByLabel('Discount code').fill('TEN')
-    await expect(p.locator('body > canvas')).toHaveCount(0, { timeout: 7000 })
-    const before = await state(p)
-    for (const power of list) {
-      await p.locator('.arsenal').getByRole('button', { name: themes[power].name, exact: true }).click()
-      await expect(act(p), power).toHaveCount(2)
-      await expect(act(p), power).toHaveCount(0, { timeout: 9000 })
-      expect(await state(p), power).toEqual(before)
-    }
-    expect(errors).toEqual([])
-  })
+for (const [u, list] of Object.entries(collections) as [Universe, readonly (keyof typeof themes)[]][]) {
+  // Two tests per universe, so each stays well inside the time limit.
+  const middle = Math.ceil(list.length / 2)
+  for (const [part, powers] of [
+    ['first', list.slice(0, middle)],
+    ['other', list.slice(middle)],
+  ] as const)
+    test(`the ${part} half of the ${u} powers puts the page back`, async ({ page: p }) => {
+      const errors = await open(p)
+      const button = p.getByRole('button', { name: universes[u], exact: true })
+      await button.click()
+      await expect(button).toHaveAttribute('aria-pressed', 'true')
+      await quiet(p)
+      await p.getByLabel('Discount code').fill('TEN')
+      await expect(p.locator('body > canvas')).toHaveCount(0, { timeout: 7000 })
+      const before = await state(p)
+      for (const power of powers) {
+        await p.locator('.arsenal').getByRole('button', { name: themes[power].name, exact: true }).click()
+        await expect(act(p), power).toHaveCount(2)
+        await expect(act(p), power).toHaveCount(0, { timeout: 9000 })
+        expect(await state(p), power).toEqual(before)
+      }
+      expect(errors).toEqual([])
+    })
+}
 test('a second power takes over cleanly from the first', async ({ page: p }) => {
   const errors = await open(p)
   const before = await state(p)

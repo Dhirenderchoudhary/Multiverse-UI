@@ -19,6 +19,7 @@ import {
   type Paint,
   type XY,
 } from './brush'
+import { fist, heart, moon } from './props'
 const K = INK.anime
 type C = CanvasRenderingContext2D
 
@@ -944,5 +945,261 @@ export const anime: Record<string, Paint> = {
           1.8,
         )
       }
+  },
+  // One. That is all it takes.
+  'one-punch-man': (b) => {
+    const { c, t, s, r, w, h } = b
+    const punch = hit(b, 120),
+      out = gone(t, 0.4)
+    if (b.back) {
+      plate(b, 15, w + r * 0.95, h + r * 0.85, 0.56, s.primary, 0.26)
+      plate(b, 13, w + r * 0.55, h + r * 0.52, 0.6, '#fff', 0.2, 1)
+      rays(b, 30, 9, K)
+      smoke(b, 7, ['#ffffff', '#ffe9ae'], 0.4, 1.05)
+      return
+    }
+    // The air it pushed out of the way.
+    for (let i = 0; i < 3; i++) {
+      const k = span(t, i * 0.07, 0.46 + i * 0.12)
+      if (k <= 0 || k >= 1) continue
+      const x = w + r * (0.35 + i * 0.35 + ease(k) * 1.5),
+        y = (h * 0.7 + r * 0.7) * (0.35 + ease(k) * 0.8)
+      const ring = new Path2D()
+      ring.ellipse(x, 0, y * 0.3, y, 0, 0, tau)
+      ring.ellipse(x, 0, y * 0.3 * (0.6 + k * 0.38), y * (0.78 + k * 0.21), 0, 0, tau)
+      ink(c, ring, i === 1 ? s.primary : '#fff', K, 2.4 * (1 - k * 0.6))
+    }
+    const size = r * 0.38 * (1.35 - punch * 0.35) * (1 - out)
+    fist(c, w + r * (0.1 + punch * 0.78) - out * r * 0.5, 0, size, 0, s.secondary, K, '#fff')
+  },
+  // Too many fists to count. A new set on every drawing.
+  jojo: (b) => {
+    const { c, t, s, r, w, h, seed } = b
+    const beat = beatOf(b),
+      calm = gone(t, 0.55)
+    if (b.back) {
+      plate(b, 18, w + r * 0.98, h + r * 0.9, 0.72, s.primary, 0.4)
+      plate(b, 14, w + r * 0.6, h + r * 0.56, 0.66, s.secondary, 0.34, 1)
+      rays(b, 22, 7, K, 0.05)
+    }
+    const n = b.back ? 9 : 3
+    for (let i = 0; i < n; i++) {
+      if (noise(i, beat + seed) < calm * 1.2) continue
+      const a = b.back
+          ? ((i + noise(i, beat * 1.7 + seed) * 0.9) / n) * tau
+          : [-2.45, -0.72, 0.68][i] + (noise(i, beat + seed + 2) - 0.5) * 0.4,
+        d = 0.42 + noise(i, beat * 2.3 + seed + 4) * 0.5
+      const x = Math.cos(a) * (w + r * d),
+        y = Math.sin(a) * (h + r * d * 0.9),
+        aim = Math.atan2(y, x),
+        q = r * (b.back ? 0.2 : 0.15) * (0.8 + noise(i, beat + seed) * 0.5) * (1 - calm * 0.5)
+      c.fillStyle = i % 2 ? '#fff' : s.secondary
+      c.fill(
+        blade(
+          [
+            [x * 0.4, y * 0.4],
+            [x, y],
+          ],
+          (u) => q * 1.7 * u,
+        ),
+      )
+      fist(c, x, y, q, aim, i % 2 ? '#d9b3ff' : '#ffd9a0', K, s.primary)
+      if (i % 3 === 0) {
+        c.save()
+        c.translate(x + Math.cos(aim) * q * 1.4, y + Math.sin(aim) * q * 1.4)
+        ink(c, twinkle(0, 0, q * 1.5), '#fff', K, 2)
+        c.restore()
+      }
+    }
+  },
+  // The circle first. Then the ground remembers a different shape.
+  'fullmetal-alchemist': (b) => {
+    const { c, t, s, r, w, h, seed } = b
+    const x = w + r * 0.8,
+      y = h + r * 0.68,
+      draw = hit(b, 190),
+      out = gone(t, 0.42)
+    if (b.back) {
+      glow(c, x * 1.2, y * 1.2, s.secondary, 0.9 * s.glow * (1 - t / LIFE))
+      if (out < 0.96) {
+        const lines = new Path2D(),
+          turn = t * 1.6,
+          full = tau * Math.min(0.9999, draw)
+        const spot = (a: number, k: number): XY => [Math.cos(a) * x * k, Math.sin(a) * y * k]
+        for (const k of [1, 0.88, 0.5]) {
+          lines.moveTo(...spot(turn, k))
+          lines.ellipse(0, 0, x * k, y * k, 0, turn, turn + full)
+        }
+        for (const [n, skip, k, way] of [
+          [6, 2, 0.88, 1],
+          [4, 1, 0.5, -2],
+        ])
+          for (let i = 0; i < n; i++) {
+            const a = way * turn + (i / n) * tau,
+              e = a + (skip / n) * tau,
+              [ax, ay] = spot(a, k),
+              [bx, by] = spot(e, k)
+            lines.moveTo(ax, ay)
+            lines.lineTo(lerp(ax, bx, draw), lerp(ay, by, draw))
+          }
+        for (let i = 0; i < 6; i++) {
+          const [px, py] = spot(turn + ((i + 0.5) / 6) * tau, 0.94)
+          lines.moveTo(px + 7 * draw, py)
+          lines.arc(px, py, 7 * draw, 0, tau)
+        }
+        c.lineJoin = 'round'
+        for (const [tone, wide] of [
+          [K, 9],
+          [s.secondary, 5],
+          ['#fff', 1.8],
+        ] as const) {
+          c.strokeStyle = tone
+          c.lineWidth = wide * (1 - out)
+          c.stroke(lines)
+        }
+      }
+      // Pillars, square ones, because he is in a hurry.
+      const n = 11
+      for (let i = 0; i < n; i++) {
+        const a = Math.PI * (0.02 + (i / (n - 1)) * 0.96),
+          up = hit(b, 160, 130 + noise(i, seed) * 90),
+          fall = gone(t, 0.44 + noise(i, seed + 1) * 0.14)
+        if (up <= 0 || fall >= 1) continue
+        const px = -Math.cos(a) * (w + r * 0.62),
+          foot = h + 12 + Math.sin(a) * 16,
+          tall = r * (0.42 + noise(i, seed + 2) * 0.62) * up * (1 - fall),
+          wide = 11 + noise(i, seed + 3) * 9
+        if (tall < 4) continue
+        const top = foot - tall
+        ink(
+          c,
+          poly([
+            [px - wide, foot],
+            [px - wide, top],
+            [px + wide, top],
+            [px + wide, foot],
+          ]),
+          '#b7a58e',
+          K,
+          2,
+        )
+        ink(
+          c,
+          poly([
+            [px - wide, top],
+            [px - wide * 0.4, top - 8],
+            [px + wide * 1.5, top - 8],
+            [px + wide, top],
+          ]),
+          '#ece0cb',
+          K,
+          2,
+        )
+        ink(
+          c,
+          poly([
+            [px + wide, foot],
+            [px + wide, top],
+            [px + wide * 1.5, top - 8],
+            [px + wide * 1.5, foot - 6],
+          ]),
+          '#7c6a57',
+          K,
+          2,
+        )
+      }
+      return
+    }
+    crackle(b, 7, 1.04, 0.72, 11, [K, s.secondary, '#fff'], 0.34)
+    for (let i = 0; i < 9; i++) {
+      const u = span(t, 0.36 + noise(i, seed + 5) * 0.12, LIFE),
+        a = noise(i, seed + 6) * tau
+      if (u <= 0) continue
+      chunk(
+        c,
+        Math.cos(a) * (w + r * (0.4 + u * 0.7)),
+        Math.sin(a) * (h + r * 0.4) - Math.sin(u * 3) * 34 + u * u * r * 0.7,
+        (5 + noise(i, seed + 7) * 7) * (1 - u ** 2),
+        t * 8 + i,
+        ['#f2e8d6', '#b7a58e', '#6e5c4a'],
+        K,
+      )
+    }
+  },
+  // A moon behind it, a ribbon round it, and hearts for no reason at all.
+  'sailor-moon': (b) => {
+    const { c, t, s, r, w, h, seed } = b
+    const out = gone(t, 0.46),
+      open = swell(b, 170)
+    if (b.back) {
+      glow(c, w + r, h + r, '#ffc4e4', 0.95 * s.glow * (1 - t / LIFE))
+      const q = (h + r * 0.92) * open * (1 - out)
+      if (q > 4) {
+        c.save()
+        c.rotate(-0.45 + t * 0.5)
+        c.scale(1.12, 1)
+        ink(c, moon(q), s.secondary, K, 2.6)
+        c.restore()
+        c.save()
+        c.rotate(-0.45 + t * 0.5)
+        c.scale(1.12, 1)
+        c.translate(-q * 0.05, 0)
+        c.fillStyle = '#fff6c9'
+        c.fill(moon(q * 0.86))
+        c.restore()
+      }
+      rays(b, 16, 6, s.primary, 0.04)
+    }
+    // The ribbon winds round the control, so half of it is always out of sight.
+    const X = w + r * 0.72,
+      Y = h + r * 0.3
+    for (const [strand, tone] of [
+      [0, s.primary],
+      [Math.PI, '#fff'],
+    ] as const) {
+      const head = ease(span(t, 0, 0.32)),
+        tail = span(t, 0.36, LIFE) ** 1.2
+      let part: XY[] = []
+      const lay = () => {
+        if (part.length > 2)
+          ink(
+            c,
+            blade(part, (u) => 13 * Math.sin(Math.PI * u) ** 0.35 * (1 - tail * 0.5)),
+            tone,
+            K,
+            2,
+          )
+        part = []
+      }
+      for (let j = 0; j <= 60; j++) {
+        const k = lerp(tail, head, j / 60),
+          a = k * 13 + t * 7 + strand
+        const near = Math.cos(a) > 0
+        if (near === b.back || head - tail < 0.02) lay()
+        else part.push([lerp(-X, X, k), Math.sin(a) * Y * (0.75 + 0.25 * Math.sin(k * Math.PI))])
+      }
+      lay()
+    }
+    const n = b.back ? 10 : 5
+    for (let i = 0; i < n; i++) {
+      const u = span(t, noise(i, seed) * 0.3, LIFE)
+      if (u <= 0 || u >= 1) continue
+      const a = ((i + noise(i, seed + 1) * 0.6) / n) * tau,
+        d = 0.35 + ease(u) * 0.85,
+        x = Math.cos(a) * (w + r * d),
+        y = Math.sin(a) * (h + r * d * 0.8) - u * 30,
+        q =
+          (b.back ? 13 : 9) *
+          Math.sin(Math.PI * Math.min(1, u * 1.1)) ** 0.6 *
+          (0.7 + noise(i, seed + 2) * 0.6)
+      if (q < 2 || (!b.back && Math.abs(y) < h + 6 && Math.abs(x) < w + 6)) continue
+      ink(
+        c,
+        i % 2 ? heart(x, y, q) : twinkle(x, y, q * 1.7),
+        i % 2 ? (i % 4 === 1 ? s.primary : '#ff9ccd') : i % 4 ? '#fff' : s.secondary,
+        K,
+        2,
+      )
+    }
   },
 }

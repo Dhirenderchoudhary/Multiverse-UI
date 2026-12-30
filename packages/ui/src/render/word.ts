@@ -13,6 +13,10 @@ const sfx: Record<Power, [text: string, look?: Look]> = {
   vibranium: ['CLANG!', { turn: -18, tilt: 5 }],
   'chaos-magic': ['VOOSH!', { turn: 18, bend: 18, tilt: -4 }],
   symbiote: ['SPLAT!', { turn: -16, bend: -14, tilt: 4 }],
+  'star-shield': ['WHANG!', { turn: -20, tilt: -6 }],
+  'adamantium-claws': ['SNIKT!', { turn: -18, tilt: -9, skew: 14 }],
+  'quantum-shrink': ['ZWIP!', { turn: 18, lean: -16, tilt: 5 }],
+  'hellfire-rider': ['FWOOM!', { turn: 20, bend: 14, tilt: -5 }],
   'dark-vigilante': ['THWACK'],
   'speed-force': ['ZOOM'],
   'emerald-constructs': ['FORGED'],
@@ -21,6 +25,10 @@ const sfx: Record<Power, [text: string, look?: Look]> = {
   'ocean-king': ['CRASH'],
   'chaos-carnival': ['HA HA HA'],
   'cosmic-tyrant': ['KNEEL'],
+  'absolute-zero': ['FREEZE'],
+  'poison-garden': ['BLOOM'],
+  'emerald-archer': ['THUNK'],
+  'fear-toxin': ['SCREAM'],
   chakra: ['バシュッ', { turn: -16, skew: 14 }],
   'dragon-ball': ['ゴゴゴ', { turn: 14, lean: 14, tilt: -5 }],
   'demon-slayer': ['ズバッ', { turn: -18, tilt: -8, skew: 12 }],
@@ -33,6 +41,10 @@ const sfx: Record<Power, [text: string, look?: Look]> = {
   'chainsaw-man': ['ギャリリ', { turn: 18, tilt: -5, skew: 10 }],
   'hunter-x-hunter': ['ビリリッ', { turn: -16, tilt: 5 }],
   'classic-anime': ['キラッ', { turn: 14, tilt: -6 }],
+  'one-punch-man': ['ドゴン!', { turn: -18, tilt: -8 }],
+  jojo: ['ドドド', { turn: 16, lean: 12, tilt: 6 }],
+  'fullmetal-alchemist': ['バチバチ', { turn: -14, tilt: 4 }],
+  'sailor-moon': ['キラン', { turn: -14, bend: 14, tilt: -5 }],
 }
 type Sprite = { image: HTMLCanvasElement; w: number; h: number }
 const sprites = new Map<string, Sprite>()
@@ -132,7 +144,7 @@ export function sprite(s: Settings): Sprite {
   if (!made) {
     const [text, look = {}] = sfx[s.power]
     made = s.universe === 'dc' ? card(text, s) : lettered(text, look, s)
-    if (sprites.size > 40) sprites.delete(sprites.keys().next().value!)
+    if (sprites.size > 60) sprites.delete(sprites.keys().next().value!)
     sprites.set(key, made)
   }
   return made

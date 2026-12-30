@@ -118,4 +118,77 @@ export const dc: Record<string, Move> = {
     ],
     settle: firm,
   }),
+  // Shivers, slows down, stops dead. Then the ice lets go.
+  'absolute-zero': () => ({
+    hit: 200,
+    poses: [
+      ...Array.from({ length: 7 }, (_, i): Pose => ({
+        at: 24 + i * 24,
+        x: (i % 2 ? 1 : -1) * (5 - i * 0.6),
+        filter: `saturate(${1 - i * 0.13}) brightness(${1 + i * 0.07})`,
+        ease: 'cut',
+      })),
+      { at: 200, sx: 1.03, sy: 1.03, filter: 'saturate(.15) brightness(1.5)', ease: 'cut' },
+      { at: 780, sx: 1.03, sy: 1.03, filter: 'saturate(.15) brightness(1.5)', ease: 'cut' },
+      { at: 800, x: -5, r: -2, filter: 'saturate(.3) brightness(1.8)', ease: 'cut' },
+      { at: 840, x: 5, r: 2, filter: 'saturate(.8) brightness(1.2)', ease: 'out' },
+      { at: 900, sx: 1.08, sy: 0.94 },
+    ],
+    settle: firm,
+  }),
+  // Lifted by something growing underneath, and it leans into the light.
+  'poison-garden': () => ({
+    hit: 110,
+    poses: [
+      { at: 110, y: 6, sx: 1.05, sy: 0.88, ease: 'io' },
+      { at: 420, y: -24, r: 8, lean: -6, sx: 0.96, sy: 1.08, filter: 'saturate(1.3)', ease: 'io' },
+      { at: 740, y: -20, r: -9, lean: 6, sx: 1.02, ease: 'io' },
+      { at: 1000, y: -8, r: 4, ease: 'io' },
+      { at: 1160, y: 3, r: -1 },
+    ],
+    settle: { ms: 420, hz: 2, decay: 5 },
+  }),
+  // Hit from the left, from the right, from the left, and it stays standing.
+  'emerald-archer': () => ({
+    hit: 90,
+    poses: [
+      { at: 60, x: -6, sx: 0.96, ease: 'in' },
+      ...Array.from({ length: 7 }, (_, i): Pose => {
+        const way = i % 2 ? -1 : 1,
+          k = 1 - i / 8
+        return {
+          at: 90 + i * 44,
+          x: way * 13 * k,
+          y: (i % 3) * 3 * k,
+          r: way * 5 * k,
+          sx: 1 - 0.07 * k,
+          filter: i % 2 ? 'brightness(1)' : 'brightness(1.4)',
+          ease: 'out',
+        }
+      }),
+      { at: 520, x: -2, r: -1 },
+    ],
+    settle: { ms: 260, hz: 13, decay: 11 },
+  }),
+  // It is not sure what shape it is. Neither are you.
+  'fear-toxin': ({ seed }) => ({
+    hit: 120,
+    poses: [
+      { at: 120, y: -4, sx: 1.08, sy: 0.92, ease: 'io' },
+      ...Array.from({ length: 7 }, (_, i): Pose => ({
+        at: 220 + i * 110,
+        x: Math.sin(i * 2.1 + seed) * 16,
+        y: Math.cos(i * 1.7 + seed) * 11,
+        r: Math.sin(i * 1.4 + seed) * 11,
+        lean: (i % 2 ? 1 : -1) * 17,
+        sx: 1 + (i % 2 ? 0.2 : -0.14),
+        sy: 1 + (i % 2 ? -0.16 : 0.24),
+        filter: `hue-rotate(${i % 2 ? 70 : -50}deg) contrast(1.3)`,
+        ease: 'io',
+      })),
+      { at: 990, sx: 0.92, sy: 1.08, ease: 'cut' },
+    ],
+    echo: { count: 2, gap: 120, filter: 'hue-rotate(80deg) contrast(1.4) blur(1px)' },
+    settle: firm,
+  }),
 }

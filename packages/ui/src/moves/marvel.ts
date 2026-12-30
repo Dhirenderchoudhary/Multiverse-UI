@@ -144,4 +144,75 @@ export const marvel: Record<string, Move> = {
     ],
     settle: { ms: 900, hz: 3.4, decay: 3.6 },
   }),
+  // Thrown flat like a plate, off the far wall, and caught.
+  'star-shield': ({ w }) => ({
+    hit: 210,
+    poses: [
+      { at: 70, x: -22, r: -14, sx: 0.92, ease: 'in' },
+      { at: 210, x: w * 0.55, y: -14, r: 8, sx: 1.2, sy: 0.62, filter: 'brightness(1.5)', ease: 'cut' },
+      { at: 245, x: w * 0.55, y: -14, r: 8, sx: 0.7, sy: 1.2, ease: 'out' },
+      { at: 400, x: -w * 0.42, y: 10, r: -9, sx: 1.16, sy: 0.72, ease: 'cut' },
+      { at: 430, x: -w * 0.42, y: 10, r: -9, sx: 0.74, sy: 1.16, ease: 'out' },
+      { at: 560, x: 10, sx: 1.1, sy: 0.86 },
+    ],
+    settle: { ms: 420, hz: 8, decay: 8 },
+  }),
+  // Two quick shoulders, one for each hand. It comes apart along the second cut.
+  'adamantium-claws': () => ({
+    hit: 120,
+    poses: [
+      { at: 60, x: -16, r: -10, sx: 0.88, sy: 1.08, ease: 'in' },
+      { at: 120, x: 30, y: -10, r: 13, lean: -12, sx: 1.16, ease: 'out' },
+      { at: 290, x: 24, y: -6, r: 9, ease: 'in' },
+      { at: 340, x: -30, y: 8, r: -12, lean: 12, sx: 1.16, ease: 'out' },
+      { at: 520, x: -8, r: -3 },
+    ],
+    cut: { from: 340, until: 640, angle: 32, slide: 18, gap: 11 },
+    settle: { ms: 260, hz: 7, decay: 12 },
+  }),
+  // Down to the size of an ant, there and back, then far too big.
+  'quantum-shrink': ({ w }) => ({
+    hit: 60,
+    poses: [
+      { at: 60, sx: 1.12, sy: 1.12, ease: 'in' },
+      { at: 200, sx: 0.12, sy: 0.12, ease: 'io' },
+      { at: 380, x: w * 0.4, sx: 0.12, sy: 0.12, r: 12, ease: 'io' },
+      { at: 600, x: -w * 0.4, sx: 0.12, sy: 0.12, r: -12, ease: 'io' },
+      { at: 720, x: 0, sx: 0.12, sy: 0.12, filter: 'brightness(1.8)', ease: 'out' },
+      { at: 860, y: -8, sx: 1.75, sy: 1.75, ease: 'io' },
+      { at: 980, sx: 0.9, sy: 0.9 },
+    ],
+    settle: { ms: 380, hz: 5, decay: 8 },
+  }),
+  // Kicked over, revved, and it leaves rubber.
+  'hellfire-rider': () => ({
+    hit: 200,
+    poses: [
+      { at: 70, x: -14, y: 6, r: 6, sy: 0.88, ease: 'cut' },
+      ...Array.from({ length: 5 }, (_, i): Pose => ({
+        at: 90 + i * 22,
+        x: -14 + (i % 2 ? 4 : -4),
+        y: 6,
+        r: 6 + (i % 2 ? 2 : -2),
+        sx: 1.04,
+        sy: 0.9,
+        filter: 'brightness(1.3) saturate(1.5)',
+        ease: 'cut',
+      })),
+      {
+        at: 200,
+        x: -10,
+        y: -10,
+        r: -20,
+        sx: 1.08,
+        sy: 1.04,
+        filter: 'brightness(1.6) saturate(1.6)',
+        ease: 'out',
+      },
+      { at: 420, x: 40, y: -26, r: -26, filter: 'brightness(1.3) saturate(1.5)', ease: 'in' },
+      { at: 560, x: 10, y: 9, r: 5, sx: 1.2, sy: 0.74 },
+    ],
+    echo: { count: 3, gap: 34, filter: 'sepia(1) saturate(5) hue-rotate(-20deg)' },
+    settle: { ms: 380, hz: 5, decay: 9 },
+  }),
 }

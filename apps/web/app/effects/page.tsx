@@ -1,17 +1,124 @@
 'use client'
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { CopyAction, CopyPrompt, GlobalPower, Tool } from '../Common'
-import { Intro, UniverseBar, toneOf } from '../Gallery'
+import { Intro, PowerIcon, UniverseBar, toneOf } from '../Gallery'
 import { agentPrompt } from '../prompt'
 import { usePrefs, settings } from '../state'
-import { collections, emit, resolve, themes, words, type Settings } from '@multiverse-ui/react'
-import { RotateCcw, Sparkles, Type } from 'lucide-react'
+import {
+  collections,
+  emit,
+  loadBurst,
+  resolve,
+  themes,
+  unleash,
+  words,
+  type BurstPlayer,
+  type Power,
+  type Settings,
+} from '@multiverse-ui/react'
+import { Expand, RotateCcw, Sparkles, Type } from 'lucide-react'
 
 const Lettering = dynamic(() => import('../Lettering'))
+const KEY = 68
+/** The moment each preview rests on, as a share of the burst. Most look best at 0.3. */
+const POSE: Partial<Record<Power, number>> = { 'poison-garden': 0.54, 'fear-toxin': 0.47 }
+
 function EffectCard({ index: i, options: o }: { index: number; options: Settings }) {
   const trigger = useRef<HTMLButtonElement>(null)
+  const under = useRef<HTMLCanvasElement>(null)
+  const over = useRef<HTMLCanvasElement>(null)
+  const play = useRef(() => {})
+  const rest = useRef(() => {})
   const { name } = themes[o.power]
+  const look = JSON.stringify(o)
+
+  // The preview is the burst itself, drawn on the card. It rests on one drawing and plays on request.
+  useEffect(() => {
+    const stage = trigger.current!,
+      layers = [
+        [under.current!, 'back'],
+        [over.current!, 'front'],
+      ] as const
+    const calm = matchMedia('(prefers-reduced-motion: reduce)')
+    let burst: BurstPlayer | undefined,
+      frame = 0,
+      gone = false,
+      wait = 0
+    const draw = (ms: number) => {
+      const w = stage.clientWidth,
+        h = stage.clientHeight,
+        ratio = Math.min(2, devicePixelRatio),
+        k = Math.min(1, h / 270)
+      for (const [canvas, layer] of layers) {
+        if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+          canvas.width = Math.round(w * ratio)
+          canvas.height = Math.round(h * ratio)
+        }
+        const c = canvas.getContext('2d')
+        if (!c) continue
+        c.setTransform(1, 0, 0, 1, 0, 0)
+        c.clearRect(0, 0, canvas.width, canvas.height)
+        c.setTransform(k * ratio, 0, 0, k * ratio, (w / 2) * ratio, (h / 2) * ratio)
+        burst?.draw(c, ms, { box: [KEY / k, KEY / k], layer, seed: i + 1.3 })
+      }
+    }
+    const pose = () => {
+      cancelAnimationFrame(frame)
+      frame = 0
+      if (burst) draw(burst.duration * (POSE[o.power] ?? 0.3))
+    }
+    play.current = () => {
+      if (!burst || frame || calm.matches) return
+      const { duration } = burst
+      let start = 0
+      const step = (now: number) => {
+        start ||= now
+        if (now - start > duration + 160) return pose()
+        draw(now - start)
+        frame = requestAnimationFrame(step)
+      }
+      frame = requestAnimationFrame(step)
+    }
+    // The real burst takes over on a click, so the preview steps aside until it ends.
+    rest.current = () => {
+      if (!burst || calm.matches) return
+      cancelAnimationFrame(frame)
+      draw(-1)
+      const until = performance.now() + burst.duration
+      const step = (now: number) => {
+        if (now >= until) return pose()
+        frame = requestAnimationFrame(step)
+      }
+      frame = requestAnimationFrame(step)
+    }
+    const size = new ResizeObserver(() => frame || pose())
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting || !burst) return
+        seen.disconnect()
+        wait = window.setTimeout(() => play.current(), 120 + (i % 4) * 130)
+      },
+      { threshold: 0.6 },
+    )
+    void loadBurst(JSON.parse(look))
+      .then((loaded) => {
+        if (gone) return
+        burst = loaded
+        pose()
+        size.observe(stage)
+        seen.observe(stage)
+      })
+      .catch(() => {})
+    return () => {
+      gone = true
+      clearTimeout(wait)
+      cancelAnimationFrame(frame)
+      size.disconnect()
+      seen.disconnect()
+    }
+  }, [look, i, o.power])
+
   const code = `import { emit } from '@multiverse-ui/react/effects'
 
 const options = ${JSON.stringify(o, null, 2)}
@@ -21,25 +128,31 @@ button?.addEventListener('click', event => {
   emit({
     x: event.detail ? event.clientX : box.left + box.width / 2,
     y: event.detail ? event.clientY : box.top + box.height / 2,
+    // The burst opens around a space of this width and height.
+    box: [${KEY}, ${KEY}],
     target: button,
     phase: 'release'
   }, options)
 })`
   return (
-    <article className="demo">
+    <article className="demo" data-mv-piece>
       <button
         ref={trigger}
-        className="stage w-full"
+        className="stage fx-stage"
         data-universe={o.universe}
         style={toneOf(o.power)}
         aria-label={'Play ' + name}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && play.current()}
+        onFocus={(e) => e.currentTarget.matches(':focus-visible') && play.current()}
         onClick={(e) => {
           const el = e.currentTarget,
             b = el.getBoundingClientRect()
+          rest.current()
           emit(
             {
               x: e.detail ? e.clientX : b.x + b.width / 2,
               y: e.detail ? e.clientY : b.y + b.height / 2,
+              box: [KEY, KEY],
               target: el,
               phase: 'release',
             },
@@ -47,43 +160,43 @@ button?.addEventListener('click', event => {
           )
         }}
       >
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="120"
-          height="120"
-          viewBox="-60 -60 120 120"
-          aria-hidden="true"
-          style={{ filter: 'drop-shadow(0 0 5px ' + o.secondary + ')' }}
-        >
-          {Array.from({ length: i + 5 }, (_, j) => (
-            <path
-              key={j}
-              d={
-                ['M0-47 7-33 0-6 -7-33Z', 'M0-50 4-25 17-35 1-6 -4-17 -8-14Z', 'M0-45Q26-21 0-6Q-9-27 0-45Z'][
-                  i % 3
-                ]
-              }
-              transform={'rotate(' + (360 * j) / (i + 5) + ')'}
-              fill={j % 2 ? o.primary : o.secondary}
-              stroke="#1a1721"
-              strokeWidth="1.6"
-            />
-          ))}
-          <circle r={10 + (i % 4)} fill={o.primary} stroke="black" strokeWidth="2" />
-        </svg>
+        <canvas ref={under} aria-hidden="true" />
+        <span className="fx-key">
+          <PowerIcon power={o.power} />
+        </span>
+        <canvas ref={over} aria-hidden="true" />
       </button>
       <div className="caption">
         <div>
           <h2>{name}</h2>
-          <p>Click anywhere to trigger</p>
+          <p>Click the picture</p>
         </div>
         <div className="tools">
           <Tool label="Replay animation" onClick={() => trigger.current?.click()}>
             <RotateCcw />
           </Tool>
+          <Tool
+            label="Hit the whole page"
+            onClick={() => {
+              const card = trigger.current!,
+                b = card.getBoundingClientRect()
+              void unleash(card.closest<HTMLElement>('.grid-cards')!, o, {
+                x: b.x + b.width / 2,
+                y: b.y + b.height / 2,
+              })
+            }}
+          >
+            <Expand />
+          </Tool>
           <CopyAction get={() => code} />
           <CopyPrompt
-            get={() => agentPrompt(code, { kind: 'effect', options: o, svg: trigger.current!.innerHTML })}
+            get={() =>
+              agentPrompt(code, {
+                kind: 'effect',
+                options: o,
+                svg: trigger.current!.querySelector('svg')!.outerHTML,
+              })
+            }
           />
         </div>
       </div>
@@ -97,7 +210,7 @@ export default function Effects() {
   return (
     <>
       <Intro title="Visual" accent="Effects">
-        <p>Trigger a burst or animate a word.</p>
+        <p>Play a burst, hit the page with it, or animate a word.</p>
         <div className="counts">
           <Type />
           {words.length} animated words <span />
