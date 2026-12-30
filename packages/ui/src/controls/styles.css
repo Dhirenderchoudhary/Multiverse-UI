@@ -183,7 +183,7 @@
   visibility: hidden;
   transition:
     translate 0.3s var(--curve),
-    visibility 0.2s;
+    visibility 0s 0.2s;
 }
 .mv-fab-tag {
   position: absolute;
@@ -192,6 +192,7 @@
 }
 .mv-fab[data-open] .mv-fab-item {
   visibility: visible;
+  transition-delay: 0s;
   translate: calc((var(--i) - (var(--n) - 1) / 2) * 65px) -59px;
 }
 .mv-fab[data-open] .mv-fab-main svg {
