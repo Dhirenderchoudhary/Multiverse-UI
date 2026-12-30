@@ -1,6 +1,6 @@
 import type { EffectOptions, Power } from '../types'
 import { arc, curve, kana, latin, marks, small, type Pt, type Stroke } from './glyphs'
-import type { Backdrop, Word } from './words'
+import type { Backdrop, Look, Word } from './words'
 
 const INK = '#16130f'
 const PAPER = '#fffaf0'
@@ -135,14 +135,14 @@ function units(text: string): Unit[] {
   return out
 }
 
-interface Letter {
+export interface Letter {
   brush: boolean
   d: string
   w: number
   box: Box
 }
 /** Lays the glyphs out with seeded jitter, then projects every point through the word's perspective. */
-function letters(word: Word): Letter[] {
+export function letters(word: Look & { id: string; text: string }): Letter[] {
   const rnd = rng(word.id)
   let pen = 0
   const placed = units(word.text).map((u) => {

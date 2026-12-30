@@ -87,8 +87,11 @@ export default function Playground() {
     change({ ...c, options: { ...o, ...fields } })
   }
   function choose(power: Power) {
-    const { universe, primary, secondary, stiffness, damping, gravity, duration } = resolve({ power })
-    update({ universe, power, primary, secondary, stiffness, damping, gravity, duration })
+    const { universe, primary, secondary, stiffness, damping, gravity, duration, rounding } = resolve({
+      power,
+    })
+    const theme = { universe, power, primary, secondary, stiffness, damping, gravity, duration }
+    update(universe === o.universe ? theme : { ...theme, rounding })
   }
   function randomize() {
     const power = pick(powers)
@@ -104,6 +107,7 @@ export default function Playground() {
         rounding: Math.round(Math.random() * 28),
         sound: o.sound,
         reducedFlash: o.reducedFlash,
+        lettering: o.lettering,
         volume: o.volume,
         intensity: o.intensity,
       }),
@@ -119,7 +123,9 @@ export default function Playground() {
   function replay() {
     const el = preview.current!.querySelector<HTMLElement>('.mv-root')!
     const b = el.getBoundingClientRect()
-    emit({ x: b.x + b.width / 2, y: b.y + b.height / 2, phase: 'release', target: el, held: 620 }, o)
+    const box: [number, number] | undefined =
+      b.width < 250 && b.height < 110 ? [b.width, b.height] : undefined
+    emit({ x: b.x + b.width / 2, y: b.y + b.height / 2, phase: 'release', target: el, held: 620, box }, o)
   }
   const download = 'data:application/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(c, null, 2))
   const code = snippet(component, o, background)
@@ -258,6 +264,14 @@ export default function Playground() {
               type="checkbox"
               checked={o.reducedFlash}
               onChange={(e) => update({ reducedFlash: e.target.checked })}
+            />
+          </label>
+          <label>
+            Sound words
+            <input
+              type="checkbox"
+              checked={o.lettering}
+              onChange={(e) => update({ lettering: e.target.checked })}
             />
           </label>
           {sliderKeys.map((k) => {

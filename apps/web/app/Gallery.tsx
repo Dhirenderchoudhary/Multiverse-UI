@@ -1,17 +1,15 @@
 'use client'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type CSSProperties } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
 import {
   Atom,
   Bolt,
-  Box,
   Check,
   CircleDot,
   Flame,
   Heart,
-  Layers3,
   LayoutGrid,
   Link2,
   Maximize2,
@@ -41,21 +39,45 @@ import {
   universes,
   universeOf,
   type Power,
+  type Universe,
   type EffectOptions,
 } from '@multiverse-ui/react'
+import { HeroArt, HeroScene } from './Hero'
+import { Arena } from './Arena'
 import { GlobalPower, Tool, CopyAction, CopyPrompt, Modal, Code } from './Common'
 import { agentPrompt } from './prompt'
 import { universeKeys, settings, usePrefs, snippet, powers, type Entry } from './state'
 
-const categories = ['All', 'Buttons', 'Inputs', 'Sliders', 'Navigation', 'Feedback', 'Loaders', 'Cards']
+const categories = [
+  'All',
+  'Buttons',
+  'Inputs',
+  'Sliders',
+  'Navigation',
+  'Feedback',
+  'Loaders',
+  'Cards',
+  'Gear',
+]
 const icons = {
   marvel: [Atom, Zap, Orbit, Globe, CircleDot, Flame, Hexagon, Sparkles, Bolt],
   dc: [Shield, Zap, Hexagon, Sun, Swords, Waves, Frown, Flame],
   anime: [Wind, Flame, Waves, Orbit, Sparkles, Swords, Swords, Hexagon, Zap, Bolt, Atom, Globe],
 }
-function PowerLabel({ power }: { power: Power }) {
+/** Near-black powers light their panel with the second colour, otherwise it would have none. */
+const inky: Power[] = ['dark-vigilante', 'symbiote', 'bleach']
+const inkOf = (power: Power) => themes[power][inky.includes(power) ? 'secondary' : 'primary']
+export const toneOf = (power: Power) => ({ '--tone': inkOf(power) }) as CSSProperties
+function iconOf(power: Power) {
   const u = universeOf(power)
-  const Icon = icons[u][(collections[u] as readonly Power[]).indexOf(power)]
+  return icons[u][(collections[u] as readonly Power[]).indexOf(power)]
+}
+export function PowerIcon({ power }: { power: Power }) {
+  const Icon = iconOf(power)
+  return <Icon strokeWidth={2.6} />
+}
+function PowerLabel({ power }: { power: Power }) {
+  const Icon = iconOf(power)
   const look = { size: 16, strokeWidth: 2.6, color: themes[power].primary }
   const label = 'Copy icon prompt for ' + themes[power].name
   function prompt() {
@@ -68,9 +90,9 @@ export default function PowerIcon() {
     return agentPrompt(code, { kind: 'icon', name, power, ...look })
   }
   return (
-    <span className="power-label">
+    <span className="power-label" style={toneOf(power)}>
       <CopyPrompt key={power} label={label} get={prompt}>
-        <Icon {...look} />
+        <Icon {...look} style={{ stroke: inkOf(power) }} />
         {themes[power].name}
         <span className="icon-prompt">Copy prompt</span>
       </CopyPrompt>
@@ -86,6 +108,7 @@ export function UniverseBar() {
       {universeKeys.map((u, i) => (
         <button
           key={u}
+          data-mv-piece
           data-world={u}
           aria-label={universes[u]}
           aria-pressed={prefs.universe === u}
@@ -132,6 +155,7 @@ export function Intro({ title, accent, children }: { title: string; accent: stri
   const reduce = useReducedMotion()
   return (
     <div className="intro">
+      <HeroScene universe={s.universe} />
       <div>
         <h1>
           {title} <em>{accent}</em>
@@ -162,10 +186,12 @@ export function Intro({ title, accent, children }: { title: string; accent: stri
               phase: 'release',
               held: 550,
             },
-            { ...settings(s), radius: 180 },
+            { ...settings(s), radius: 150 },
           )
         }}
-      />
+      >
+        <HeroArt universe={s.universe} />
+      </button>
     </div>
   )
 }
@@ -181,7 +207,8 @@ function replay(el: HTMLElement | null, o: EffectOptions) {
       [{ scale: 1 }, { scale: 0.8, rotate: '-5deg' }, { scale: 1.12, rotate: '3deg' }, { scale: 1 }],
       { duration: 460 },
     )
-  emit({ phase: 'release', x: b.x + b.width / 2, y: b.y + b.height / 2, target, held: 420 }, o)
+  const box: [number, number] | undefined = b.width < 250 && b.height < 110 ? [b.width, b.height] : undefined
+  emit({ phase: 'release', x: b.x + b.width / 2, y: b.y + b.height / 2, target, held: 420, box }, o)
 }
 function Demo({ entry, options, expand }: { entry: Entry; options: EffectOptions; expand: () => void }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -196,8 +223,8 @@ function Demo({ entry, options, expand }: { entry: Entry; options: EffectOptions
       )
   }
   return (
-    <article className="demo" data-id={entry.id}>
-      <div className="stage" ref={ref}>
+    <article className="demo" data-mv-piece data-id={entry.id} style={toneOf(options.power!)}>
+      <div className="stage" data-universe={options.universe} style={toneOf(options.power!)} ref={ref}>
         <PowerLabel power={options.power!} />
         <Tool
           label={(liked ? 'Unfavorite ' : 'Favorite ') + entry.name}
@@ -262,12 +289,12 @@ function Expanded({ entry, options, close }: { entry: Entry; options: EffectOpti
         </Tool>
         <CopyAction icon={<Link2 />} label="Share component" get={() => location.origin + '/' + url} />
         <Link className="action ml-auto" href={'/playground' + url}>
-          Playground ↗
+          Playground
         </Link>
       </div>
       <div className="comparison" ref={container}>
         {previews.map((o) => (
-          <div className="stage" key={o.universe}>
+          <div className="stage" key={o.universe} data-universe={o.universe} style={toneOf(o.power!)}>
             <PowerLabel power={o.power!} />
             {compare && <strong>{universes[o.universe!]}</strong>}
             <Preview entry={entry} options={o} />
@@ -296,6 +323,12 @@ export function SharedPreview() {
     />
   )
 }
+const made: Record<Universe, string> = {
+  marvel: 'Swing it. Snap it. Slam it.',
+  dc: 'Light it up. Crack it. Charge it.',
+  anime: 'Draw it. Crank it. Scan it.',
+}
+const isHome = (entry: Entry, u: Universe) => 'signature' in entry && universeOf(entry.signature) === u
 export function Gallery() {
   const s = usePrefs()
   const [category, filter] = useState('All')
@@ -330,19 +363,20 @@ export function Gallery() {
       ? [{ entry, options }]
       : []
   })
+  const home = visible.filter(({ entry }) => isHome(entry, s.universe))
+  const card = ({ entry, options }: (typeof visible)[number]) => (
+    <Demo
+      key={entry.id}
+      entry={entry}
+      options={options}
+      expand={() => history.pushState(null, '', '?component=' + entry.id + '&power=' + options.power)}
+    />
+  )
   return (
     <>
-      <Intro title="Component" accent="Gallery">
-        <p>Every interaction has a superpower.</p>
-        <div className="counts">
-          <Box />
-          {components.length} components <span />
-          <Layers3 />
-          {powers.length} collections
-        </div>
-      </Intro>
+      <Arena />
       <UniverseBar />
-      <div className="filters">
+      <div className="filters" data-mv-piece>
         <GlobalPower />
         <div className="categories" aria-label="Categories">
           {categories.map((cat) => (
@@ -384,16 +418,26 @@ export function Gallery() {
           </label>
         </div>
       </div>
-      <section className="grid-cards" aria-label="Components">
-        {visible.map(({ entry, options }) => (
-          <Demo
-            key={entry.id}
-            entry={entry}
-            options={options}
-            expand={() => history.pushState(null, '', '?component=' + entry.id + '&power=' + options.power)}
-          />
-        ))}
-      </section>
+      <div data-mv-scene="hold">
+        {!!home.length && (
+          <>
+            <div className="gallery-head" data-mv-piece>
+              <h2>{made[s.universe]}</h2>
+              <p>Each one is a real form control. Grab it.</p>
+            </div>
+            <section className="gear-cards" aria-label="Gear">
+              {home.map(card)}
+            </section>
+          </>
+        )}
+        <div className="gallery-head" data-mv-piece>
+          <h2>{components.length} controls that share the same powers</h2>
+          <p>Click any of them. Hold a button down, or mash it five times, and the whole grid gets hit.</p>
+        </div>
+        <section className="grid-cards" aria-label="Components">
+          {visible.filter((v) => !home.includes(v)).map(card)}
+        </section>
+      </div>
       {!visible.length && (
         <section className="empty">
           <Sparkles />

@@ -18,7 +18,7 @@ test.afterEach(() => expect(errors).toEqual([]))
 const byName = (p: Page, name: string) => p.getByRole('button', { name, exact: true })
 test('interactive core, replay, preferences, code, compare and shortcuts', async ({ page: p }) => {
   const first = p.locator('[data-id=primary-button]')
-  await expect(p.locator('.demo')).toHaveCount(68)
+  await expect(p.locator('.demo')).toHaveCount(77)
   await first.locator('.mv-activate').click()
   await expect(p.locator('canvas[data-multiverse]')).toBeVisible()
   const toggle = p.getByRole('switch', { name: 'Toggle power' })
@@ -76,7 +76,7 @@ test('switch every universe and collection, then check canvas cleanup', async ({
     await expect(button).toHaveAttribute('aria-pressed', 'true')
     for (const power of list) {
       await p.getByLabel('Power collection').selectOption(power)
-      await expect(p.locator('.demo .mv-root[data-power="' + power + '"]')).toHaveCount(68)
+      await expect(p.locator('.demo .mv-root[data-power="' + power + '"]')).toHaveCount(77)
       await p.locator('.mv-switch').first().click()
       await p.waitForTimeout(65)
     }
@@ -88,7 +88,8 @@ test('switch every universe and collection, then check canvas cleanup', async ({
     await p.locator('.categories').getByText(cat, { exact: true }).click()
     await expect(p.locator('.demo').first()).toBeVisible()
   }
-  await byName(p, 'Play comic impact').click()
+  await byName(p, 'Hit the whole page').click()
+  await expect(p.locator('canvas[data-multiverse-act]').first()).toBeAttached()
   await expect(p.locator('body > canvas:visible')).toHaveCount(0, { timeout: 7000 })
 })
 test('playground configuration round trip and presets', async ({ page: p }) => {
@@ -116,7 +117,8 @@ test('playground configuration round trip and presets', async ({ page: p }) => {
   await expect(copyPrompt).toHaveText('Copy prompt')
   await copyPrompt.click()
   await expect(copyPrompt).toHaveText('Copied!')
-  const prompt = await p.evaluate(() => navigator.clipboard.readText())
+  // Windows hands back CRLF line breaks, whatever was written.
+  const prompt = (await p.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')
   expect(prompt).toContain(url)
   expect(prompt).toContain(await p.locator('.bench code').textContent())
   expect(prompt).toContain('#302010')

@@ -61,14 +61,23 @@ import {
   Tooltip,
   WarningAlert,
 } from './feedback'
+import { StormHammer } from '../gear/hammer'
+import { StoneGauntlet, WebSling } from '../gear/marvel'
+import { PowerRing } from '../gear/ring'
+import { Scouter } from '../gear/scouter'
+import { SignalLight, VaultDial } from '../gear/dc'
+import { CapsuleMachine, KatanaSlide } from '../gear/anime'
+import type { Power } from '../types'
 import { Accordion, Avatar, Badge, Carousel, FlipCard, ImageReveal, InteractiveCard } from './cards'
 
-type Category = 'Buttons' | 'Inputs' | 'Sliders' | 'Navigation' | 'Feedback' | 'Loaders' | 'Cards'
+type Category = 'Buttons' | 'Inputs' | 'Sliders' | 'Navigation' | 'Feedback' | 'Loaders' | 'Cards' | 'Gear'
 interface ControlEntry {
   id: string
   name: string
   category: Category
   hint: string
+  /** The power this object was made for. */
+  signature?: Power
   Component: ComponentType
 }
 
@@ -77,7 +86,7 @@ export const components = [
     id: 'primary-button',
     name: 'Power Button',
     category: 'Buttons',
-    hint: 'Click to unleash',
+    hint: 'Click it, mash it, or hold it down',
     Component: ButtonFace,
   },
   {
@@ -175,7 +184,7 @@ export const components = [
     id: 'like-button',
     name: 'Like button',
     category: 'Buttons',
-    hint: 'Heart it for a burst of love',
+    hint: 'Click the heart',
     Component: LikeButton,
   },
   {
@@ -238,7 +247,7 @@ export const components = [
     id: 'textarea',
     name: 'Textarea',
     category: 'Inputs',
-    hint: 'Grows as you write, counts what is left',
+    hint: 'Grows as you type and counts the space left',
     Component: Textarea,
   },
   {
@@ -531,4 +540,76 @@ export const components = [
   },
   { id: 'avatar', name: 'Avatar', category: 'Cards', hint: 'Click to change status', Component: Avatar },
   { id: 'badge', name: 'Badge', category: 'Cards', hint: 'Tap to add a notification', Component: Badge },
+  {
+    id: 'web-sling',
+    name: 'Web sling',
+    category: 'Gear',
+    hint: 'Pull the ball down, aim and let go. Or click the line',
+    signature: 'web-slinger',
+    Component: WebSling,
+  },
+  {
+    id: 'stone-gauntlet',
+    name: 'Stone gauntlet',
+    category: 'Gear',
+    hint: 'Put in all six stones, then snap',
+    signature: 'cosmic-infinity',
+    Component: StoneGauntlet,
+  },
+  {
+    id: 'storm-hammer',
+    name: 'Storm hammer',
+    category: 'Gear',
+    hint: 'Lift it high, then let go',
+    signature: 'thunder-god',
+    Component: StormHammer,
+  },
+  {
+    id: 'signal-light',
+    name: 'Signal light',
+    category: 'Gear',
+    hint: 'Switch it on, then drag to aim',
+    signature: 'dark-vigilante',
+    Component: SignalLight,
+  },
+  {
+    id: 'vault-dial',
+    name: 'Vault dial',
+    category: 'Gear',
+    hint: 'Turn to each number on the note and let go',
+    signature: 'chaos-carnival',
+    Component: VaultDial,
+  },
+  {
+    id: 'power-ring',
+    name: 'Power ring',
+    category: 'Gear',
+    hint: 'Charge it, then click the sky',
+    signature: 'emerald-constructs',
+    Component: PowerRing,
+  },
+  {
+    id: 'katana-slide',
+    name: 'Katana slide',
+    category: 'Gear',
+    hint: 'Pull the grip to the right until it cuts',
+    signature: 'demon-slayer',
+    Component: KatanaSlide,
+  },
+  {
+    id: 'capsule-machine',
+    name: 'Capsule machine',
+    category: 'Gear',
+    hint: 'Turn the crank. Shake the glass too',
+    signature: 'classic-anime',
+    Component: CapsuleMachine,
+  },
+  {
+    id: 'scouter',
+    name: 'Scouter',
+    category: 'Gear',
+    hint: 'Strong passwords break it',
+    signature: 'dragon-ball',
+    Component: Scouter,
+  },
 ] as const satisfies readonly ControlEntry[]

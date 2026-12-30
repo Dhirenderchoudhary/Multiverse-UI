@@ -6,7 +6,7 @@ test('gallery, controls, popovers, lettering, shared links and docs', async ({ p
   page.on('pageerror', (err) => errors.push(err.message))
   await page.goto('/')
   await page.locator('html[data-off=false]').waitFor()
-  await expect(page.locator('.demo')).toHaveCount(68)
+  await expect(page.locator('.demo')).toHaveCount(77)
   for (const u of ['DC', 'Anime', 'Marvel']) {
     const selector = page.getByRole('button', { name: u, exact: true })
     if (phone) await selector.tap()

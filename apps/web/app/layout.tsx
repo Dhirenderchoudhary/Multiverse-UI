@@ -1,6 +1,8 @@
 import '@fontsource/anton/latin-400.css'
 import '@multiverse-ui/react/styles.css'
 import './site.css'
+import './worlds.css'
+import './arena.css'
 import type { Metadata } from 'next'
 import { Shell } from './Shell'
 
@@ -9,7 +11,7 @@ const preview = {
   width: 1200,
   height: 630,
   type: 'image/jpeg',
-  alt: 'Multiverse UI — Every interaction has a superpower.',
+  alt: 'Multiverse UI. Every interaction has a superpower.',
 }
 
 export const metadata: Metadata = {

@@ -1,8 +1,9 @@
 'use client'
 import { useState } from 'react'
 import Link from 'next/link'
-import { components, PowerComponent, resolve } from '@multiverse-ui/react'
+import { components, PowerScene, PowerComponent, resolve } from '@multiverse-ui/react'
 import { Code, GlobalPower } from '../Common'
+import { toneOf } from '../Gallery'
 import { agentPrompt } from '../prompt'
 import { settings, snippet, usePrefs } from '../state'
 import propMap from './component-props.json'
@@ -41,11 +42,30 @@ document.querySelector("button").addEventListener("click", event => {
     phase: "release"
   }, { power: "mystic-portal", particles: 42 })
 })`
+const scene = `import { PowerScene } from "@multiverse-ui/react"
+
+export function Checkout() {
+  return (
+    <PowerScene power="bleach" trigger="tap">
+      <h2>Your order</h2>
+      <p>Canvas tote, $38</p>
+      <button type="button">Pay</button>
+    </PowerScene>
+  )
+}`
+const hit = `import { unleash } from "@multiverse-ui/react/effects"
+
+const form = document.querySelector("form")
+form.addEventListener("submit", (event) => {
+  event.preventDefault()
+  unleash(form, { power: "cosmic-infinity" })
+})`
 const props = [
   ['universe', 'marvel, dc or anime. Selects the default power.'],
   ['power', 'A collection ID. An explicit power determines its universe.'],
   ['primary, secondary', 'CSS hex colors for the control and its effects.'],
-  ['size, rounding', 'Scale factor and corner radius in pixels.'],
+  ['size, rounding', 'Scale factor and corner radius in pixels. Each universe has its own default radius.'],
+  ['lettering', 'Draws a sound word with each burst. On by default.'],
   ['particles, radius', 'Particle budget and explosion radius in CSS pixels.'],
   ['duration, trail', 'Animation duration in milliseconds and trail length.'],
   ['stiffness, damping', 'Higher stiffness returns faster. Higher damping reduces bounce.'],
@@ -78,6 +98,7 @@ export default function Docs() {
           'Controlled inputs',
           'Props',
           'Theming',
+          'Scenes',
           'Vanilla JavaScript',
           'Accessibility',
         ].map((h) => (
@@ -115,7 +136,7 @@ export default function Docs() {
           </label>
         </div>
         <GlobalPower />
-        <div className="stage">
+        <div className="stage" data-universe={o.universe} style={toneOf(o.power!)}>
           <PowerComponent key={entry.id} id={entry.id} {...o} />
         </div>
         <Code code={code} prompt={() => agentPrompt(code, { kind: 'component', entry, options: o })} />
@@ -174,6 +195,25 @@ export default function Docs() {
   <button type="button">Launch</button>
 </PowerSurface>`}
         />
+        <h2 id="Scenes">Scenes</h2>
+        <p>
+          Wrap any part of a page in PowerScene and the power hits the real elements inside. When it ends,
+          each one is back in its place with its value intact. Press Pay to try the current power.
+        </p>
+        <PowerScene {...o} trigger="tap" className="stack">
+          <b data-mv-piece>Your order</b>
+          <span data-mv-piece>Canvas tote, $38</span>
+          <button type="button" className="action solid" data-mv-piece>
+            Pay
+          </button>
+        </PowerScene>
+        <Code code={scene} />
+        <p>
+          The tap trigger runs on every click. The default, hold, runs when someone holds a button down or
+          clicks a library button five times in a row. A new click or key press ends it immediately. Add
+          data-mv-piece to choose which elements move. Without React, call unleash.
+        </p>
+        <Code code={hit} />
         <h2 id="Vanilla-JavaScript">Vanilla JavaScript</h2>
         <p>
           With a module bundler, import only the renderer. Mount a button before running this code.

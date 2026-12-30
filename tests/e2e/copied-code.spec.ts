@@ -1,18 +1,21 @@
-import { test, expect, type Locator } from '@playwright/test'
+import { test, expect, type Locator, type Page } from '@playwright/test'
 import ts from 'typescript'
 import { collections, themes, universes } from '../../packages/ui/src/themes'
 
+/** Windows hands back CRLF line breaks, whatever was written. */
+const clipboard = async (page: Page) =>
+  (await page.evaluate(() => navigator.clipboard.readText())).replaceAll('\r\n', '\n')
 async function copy(button: Locator) {
   await button.click()
   await expect(button).toContainText('Copied!')
-  return button.page().evaluate(() => navigator.clipboard.readText())
+  return clipboard(button.page())
 }
 
 test('every gallery prompt matches its component, power and code', async ({ page }) => {
   test.setTimeout(90000)
   await page.goto('/')
   const cards = page.locator('.demo')
-  await expect(cards).toHaveCount(68)
+  await expect(cards).toHaveCount(77)
   for (const card of await cards.all()) {
     const id = await card.getAttribute('data-id')
     const power = await card.locator('.mv-root').getAttribute('data-power')
@@ -62,7 +65,7 @@ test('each power icon has a visible Copy prompt action for its own artwork', asy
   for (const [key, powers] of Object.entries(collections)) {
     await page.getByRole('button', { name: universes[key as keyof typeof universes], exact: true }).click()
     for (const [index, power] of powers.entries()) {
-      const card = page.locator('.demo').nth(index)
+      const card = page.locator('.grid-cards .demo').nth(index)
       const icon = card.getByRole('button', { name: /^Copy icon prompt/ })
       await expect(icon.getByText('Copy prompt', { exact: true })).toBeVisible()
       await expect(icon.locator('img')).toBeVisible()
@@ -85,7 +88,7 @@ test('expanded and documentation prompts track the selected example', async ({ p
   await expect(dialog.getByRole('button', { name: 'Copy icon prompt for Naruto' })).toBeVisible()
   await dialog.getByLabel('Copy prompt', { exact: true }).press('Enter')
   await expect(dialog.getByRole('status')).toHaveText('Copied!')
-  const prompt = await page.evaluate(() => navigator.clipboard.readText())
+  const prompt = await clipboard(page)
   expect(prompt).toContain(await dialog.locator('code').textContent())
   expect(prompt).toContain('id="icon-button"')
   expect(prompt).toContain('power="chakra"')

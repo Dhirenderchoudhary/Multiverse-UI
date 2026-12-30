@@ -1,0 +1,690 @@
+/* The page changes material with the universe: newsprint, a city at night, an animation desk.
+   Stages follow their own data-universe, so Compare shows all three side by side. */
+:root {
+  --corner: 0px;
+  --rule: 3px;
+  --paper: #f4f1ea;
+  --ink: #17120f;
+  --shadow: #17120f;
+  --edge: #17120f;
+  --accent: #e01f1b;
+}
+:root[data-world='dc'] {
+  --corner: 2px;
+  --rule: 1px;
+  --paper: #182035;
+  --panel: #0f1628;
+  --ink: #edf1ff;
+  --muted: #a3afd0;
+  --line: #2d3958;
+  --edge: #50608c;
+  --shadow: #0000;
+  --accent: #5b9dff;
+  --title: Teko, Impact, sans-serif;
+  color-scheme: dark;
+}
+:root[data-world='anime'] {
+  --corner: 14px;
+  --rule: 2px;
+  --paper: #eef6ff;
+  --ink: #1f1a4a;
+  --muted: #5f5b86;
+  --line: #ccd3ec;
+  --edge: #1f1a4a;
+  --shadow: #c3c8ee;
+  --accent: #e8265a;
+}
+:root[data-dark='true'] {
+  --paper: #141110;
+  --panel: #211c1a;
+  --ink: #fff8ea;
+  --edge: #fff8ea;
+  --shadow: #000;
+  --accent: #ff5a4c;
+}
+:root[data-dark='true'][data-world='dc'] {
+  --paper: #05070e;
+  --panel: #0b101d;
+  --ink: #edf1ff;
+  --edge: #3c4a70;
+  --line: #222c47;
+  --accent: #5b9dff;
+}
+:root[data-dark='true'][data-world='anime'] {
+  --paper: #12103a;
+  --panel: #1d1a52;
+  --ink: #f5f3ff;
+  --muted: #b5b2dd;
+  --line: #3a367c;
+  --edge: #8f8be0;
+  --shadow: #0a0826;
+  --accent: #ff6b92;
+}
+body {
+  background-attachment: fixed;
+}
+:root[data-world='marvel'] body {
+  background-image: radial-gradient(color-mix(in srgb, var(--ink) 9%, transparent) 1px, transparent 1.4px);
+  background-size: 7px 7px;
+}
+:root[data-world='dc'] body {
+  background-image: linear-gradient(180deg, transparent, #05070e 90vh);
+}
+:root[data-world='anime']:not([data-dark='true']) body {
+  background-image: linear-gradient(180deg, #d4e9ff, #fff4f8 80vh);
+}
+
+/* Title splash */
+.intro {
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 22px;
+  margin-bottom: 20px;
+  padding: 30px clamp(20px, 3vw, 42px);
+  min-height: 232px;
+  border: var(--rule) solid var(--edge);
+  border-radius: var(--corner);
+}
+.intro::before,
+.intro::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.intro > div {
+  position: relative;
+  z-index: 1;
+}
+.intro .pow {
+  z-index: 0;
+}
+:root .intro h1 em {
+  color: inherit;
+}
+/* Marvel: a cover, with rays, dots and a caption box */
+:root[data-world='marvel'] .intro {
+  border-color: #17120f;
+  background: #ffd21a;
+  color: #17120f;
+  box-shadow: 6px 6px #17120f;
+}
+:root[data-world='marvel'] .intro::before {
+  /* The pale plate sits under the printed POW so its letters keep their own yellow. */
+  background:
+    radial-gradient(ellipse 13% 33% at 79.5% 49%, #fffbe0 96%, transparent),
+    repeating-conic-gradient(from 3deg at 79.5% 50%, #f9a413 0 7deg, transparent 7deg 15deg);
+}
+:root[data-world='marvel'] .intro::after {
+  background: radial-gradient(#e01f1b 34%, transparent 37%) 0 0/10px 10px;
+  mask: linear-gradient(74deg, #000 -8%, transparent 32%);
+}
+:root[data-world='marvel'] .intro h1 {
+  color: #fff;
+  font-size: clamp(54px, 6vw, 84px);
+  line-height: 1;
+  -webkit-text-stroke: 9px #17120f;
+  paint-order: stroke fill;
+  letter-spacing: 0.005em;
+  filter: drop-shadow(5px 5px 0 #e01f1b);
+}
+:root[data-world='marvel'] .intro p {
+  width: fit-content;
+  margin: 16px 0 12px;
+  padding: 5px 13px 6px;
+  border: 2.5px solid #17120f;
+  background: #fffdf4;
+  font: italic 900 21px/1.15 var(--display);
+  letter-spacing: 0.01em;
+}
+:root[data-world='marvel'] .pow {
+  filter: none;
+  mix-blend-mode: multiply;
+}
+/* DC: one searchlight over a sleeping city */
+:root[data-world='dc'] .intro {
+  border-color: #50608c;
+  color: #f4f6ff;
+  background: linear-gradient(180deg, #0a1022, #22345f 78%, #3c5590);
+}
+:root[data-world='dc'] .intro::after {
+  z-index: -1;
+  background: repeating-linear-gradient(
+    102deg,
+    transparent 0 21px,
+    #c9d8ff14 21px 22px,
+    transparent 22px 47px
+  );
+}
+.skyline,
+.clouds {
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  width: 100%;
+  height: 82%;
+}
+.intro > .skyline {
+  z-index: 0;
+  height: 88%;
+}
+:root[data-world='dc'] .intro h1 {
+  transform: none;
+  font: 700 clamp(64px, 7vw, 100px)/0.8 var(--title);
+  letter-spacing: 0.02em;
+  padding-top: 0.1em;
+  text-shadow: 0 4px 18px #05070e;
+}
+:root[data-world='dc'] .intro :is(p, .counts) {
+  text-shadow: 0 1px 8px #05070e;
+}
+:root[data-world='dc'] .pow {
+  background: none;
+  filter: none;
+  mix-blend-mode: normal;
+}
+.signal {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.signal-beam {
+  transform-origin: 392px 240px;
+  filter: drop-shadow(0 0 16px #ffe46b80);
+}
+/* Anime: summer sky, focus lines and one brushed word */
+:root[data-world='anime'] .intro {
+  border-color: #1f1a4a;
+  color: #fff;
+  background: linear-gradient(180deg, #1f6bff, #4ea8ff 46%, #ff9fc4 92%);
+  box-shadow: 6px 7px var(--shadow);
+}
+:root[data-world='anime'] .intro::before {
+  z-index: -1;
+  background: repeating-conic-gradient(
+    from 1deg at 78% 48%,
+    #ffffffd0 0 0.7deg,
+    transparent 0.9deg 4.1deg,
+    #ffffffa0 4.2deg 5.4deg,
+    transparent 5.6deg 9deg
+  );
+  mask: radial-gradient(ellipse 58% 120% at 78% 48%, transparent 42%, #000);
+}
+:root[data-world='anime'] .intro h1 {
+  color: #fff;
+  font-size: clamp(56px, 6.4vw, 92px);
+  line-height: 1;
+  -webkit-text-stroke: 10px #1f1a4a;
+  paint-order: stroke fill;
+  letter-spacing: 0.03em;
+}
+:root[data-world='anime'] .intro :is(p, .counts) {
+  color: #1f1a4a;
+}
+:root[data-world='anime'] .intro p {
+  width: fit-content;
+  padding: 5px 15px 6px;
+  border: 2px solid #1f1a4a;
+  border-radius: 20px;
+  background: #fff;
+}
+:root[data-world='anime'] .intro .counts {
+  width: fit-content;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #fffffff0;
+}
+:root[data-world='anime'] .pow {
+  background: none;
+  filter: none;
+  mix-blend-mode: normal;
+}
+.don {
+  display: grid;
+  place-items: center;
+  height: 100%;
+}
+.don svg {
+  height: 128%;
+  width: auto;
+  max-width: 100%;
+}
+.don .mv-lettering-bg > path:last-child {
+  display: none;
+}
+.don svg path[fill='#16130f'] {
+  fill: #1f1a4a;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-off='true']) .signal-beam {
+    animation: sweep 1.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  html:not([data-off='true']) .don {
+    animation: slam 0.42s steps(5);
+  }
+  .pow:hover {
+    transform: none;
+  }
+  .pow:hover .signal-beam {
+    rotate: 4deg;
+    transition: rotate 0.5s;
+  }
+}
+@keyframes sweep {
+  from {
+    rotate: -34deg;
+    opacity: 0;
+  }
+}
+@keyframes slam {
+  from {
+    scale: 2;
+    opacity: 0;
+  }
+}
+
+/* Panels */
+.demo,
+.lt-card {
+  border: var(--rule) solid var(--edge);
+  border-radius: var(--corner);
+}
+.demo .stage,
+.lt-stage {
+  border-radius: max(0px, calc(var(--corner) - var(--rule))) max(0px, calc(var(--corner) - var(--rule))) 0 0;
+}
+.demo {
+  box-shadow: 5px 5px 0 var(--shadow);
+}
+:root[data-world='anime'] .demo {
+  box-shadow: 5px 6px 0 color-mix(in srgb, var(--tone, #8f8be0) 34%, var(--paper));
+}
+:root[data-world='dc'] .demo {
+  border-top: 3px solid color-mix(in srgb, var(--tone, #5b9dff) 80%, #fff 8%);
+  box-shadow: 0 16px 30px #0006;
+}
+:is(
+  .universes button,
+  .banner,
+  .select-power,
+  .search,
+  .action,
+  .favorites,
+  .tool,
+  .categories > *,
+  .lt-bar,
+  .lt-seg,
+  .lt-seg button,
+  .laboratory aside,
+  .studio,
+  .modal,
+  .comparison .stage,
+  .documentation .stage
+) {
+  border-radius: min(var(--corner), 14px);
+}
+.studio.full {
+  border-radius: 0;
+}
+.banner {
+  border-radius: max(0px, calc(var(--corner) - 2px));
+}
+.caption {
+  border-top: var(--rule) solid var(--edge);
+}
+:root:is([data-world='dc'], [data-world='anime']) .caption {
+  border-top-color: var(--line);
+}
+:root[data-world='dc'] .caption h2 {
+  font:
+    700 24px/1 Teko,
+    Impact,
+    sans-serif;
+  letter-spacing: 0.02em;
+}
+:root[data-world='marvel'] .caption h2 {
+  font: italic 900 22px/1.05 var(--display);
+  letter-spacing: 0;
+}
+:root[data-world='anime'] .caption h2 {
+  font:
+    400 21px/1.1 Bangers,
+    Impact,
+    sans-serif;
+  letter-spacing: 0.03em;
+}
+.stage[data-universe] {
+  --tone: #888;
+}
+/* Marvel stage: tinted newsprint with dots swelling out of one corner */
+.stage[data-universe='marvel'] {
+  background-color: color-mix(in srgb, var(--tone) 13%, #fffdf4);
+}
+.stage[data-universe='marvel']::before {
+  background: radial-gradient(circle, var(--tone) 42%, transparent 46%) 0 0/9px 9px;
+  opacity: 0.42;
+  mask: linear-gradient(325deg, #000, transparent 46%);
+}
+.stage[data-universe='marvel'] .power-label {
+  top: 0;
+  left: 0;
+}
+.stage[data-universe='marvel'] .power-label .tool {
+  height: auto;
+  padding: 2px 12px 3px 9px;
+  border: solid #17120f;
+  border-width: 0 3px 3px 0;
+  border-radius: 0;
+  color: #17120f;
+  background: #ffd21a;
+  font:
+    italic 900 17px/1.35 'Barlow Condensed',
+    Impact,
+    sans-serif;
+  letter-spacing: 0.01em;
+}
+.stage[data-universe='marvel'] .power-label .icon-prompt {
+  border-color: #17120f;
+  color: #17120f;
+}
+.stage[data-universe] .power-label .icon-prompt {
+  font:
+    600 11px/1.2 'DM Sans Variable',
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.stage[data-universe='marvel'] .power-label svg {
+  color: #17120f;
+}
+/* DC stage: light through a blind, a roofline, and nothing else */
+.stage[data-universe='dc'] {
+  color: #edf1ff;
+  background-color: #0a0f1d;
+  background-image: radial-gradient(
+    ellipse 90% 90% at 82% 0,
+    color-mix(in srgb, var(--tone) 46%, #0a0f1d),
+    transparent
+  );
+}
+.stage[data-universe='dc']::before {
+  background: repeating-linear-gradient(
+    172deg,
+    transparent 0 15px,
+    color-mix(in srgb, var(--tone) 55%, #cfdcff) 15px 24px
+  );
+  opacity: 0.2;
+  mask: linear-gradient(248deg, #000 4%, transparent 52%);
+}
+.stage[data-universe='dc']::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 40px;
+  background: #04060d;
+  clip-path: polygon(
+    0 100%,
+    0 46%,
+    6% 46%,
+    6% 22%,
+    8% 22%,
+    8% 4%,
+    9% 4%,
+    9% 22%,
+    12% 22%,
+    12% 60%,
+    19% 60%,
+    19% 38%,
+    27% 38%,
+    27% 66%,
+    36% 66%,
+    36% 44%,
+    41% 44%,
+    41% 70%,
+    56% 70%,
+    56% 52%,
+    63% 52%,
+    63% 28%,
+    65% 28%,
+    65% 52%,
+    71% 52%,
+    71% 68%,
+    80% 68%,
+    80% 34%,
+    84% 34%,
+    84% 12%,
+    86% 12%,
+    86% 34%,
+    91% 34%,
+    91% 58%,
+    100% 58%,
+    100% 100%
+  );
+}
+.stage[data-universe='dc'] .power-label {
+  color: #dfe6ff;
+  font:
+    700 19px/1.3 Teko,
+    Impact,
+    sans-serif;
+  letter-spacing: 0.04em;
+}
+/* Teko sits high in its line. */
+.stage[data-universe='dc'] .power-label .tool {
+  padding-top: 4px;
+}
+/* A long name stays on one line on a phone. */
+.stage .power-label .tool {
+  white-space: nowrap;
+}
+@container (max-width: 300px) {
+  .stage[data-universe='dc'] .power-label .tool {
+    font-size: 17px;
+  }
+}
+@container (max-width: 230px) {
+  .stage[data-universe='dc'] .power-label .tool {
+    font-size: 13px;
+  }
+}
+.stage[data-universe='dc'] .power-label .tool > * {
+  translate: 0 -2px;
+}
+.stage[data-universe='dc'] .power-label svg {
+  color: color-mix(in srgb, var(--tone) 60%, #fff);
+}
+/* Anime stage: a drawing pinned to the animation desk, with its peg holes and field guide */
+.stage[data-universe='anime'] {
+  color: #1f1a4a;
+  background-color: #fff;
+  background-image: linear-gradient(200deg, color-mix(in srgb, var(--tone) 20%, #fff), #fff 58%);
+}
+.stage[data-universe='anime']::before {
+  inset: 34px 13px 27px;
+  border: 1.5px solid #86bdf2;
+  border-radius: 0;
+  background:
+    linear-gradient(#86bdf2, #86bdf2) 50% 50%/1px 18px no-repeat,
+    linear-gradient(#86bdf2, #86bdf2) 50% 50%/18px 1px no-repeat,
+    linear-gradient(#86bdf2, #86bdf2) 0 100%/38px 1px no-repeat;
+  opacity: 0.62;
+}
+.stage[data-universe='anime']::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  bottom: 7px;
+  left: 50%;
+  translate: -50%;
+  width: 116px;
+  height: 12px;
+  background:
+    radial-gradient(circle, #aab4dd 5px, transparent 5.6px) 50% 50%/12px 12px no-repeat,
+    linear-gradient(#aab4dd, #aab4dd) 0 50%/26px 7px no-repeat,
+    linear-gradient(#aab4dd, #aab4dd) 100% 50%/26px 7px no-repeat;
+}
+.stage[data-universe='anime'] .power-label {
+  top: 5px;
+  color: #1f1a4a;
+  font:
+    400 15px/24px Bangers,
+    Impact,
+    sans-serif;
+  letter-spacing: 0.05em;
+}
+.stage[data-universe='anime'] .fave,
+.stage[data-universe='marvel'] .fave {
+  top: 2px;
+  color: #4a4470;
+}
+.stage[data-universe='marvel'] .fave {
+  top: 1px;
+  height: 28px;
+}
+.stage[data-universe='dc'] .fave {
+  color: #a3afd0;
+}
+.stage[data-universe] .fave:is([aria-pressed='true'], :hover) {
+  color: var(--accent);
+}
+.demo .stage[data-universe='anime'] {
+  /* The middle of the drawing's frame, not of the sheet. */
+  padding-block: 46px 39px;
+}
+[data-dark='true'] .stage[data-universe='marvel'] {
+  background-color: color-mix(in srgb, var(--tone) 24%, #17120f);
+}
+[data-dark='true'] .stage[data-universe='anime'] {
+  color: #f5f3ff;
+  background-color: #1d1a52;
+  background-image: linear-gradient(200deg, color-mix(in srgb, var(--tone) 40%, #1d1a52), #1d1a52 58%);
+}
+[data-dark='true'] .stage[data-universe='anime'] .power-label,
+[data-dark='true'] .stage[data-universe] .fave:not(:hover, [aria-pressed='true']) {
+  color: #f5f3ff;
+}
+/* Text that sits straight on a dark stage */
+.stage[data-universe='dc'] .mv-energy output {
+  color: #fff;
+}
+[data-dark='true'] .mv-root[data-universe='dc'] .mv-c {
+  --k: #e6ebfb;
+}
+@media (max-width: 990px) {
+  :root[data-world] .intro h1 {
+    font-size: 7vw;
+  }
+  :root[data-world='dc'] .intro h1 {
+    font-size: 9vw;
+  }
+  .intro {
+    min-height: 200px;
+  }
+}
+@media (max-width: 680px) {
+  .intro {
+    margin: 14px 0 16px;
+    padding: 20px 16px;
+    min-height: 0;
+  }
+  :root[data-world] .intro h1 {
+    font-size: clamp(33px, 10.4vw, 62px);
+    -webkit-text-stroke-width: 6px;
+  }
+  :root[data-world='dc'] .intro h1 {
+    font-size: clamp(40px, 13vw, 78px);
+    -webkit-text-stroke-width: 0;
+  }
+  :root[data-world='marvel'] .intro p {
+    font-size: 17px;
+  }
+  /* The art gets its own band under the text, so neither covers the other. */
+  :root:not([data-world='dc']) .intro {
+    padding-bottom: 116px;
+  }
+  .intro .pow {
+    top: auto;
+    bottom: 12px;
+    right: 14px;
+    width: 270px;
+    height: 91px;
+    transform: none;
+  }
+  :root[data-world='marvel'] .intro::before {
+    background:
+      radial-gradient(ellipse 84px 40px at calc(100% - 149px) calc(100% - 57px), #fffbe0 96%, transparent),
+      repeating-conic-gradient(
+        from 3deg at calc(100% - 149px) calc(100% - 57px),
+        #f9a413 0 7deg,
+        transparent 7deg 15deg
+      );
+  }
+  :root[data-world='anime'] .pow {
+    right: 4px;
+    width: 190px;
+    height: 104px;
+  }
+  .don svg {
+    height: 118%;
+  }
+  :root[data-world='dc'] .pow {
+    right: 6px;
+    bottom: 26%;
+    width: 34%;
+    height: 42%;
+  }
+  .demo {
+    box-shadow: 4px 4px 0 var(--shadow);
+  }
+}
+
+:root[data-world='dc'] .header {
+  border-bottom: 1px solid var(--edge);
+}
+
+/* The two objects made for this universe get the room to be played with. */
+.gear-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--grid-gap);
+}
+.gear-cards + .gallery-head {
+  margin-top: 44px;
+}
+.gear-cards .stage {
+  min-height: 340px;
+  padding: 46px 18px 22px;
+}
+.gear-cards .mv-root,
+.gear-cards .mv-gear {
+  width: 100%;
+  max-width: 540px;
+}
+.gear-cards .mv-scouter {
+  max-width: 400px;
+  padding-inline: 5px;
+}
+.gear-cards .mv-katana {
+  max-width: 640px;
+}
+.gear-cards .mv-root:has(.mv-katana) {
+  max-width: 640px;
+}
+@media (max-width: 1100px) {
+  .gear-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .gear-cards .demo:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 820px) {
+  .gear-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .gear-cards .stage {
+    min-height: 0;
+    padding: 50px 14px 20px;
+  }
+}

@@ -1,4 +1,5 @@
 import {
+  Fragment,
   useEffect,
   useId,
   useLayoutEffect,
@@ -355,41 +356,45 @@ export function Breadcrumbs({
         {shown.map(({ c, i }) => {
           const last = i === items.length - 1
           return (
-            <li key={i} style={vars({ '--i': i })}>
-              {last ? (
-                <span aria-current="page">{c.label}</span>
-              ) : c.href ? (
-                <a href={c.href} data-i={i} onClick={() => onNavigate?.(c, i)}>
-                  {c.label}
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  data-i={i}
-                  onClick={() => {
-                    onNavigate?.(c, i)
-                    emit(list.current, 'change')
-                  }}
-                >
-                  {c.label}
-                </button>
-              )}
+            <Fragment key={i}>
+              <li style={vars({ '--i': i })}>
+                {last ? (
+                  <span aria-current="page">{c.label}</span>
+                ) : c.href ? (
+                  <a href={c.href} data-i={i} onClick={() => onNavigate?.(c, i)}>
+                    {c.label}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    data-i={i}
+                    onClick={() => {
+                      onNavigate?.(c, i)
+                      emit(list.current, 'change')
+                    }}
+                  >
+                    {c.label}
+                  </button>
+                )}
+              </li>
               {i === 0 && hidden > 0 && (
-                <button
-                  type="button"
-                  className="mv-crumbs-more"
-                  aria-label={`Show ${hidden} more`}
-                  onClick={() => {
-                    setExpanded(true)
-                    requestAnimationFrame(() =>
-                      list.current?.querySelector<HTMLElement>('[data-i="1"]')?.focus(),
-                    )
-                  }}
-                >
-                  …
-                </button>
+                <li style={vars({ '--i': 1 })}>
+                  <button
+                    type="button"
+                    className="mv-crumbs-more"
+                    aria-label={`Show ${hidden} more`}
+                    onClick={() => {
+                      setExpanded(true)
+                      requestAnimationFrame(() =>
+                        list.current?.querySelector<HTMLElement>('[data-i="1"]')?.focus(),
+                      )
+                    }}
+                  >
+                    …
+                  </button>
+                </li>
               )}
-            </li>
+            </Fragment>
           )
         })}
       </ol>

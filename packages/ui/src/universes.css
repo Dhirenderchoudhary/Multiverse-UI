@@ -1,0 +1,377 @@
+/* Each universe is built from its own materials. Marvel is ink and cheap print, DC is steel under one
+   light, anime is a painted cel. Colours still come from the selected power. */
+
+/* Marvel */
+.mv-root[data-universe='marvel'] .mv-c {
+  --k: #17120f;
+  --hard: 4px 4px var(--k);
+}
+.mv-root[data-universe='marvel'] .mv-activate {
+  border-color: #17120f;
+  background:
+    linear-gradient(167deg, #ffffff38 0 34%, transparent 34.5%),
+    radial-gradient(#17120f59 1.1px, transparent 1.5px) 0 0/5px 5px,
+    var(--mv-primary);
+  /* The second plate is printed a few pixels off. */
+  box-shadow:
+    0 5px #17120f,
+    7px 11px var(--mv-secondary),
+    inset 0 -5px #0003;
+}
+.mv-root[data-universe='marvel'] .mv-rail {
+  border-width: 4px;
+  box-shadow: 4px 5px #17120f;
+}
+.mv-root[data-universe='marvel'] .mv-knob {
+  top: 2px;
+  left: 3px;
+}
+.mv-root[data-universe='marvel'] .mv-switch[aria-checked='true'] .mv-rail {
+  background:
+    radial-gradient(#17120f70 1.2px, transparent 1.6px) 0 0/6px 6px,
+    linear-gradient(90deg, var(--mv-primary) 45%, var(--mv-secondary));
+  box-shadow: 4px 5px #17120f;
+}
+.mv-root[data-universe='marvel'] .mv-lit {
+  -webkit-text-stroke: 4px #17120f;
+  paint-order: stroke fill;
+  text-shadow: none !important;
+}
+.mv-root[data-universe='marvel'] .mv-track {
+  height: 20px;
+  border-width: 3px;
+  border-radius: 3px;
+  background: #fffdf4;
+  box-shadow: 3px 4px #17120f;
+}
+.mv-root[data-universe='marvel'] .mv-fill {
+  border-radius: 0;
+  background:
+    repeating-linear-gradient(115deg, transparent 0 9px, #17120f24 9px 14px),
+    linear-gradient(90deg, var(--mv-primary), var(--mv-secondary));
+  box-shadow: none;
+}
+.mv-root[data-universe='marvel'] .mv-orb {
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 0;
+  background: #17120f;
+  clip-path: polygon(
+    50% 0,
+    61% 21%,
+    82% 8%,
+    79% 31%,
+    100% 37%,
+    84% 53%,
+    98% 72%,
+    74% 74%,
+    70% 98%,
+    52% 81%,
+    33% 100%,
+    29% 76%,
+    3% 78%,
+    17% 56%,
+    0 39%,
+    22% 32%,
+    17% 9%,
+    39% 21%
+  );
+  box-shadow: none;
+}
+.mv-root[data-universe='marvel'] .mv-orb::before {
+  inset: 5px;
+  border: 0;
+  border-radius: 0;
+  background: radial-gradient(#fff 22%, var(--mv-secondary) 24% 48%, var(--mv-primary) 50%);
+  clip-path: inherit;
+  transform: none;
+}
+.mv-root[data-universe='marvel'] .mv-orb::after,
+.mv-root[data-universe='marvel'] .mv-orb i {
+  display: none;
+}
+
+/* DC */
+.mv-root[data-universe='dc'] .mv-c {
+  --k: #e6ebfb;
+  --sf: #131b2f;
+  --slab: #05070e;
+  --tint: color-mix(in srgb, var(--p1) 34%, #131b2f);
+  --cast: #02040bd9;
+  --acc: color-mix(in srgb, var(--p2) 72%, #fff);
+  --hard: 0 7px 14px #0009, inset 0 1px #ffffff2e;
+}
+/* The near-black suit would vanish on a dark panel, so its fills are lifted to slate. */
+.mv-root[data-universe='dc'][data-power='dark-vigilante'] .mv-c {
+  --p1: #4b5583;
+}
+.mv-root[data-universe='dc'] .mv-marks {
+  display: none;
+}
+.mv-root[data-universe='dc'] .mv-activate {
+  min-height: 58px;
+  padding-inline: 30px;
+  transform: none;
+  font: 700 31px/1 var(--mv-display);
+  letter-spacing: 0.09em;
+  color: #f4f6ff;
+  text-shadow: 0 2px #0009;
+  -webkit-text-stroke: 0;
+  border: 1px solid #05070e;
+  outline: 1px solid color-mix(in srgb, var(--mv-secondary) 70%, transparent);
+  outline-offset: -6px;
+  background:
+    linear-gradient(
+      103deg,
+      transparent 58%,
+      color-mix(in srgb, var(--mv-secondary) 26%, transparent) 58.5% 71%,
+      transparent 71.5%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--mv-primary) 78%, #fff 8%),
+      color-mix(in srgb, var(--mv-primary) 62%, #000)
+    );
+  box-shadow:
+    0 3px var(--mv-secondary),
+    0 14px 24px #000b,
+    inset 0 1px #ffffff5c;
+}
+.mv-root[data-universe='dc'] .mv-activate::before {
+  display: none;
+}
+.mv-root[data-universe='dc'] .mv-activate > span {
+  translate: 0 2px;
+}
+.mv-root[data-universe='dc'] .mv-bolt path {
+  fill: var(--mv-secondary);
+  stroke: none;
+}
+.mv-root[data-universe='dc'] .mv-rail {
+  border: 1px solid #05070e;
+  border-radius: 3px;
+  background: #090d18;
+  box-shadow:
+    0 0 0 1px #4a5880,
+    0 10px 18px #0009,
+    inset 0 5px 10px #000;
+}
+.mv-root[data-universe='dc'] .mv-knob {
+  top: 5px;
+  left: 6px;
+  width: 42px;
+  border-radius: 2px;
+  border: 1px solid #05070e;
+  background: linear-gradient(150deg, #cfd7ec, #68759a 55%, #39435f);
+  box-shadow: inset 0 1px #fff;
+}
+.mv-root[data-universe='dc'] .mv-lit {
+  font-size: 26px;
+  letter-spacing: 0.08em;
+  top: 17px;
+  color: #7f8cb0;
+}
+.mv-root[data-universe='dc'] .mv-switch[aria-checked='true'] .mv-lit {
+  color: #fff;
+}
+.mv-root[data-universe='dc'] .mv-switch[aria-checked='true'] .mv-rail {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--mv-primary) 45%, #05070e), var(--mv-primary));
+  box-shadow:
+    0 0 0 1px var(--mv-secondary),
+    0 0 calc(26px * var(--mv-glow)) color-mix(in srgb, var(--mv-secondary) 45%, transparent),
+    inset 0 5px 10px #0009;
+}
+.mv-root[data-universe='dc'] .mv-switch[aria-checked='true'] .mv-knob {
+  background: linear-gradient(150deg, #fff, var(--mv-secondary));
+  box-shadow: 0 0 calc(14px * var(--mv-glow)) var(--mv-secondary);
+}
+.mv-root[data-universe='dc'] .mv-switch[aria-checked='true'] .mv-knob svg {
+  fill: #05070e;
+}
+.mv-root[data-universe='dc'] .mv-track {
+  height: 8px;
+  border: 0;
+  border-radius: 0;
+  background: #05070e;
+  box-shadow: 0 0 0 1px #4a5880;
+}
+.mv-root[data-universe='dc'] .mv-fill {
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, var(--mv-primary) 30%, var(--mv-secondary));
+  box-shadow: 0 0 calc(12px * var(--mv-glow)) color-mix(in srgb, var(--mv-secondary) 60%, transparent);
+}
+.mv-root[data-universe='dc'] .mv-orb {
+  width: 18px;
+  height: 38px;
+  border: 1px solid #05070e;
+  border-radius: 1px;
+  background: linear-gradient(100deg, #fff, var(--mv-secondary) 60%, var(--mv-primary));
+  box-shadow: 0 0 calc(20px * var(--mv-glow)) var(--mv-secondary);
+}
+.mv-root[data-universe='dc'] .mv-orb::before {
+  inset: 9px 6px;
+  border: 0;
+  border-inline: 1px solid #05070e;
+  border-radius: 0;
+  transform: none;
+}
+.mv-root[data-universe='dc'] :is(.mv-orb::after, .mv-orb i) {
+  display: none;
+}
+.mv-root[data-universe='dc'] .mv-orb::after {
+  display: none;
+}
+.mv-root[data-universe='dc'] .mv-energy output {
+  font: 700 32px/1 var(--mv-display);
+}
+/* Coloured plates carry dark text, whatever the page behind them. */
+.mv-root[data-universe='dc']
+  :is(
+    .mv-warn,
+    .mv-elastic,
+    .mv-badge,
+    .mv-share-btn,
+    .mv-follow-av,
+    .mv-av-pic,
+    .mv-flip-face,
+    .mv-skel-av
+  ) {
+  --k: #0b0f1a;
+  --sf: #fff;
+  --acc: var(--p1);
+  --tint: color-mix(in srgb, var(--p1) 16%, #fff);
+  color: var(--k);
+}
+.mv-root[data-universe='dc'] .mv-btn2 {
+  border: 1px solid var(--mv-secondary);
+  box-shadow:
+    0 3px var(--mv-secondary),
+    0 14px 24px #000b;
+}
+
+/* Anime */
+.mv-root[data-universe='anime'] .mv-c {
+  --k: #1f1a4a;
+  --slab: #1f1a4a;
+  --hard: 4px 5px color-mix(in srgb, var(--p1) 42%, #fff);
+}
+.mv-root[data-universe='anime'] .mv-marks {
+  fill: #1f1a4a;
+}
+.mv-root[data-universe='anime'] .mv-activate {
+  min-height: 58px;
+  padding-inline: 30px;
+  transform: rotate(-3deg);
+  border: 3px solid #1f1a4a;
+  border-radius: calc(var(--mv-rounding) * 1.6) calc(var(--mv-rounding) * 1.1) calc(var(--mv-rounding) * 1.7)
+    calc(var(--mv-rounding) * 1.2);
+  font: 400 28px/1 var(--mv-display);
+  letter-spacing: 0.05em;
+  color: #fff;
+  -webkit-text-stroke: 5px #1f1a4a;
+  paint-order: stroke fill;
+  text-shadow: none;
+  /* Two flat tones and a hard highlight, the way a cel is painted. */
+  background:
+    radial-gradient(ellipse 34px 7px at 26% 17%, #fff 97%, transparent),
+    radial-gradient(circle at 92% 24%, #fff 3.5px, transparent 4px),
+    linear-gradient(176deg, var(--mv-primary) 60%, color-mix(in srgb, var(--mv-primary) 72%, #1f1a4a) 61%);
+  box-shadow:
+    0 5px #1f1a4a,
+    6px 11px color-mix(in srgb, var(--mv-secondary) 80%, #fff);
+}
+.mv-root[data-universe='anime'] .mv-activate::before {
+  display: none;
+}
+.mv-root[data-universe='anime'] .mv-bolt path {
+  stroke: #1f1a4a;
+  stroke-width: 2.4;
+}
+.mv-root[data-universe='anime'] .mv-rail {
+  border-color: #1f1a4a;
+  background: linear-gradient(#c9cbe4 40%, #e7e8f6 41%);
+  box-shadow: 4px 6px color-mix(in srgb, var(--mv-primary) 30%, #fff);
+}
+.mv-root[data-universe='anime'] .mv-knob {
+  border: 3px solid #1f1a4a;
+  background: radial-gradient(circle at 40% 34%, #fff 58%, #cfd3f0 59%);
+  box-shadow: none;
+}
+.mv-root[data-universe='anime'] .mv-lit {
+  color: #1f1a4a;
+}
+.mv-root[data-universe='anime'] .mv-switch[aria-checked='true'] .mv-lit {
+  color: #fff;
+  -webkit-text-stroke: 4px #1f1a4a;
+  paint-order: stroke fill;
+  text-shadow: none;
+}
+.mv-root[data-universe='anime'] .mv-switch[aria-checked='true'] .mv-rail {
+  background: linear-gradient(
+    176deg,
+    var(--mv-primary) 56%,
+    color-mix(in srgb, var(--mv-primary) 70%, #1f1a4a) 57%
+  );
+  box-shadow: 4px 6px color-mix(in srgb, var(--mv-secondary) 80%, #fff);
+}
+.mv-root[data-universe='anime'] .mv-switch[aria-checked='true'] .mv-knob {
+  background: radial-gradient(
+    circle at 40% 34%,
+    #fff 58%,
+    color-mix(in srgb, var(--mv-secondary) 45%, #fff) 59%
+  );
+  box-shadow: none;
+}
+.mv-root[data-universe='anime'] .mv-track {
+  height: 18px;
+  border: 3px solid #1f1a4a;
+  background: #fff;
+  box-shadow: 3px 4px color-mix(in srgb, var(--mv-primary) 30%, #fff);
+}
+.mv-root[data-universe='anime'] .mv-fill {
+  background:
+    linear-gradient(180deg, #fff9 0 4px, transparent 4px),
+    linear-gradient(90deg, var(--mv-primary), var(--mv-secondary));
+  box-shadow: none;
+}
+.mv-root[data-universe='anime'] .mv-orb {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #1f1a4a;
+  background:
+    radial-gradient(ellipse 7px 5px at 34% 28%, #fff 95%, transparent),
+    radial-gradient(circle at 42% 38%, var(--mv-secondary) 52%, var(--mv-primary) 53%);
+  box-shadow: none;
+}
+.mv-root[data-universe='anime'] :is(.mv-orb::before, .mv-orb::after) {
+  display: none;
+}
+.mv-root[data-universe='anime'] .mv-orb::before,
+.mv-root[data-universe='anime'] .mv-orb::after {
+  display: none;
+}
+.mv-root[data-universe='anime'] .mv-orb i {
+  background: #1f1a4a;
+}
+.mv-root[data-universe='anime'] .mv-energy output {
+  font: 400 27px/1 var(--mv-display);
+  letter-spacing: 0.03em;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mv-root[data-universe='dc'] .mv-activate {
+    transition:
+      translate 0.12s,
+      box-shadow 0.12s;
+  }
+  .mv-root[data-universe='dc'] .mv-activate:active {
+    translate: 0 3px;
+    scale: 1;
+    box-shadow:
+      0 0 var(--mv-secondary),
+      0 4px 8px #000;
+  }
+  .mv-root[data-universe='anime'] .mv-activate {
+    transition-timing-function: steps(3);
+  }
+}

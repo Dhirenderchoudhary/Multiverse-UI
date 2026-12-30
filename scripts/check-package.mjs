@@ -40,7 +40,7 @@ try {
   assert(readFileSync('LICENSE').equals(readFileSync(join(pkg, 'LICENSE'))), 'Package license')
 
   for (const [i, file] of ['README.md', join(pkg, 'README.md')].entries()) {
-    const example = readFileSync(file, 'utf8').match(/```tsx\n([\s\S]*?)```/)
+    const example = readFileSync(file, 'utf8').match(/```tsx\r?\n([\s\S]*?)```/)
     assert(example, 'Missing TSX example in ' + file)
     writeFileSync(join(cwd, 'readme-' + i + '.tsx'), example[1])
   }

@@ -1,0 +1,1087 @@
+/* Objects drawn as one picture. They scale to the space they get, and the colours of the chosen power reach the parts that can take them. */
+.mv-gear {
+  width: 340px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mv-gear > svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+}
+.mv-gear text {
+  pointer-events: none;
+}
+/* Lines drawn behind a button would only clutter a picture. */
+.mv-root:has([data-mv-own]) > .mv-motif {
+  display: none;
+}
+.mv-gear-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+.mv-gear-reach {
+  fill: transparent;
+  stroke: none;
+}
+.mv-gear-frame {
+  fill: none;
+  stroke: #05070d;
+  stroke-width: 3;
+  pointer-events: none;
+}
+.mv-gear [role]:focus {
+  outline: none;
+}
+.mv-gear svg[role]:focus-visible,
+.mv-gear-input:focus-visible + svg {
+  outline: 3px solid var(--p1);
+  outline-offset: 5px;
+  border-radius: 12px;
+}
+.mv-root .mv-gear g[role]:focus-visible {
+  outline: none;
+}
+.mv-gear g[role]:focus-visible > .mv-gear-reach,
+.mv-gear g[role]:focus-visible > .mv-vault-rim {
+  stroke: var(--p1);
+  stroke-width: 4;
+}
+
+/* Web sling */
+.mv-sling > svg {
+  cursor: pointer;
+  touch-action: none;
+}
+.mv-sling-city {
+  fill: color-mix(in srgb, var(--p1) 34%, var(--sf));
+}
+.mv-sling-ledge {
+  fill: color-mix(in srgb, var(--p2) 62%, var(--sf));
+  stroke: var(--k);
+  stroke-width: 2.5;
+}
+.mv-sling-brick {
+  stroke: var(--k);
+  stroke-width: 1.2;
+  opacity: 0.55;
+}
+.mv-sling-line,
+.mv-sling-corner {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.mv-sling-corner {
+  stroke-width: 2;
+}
+.mv-sling-silk {
+  stroke: #fff;
+  stroke-width: 2.6;
+}
+.mv-sling-splat {
+  fill: #fff;
+  stroke: var(--k);
+  stroke-width: 1.6;
+}
+.mv-sling-arc {
+  fill: none;
+  stroke: var(--p1);
+  stroke-width: 3.5;
+  stroke-dasharray: 1 9;
+  stroke-linecap: round;
+}
+.mv-sling-mark {
+  fill: none;
+  stroke: var(--p1);
+  stroke-width: 3;
+}
+.mv-sling-tag path {
+  fill: #ffe03d;
+  stroke: var(--k);
+  stroke-width: 2.4;
+}
+.mv-sling-tag text {
+  font: 900 24px/1 var(--mv-display);
+  fill: #141419;
+}
+.mv-sling-tag[data-hot='true'] path {
+  fill: var(--p1);
+}
+.mv-sling-tag[data-hot='true'] text {
+  fill: #fff;
+}
+.mv-sling-ball {
+  cursor: grab;
+}
+.mv-sling-ball:active {
+  cursor: grabbing;
+}
+.mv-sling-ball circle {
+  fill: var(--p1);
+  stroke: #141419;
+  stroke-width: 3;
+}
+.mv-sling-net {
+  fill: none;
+  stroke: #141419;
+  stroke-width: 1.1;
+  opacity: 0.62;
+}
+.mv-sling-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  opacity: 0.8;
+}
+.mv-sling-eye {
+  fill: #fff;
+  stroke: #141419;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+
+/* Stone gauntlet */
+.mv-gauntlet {
+  display: grid;
+  justify-items: center;
+}
+.mv-gauntlet-shelf {
+  stroke: var(--k);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  opacity: 0.28;
+}
+.mv-gauntlet-name {
+  font: 800 11px/1 var(--mv-face);
+  fill: var(--k);
+}
+.mv-gauntlet-glove {
+  stroke: #1a1206;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.mv-gauntlet-shade {
+  fill: #8a4304;
+  opacity: 0.42;
+  stroke: none;
+}
+.mv-gauntlet-trim,
+.mv-gauntlet-cut {
+  fill: none;
+  stroke-width: 2.2;
+}
+.mv-gauntlet-lit {
+  fill: none;
+  stroke: #fffbe0;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.mv-gauntlet-socket {
+  fill: #3a2205;
+  stroke-width: 2.4;
+}
+.mv-gauntlet-veins {
+  fill: none;
+  stroke: #fffbe0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: calc(var(--n) * 0.95);
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 6px var(--p1));
+  transition: opacity 0.4s;
+}
+.mv-gauntlet-gem {
+  cursor: grab;
+  touch-action: none;
+  stroke: #17110a;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.mv-gauntlet-gem:active {
+  cursor: grabbing;
+}
+.mv-gem {
+  fill: var(--gem);
+}
+.mv-gem-dark {
+  fill: #12061f;
+  opacity: 0.32;
+  stroke: none;
+}
+.mv-gem-lit {
+  fill: #fff;
+  opacity: 0.6;
+  stroke: none;
+}
+.mv-gem-cut {
+  fill: color-mix(in srgb, var(--gem) 70%, #fff);
+  stroke: none;
+}
+.mv-gauntlet-gem[aria-checked='true'] {
+  filter: drop-shadow(0 0 4px var(--gem));
+}
+.mv-gauntlet-flash {
+  fill: #fffdf0;
+  stroke: #ffb61e;
+  stroke-width: 2;
+  pointer-events: none;
+}
+.mv-gauntlet[data-full] .mv-gauntlet-aura {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mv-gauntlet-beat 0.7s ease-in-out infinite alternate;
+}
+@keyframes mv-gauntlet-beat {
+  to {
+    scale: 1.12;
+  }
+}
+.mv-c .mv-gauntlet-snap {
+  min-width: 116px;
+  min-height: 38px;
+  margin-top: 10px;
+  padding: 4px 18px;
+  color: #141419;
+  background: linear-gradient(#ffe777, #ffb61e);
+  border: 2.5px solid #141419;
+  border-radius: var(--mv-rounding);
+  box-shadow: var(--hard);
+  font: 900 21px/1 var(--mv-display);
+}
+.mv-c .mv-gauntlet-snap:disabled {
+  color: var(--k);
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+  font: 750 14px/1 var(--mv-face);
+  opacity: 0.8;
+}
+
+/* Signal light */
+.mv-signal > svg {
+  cursor: pointer;
+  touch-action: none;
+  overflow: hidden;
+  border-radius: 10px;
+}
+.mv-signal[data-on] > svg {
+  cursor: crosshair;
+}
+.mv-signal-cloud {
+  fill: #41547f;
+  opacity: 0.6;
+}
+.mv-signal-lit {
+  fill: #fffdf0;
+  opacity: 0.9;
+}
+.mv-signal-far {
+  fill: #0f1a33;
+}
+.mv-signal-near {
+  fill: #04060c;
+}
+.mv-signal-windows {
+  fill: #ffd766;
+}
+.mv-signal-roof {
+  stroke: #ffeeb0;
+  stroke-width: 3;
+}
+.mv-signal-rim {
+  fill: none;
+  stroke: #fffbe0;
+  stroke-width: 1.6;
+}
+.mv-signal-mark {
+  fill: #111a2e;
+}
+.mv-signal-rain path {
+  fill: none;
+  stroke: #a9c3f2;
+  stroke-width: 1.3;
+  animation: mv-signal-rain 0.62s linear infinite;
+}
+.mv-signal-bright path {
+  stroke: #fffbe8;
+  animation-duration: 0.5s;
+}
+@keyframes mv-signal-rain {
+  from {
+    transform: translate(8px, -36px);
+  }
+  to {
+    transform: translate(-26px, 100px);
+  }
+}
+.mv-signal-stand {
+  fill: #2a364e;
+  stroke: #04060c;
+  stroke-width: 2.4;
+}
+.mv-signal-head {
+  fill: #5b6a86;
+  stroke: #04060c;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-signal-fins {
+  stroke-width: 2;
+}
+.mv-signal-dark {
+  fill: #1c2538;
+}
+.mv-signal-lens {
+  fill: #fffbe0;
+}
+.mv-signal-bolt {
+  fill: #c5d0e4;
+}
+
+/* Vault dial */
+.mv-vault-wall {
+  fill: #1b2230;
+  stroke: #05070d;
+  stroke-width: 3;
+}
+.mv-vault-door {
+  stroke: #0b0f17;
+  stroke-width: 3;
+}
+.mv-vault-groove {
+  fill: none;
+  stroke: #1c2432;
+  stroke-width: 2;
+  opacity: 0.5;
+}
+.mv-vault-rivet {
+  fill: #c3cee0;
+  stroke: #1c2432;
+  stroke-width: 1.8;
+}
+.mv-vault-seat {
+  fill: #1c2432;
+}
+.mv-vault-turn {
+  cursor: grab;
+  touch-action: none;
+}
+.mv-vault-turn:active {
+  cursor: grabbing;
+}
+.mv-vault-rim,
+.mv-vault-face,
+.mv-vault-grip,
+.mv-vault-hub {
+  stroke: #0b0f17;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.mv-vault-tick {
+  stroke: #dfe8f7;
+  stroke-width: 1.6;
+}
+.mv-vault-tick[data-big] {
+  stroke: #fff;
+  stroke-width: 3;
+}
+.mv-vault-num {
+  fill: #fff;
+  font: 700 17px/1 var(--mv-display);
+}
+.mv-vault-hub {
+  fill: #46536a;
+}
+.mv-vault-pin {
+  fill: #e9eef8;
+  stroke: #0b0f17;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+}
+.mv-vault-hot {
+  fill: #ff3b30;
+}
+.mv-vault-slot {
+  fill: #0b0f17;
+}
+.mv-vault-bolt {
+  fill: #a7b4ca;
+  transition: fill 0.2s;
+}
+.mv-vault-bolt[data-on] {
+  fill: #37d67a;
+}
+.mv-vault-note path {
+  fill: #ffe978;
+  stroke: #0b0f17;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.mv-vault-note .mv-vault-fold {
+  fill: #d8ad2a;
+}
+.mv-vault-note .mv-vault-tape {
+  fill: #ffffffb0;
+  stroke: none;
+}
+.mv-vault-note text {
+  fill: #2a2413;
+  font:
+    400 25px/1 Bangers,
+    var(--mv-display);
+}
+.mv-vault-note [data-done] text {
+  opacity: 0.42;
+}
+.mv-vault-note [data-next] text {
+  fill: #d3202a;
+}
+.mv-vault-note .mv-vault-strike {
+  fill: none;
+  stroke: #d3202a;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.mv-vault-shelf {
+  stroke: #5a2f04;
+  stroke-width: 5;
+}
+.mv-vault-gold {
+  fill: #ffd84a;
+  stroke: #6e3d02;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.mv-vault-shine {
+  fill: #fff;
+}
+.mv-vault[data-open] .mv-vault-shine path {
+  animation: mv-vault-shine 0.9s ease-in-out infinite alternate;
+}
+@keyframes mv-vault-shine {
+  to {
+    opacity: 0.25;
+  }
+}
+
+/* Katana slide */
+.mv-katana {
+  width: 400px;
+}
+.mv-katana-grab {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.mv-katana-grab:active {
+  cursor: grabbing;
+}
+.mv-katana-strip path {
+  fill: #fff8e8;
+  stroke: var(--k);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-katana-strip text {
+  font: 400 24px/1 var(--mv-display);
+  fill: #1b1730;
+}
+.mv-katana-strip .mv-katana-next path {
+  fill: var(--p1);
+}
+.mv-katana-strip .mv-katana-next text {
+  fill: #fff;
+  paint-order: stroke;
+  stroke: #14102a;
+  stroke-width: 4px;
+}
+.mv-katana-blade {
+  stroke: #14102a;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-katana-hamon {
+  fill: #fff;
+  opacity: 0.85;
+}
+.mv-katana-collar,
+.mv-katana-guard,
+.mv-katana-cap,
+.mv-katana-mouth {
+  fill: #f2b632;
+  stroke: #14102a;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-katana-tsuka {
+  fill: #fff4dc;
+  stroke: #14102a;
+  stroke-width: 2.8;
+}
+.mv-katana-wrap {
+  fill: none;
+  stroke: var(--p1);
+  stroke-width: 6;
+}
+.mv-katana-saya {
+  fill: color-mix(in srgb, var(--p1) 72%, #0d0a24);
+  stroke: #14102a;
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+}
+.mv-katana-lacquer {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.62;
+}
+.mv-katana-cord path {
+  fill: none;
+  stroke: var(--p2);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.mv-katana-cord circle {
+  fill: var(--p2);
+  stroke: #14102a;
+  stroke-width: 2;
+}
+.mv-katana-line {
+  fill: #fff;
+  stroke: var(--p1);
+  stroke-width: 2;
+  pointer-events: none;
+}
+.mv-katana-petals {
+  fill: #ff9fc4;
+  stroke: #d94d86;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+
+/* Capsule machine */
+.mv-capsule-floor {
+  stroke: var(--k);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+.mv-capsule-wait {
+  fill: none;
+  stroke: var(--k);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.5;
+}
+.mv-capsule-wait circle {
+  stroke-dasharray: 5 6;
+}
+.mv-capsule-wait text {
+  font: 400 25px/1 var(--mv-display);
+  fill: var(--k);
+  stroke: none;
+}
+.mv-capsule-glass {
+  cursor: grab;
+  touch-action: none;
+}
+.mv-capsule-back {
+  fill: color-mix(in srgb, var(--p1) 16%, #fff);
+}
+.mv-capsule-dome {
+  stroke: #14102a;
+  stroke-width: 3.4;
+}
+.mv-capsule-shine {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.mv-capsule-ball {
+  stroke: #14102a;
+  stroke-width: 2;
+}
+.mv-capsule-ball circle,
+.mv-capsule-half {
+  fill: #fff;
+}
+.mv-capsule-ball path:not(.mv-capsule-half) {
+  fill: var(--shell);
+}
+.mv-capsule-ball .mv-capsule-glint {
+  fill: none !important;
+  stroke: #fff;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+.mv-capsule-out {
+  stroke-width: 2.6;
+}
+.mv-capsule-cap,
+.mv-capsule-body,
+.mv-capsule-rim {
+  fill: var(--p1);
+  stroke: #14102a;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.mv-capsule-rim,
+.mv-capsule-cap {
+  fill: #ffd23f;
+}
+.mv-capsule-dark {
+  fill: #14102a;
+  opacity: 0.24;
+}
+.mv-capsule-mouth {
+  fill: #241c40;
+  stroke: #14102a;
+  stroke-width: 2.4;
+}
+.mv-capsule-plate {
+  fill: #fff;
+  stroke: #14102a;
+  stroke-width: 2.8;
+}
+.mv-capsule-crank {
+  cursor: grab;
+  touch-action: none;
+  fill: #cfd8ea;
+  stroke: #14102a;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-capsule-crank path {
+  fill: #ffd23f;
+}
+.mv-capsule-crank .mv-capsule-pin {
+  fill: #14102a;
+}
+.mv-capsule-slip {
+  pointer-events: none;
+}
+.mv-capsule-slip path {
+  fill: #fff8e8;
+  stroke: #14102a;
+  stroke-width: 2.8;
+  stroke-linejoin: round;
+}
+.mv-capsule-slip text {
+  font: 400 21px/1 var(--mv-display);
+  fill: #1b1730;
+}
+/* Storm hammer */
+.mv-hammer-storm {
+  fill: #3b4763;
+  stroke: #141419;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-hammer-bolt {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 1.5px var(--p1)) drop-shadow(0 0 4px var(--p1));
+  pointer-events: none;
+}
+.mv-hammer-strike {
+  stroke-width: 9;
+}
+.mv-hammer-stone {
+  fill: #aab2c2;
+  stroke: #141419;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.mv-hammer-edge {
+  fill: #dbe1ec;
+}
+.mv-hammer-crack {
+  fill: none;
+  stroke: #141419;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+.mv-hammer text {
+  font: 400 21px/1 var(--mv-display);
+  font-weight: 800;
+  fill: #141419;
+}
+.mv-hammer[data-stage='ready'] text {
+  fill: color-mix(in srgb, var(--p1) 80%, #000);
+}
+.mv-hammer[data-stage='done'] text {
+  paint-order: stroke;
+  stroke: #dbe1ec;
+  stroke-width: 5px;
+}
+.mv-hammer-shade {
+  fill: #141419;
+  opacity: 0.3;
+}
+.mv-hammer-flash {
+  fill: #fff;
+  stroke: var(--p1);
+  stroke-width: 4;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.mv-hammer-chips {
+  fill: #aab2c2;
+  stroke: #141419;
+  stroke-width: 1.6;
+  pointer-events: none;
+}
+.mv-hammer-grab {
+  cursor: grab;
+  touch-action: none;
+}
+.mv-hammer-grab:active {
+  cursor: grabbing;
+}
+.mv-hammer-head,
+.mv-hammer-grip,
+.mv-hammer-gold {
+  stroke: #141419;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.mv-hammer-head {
+  fill: #8794ab;
+}
+.mv-hammer-dark {
+  fill: #566079;
+}
+.mv-hammer-lit {
+  fill: #cdd6e6;
+}
+.mv-hammer-gold {
+  fill: #ffc531;
+}
+.mv-hammer-grip {
+  fill: #7a4526;
+}
+.mv-hammer-wrap {
+  stroke: #3f2010;
+  stroke-width: 2.6;
+}
+.mv-hammer-strap {
+  fill: none;
+  stroke: #7a4526;
+  stroke-width: 3.6;
+  stroke-linecap: round;
+}
+.mv-hammer-rune {
+  fill: #48526a;
+}
+.mv-hammer-hot {
+  fill: #fff;
+  filter: drop-shadow(0 0 2px var(--p1)) drop-shadow(0 0 6px var(--p1));
+}
+
+/* Power ring */
+.mv-ring-gear {
+  --lamp: color-mix(in srgb, var(--p1) 72%, #fff);
+}
+.mv-ring-gear > svg {
+  overflow: hidden;
+  border-radius: 10px;
+}
+.mv-lamp-stop {
+  stop-color: var(--lamp);
+}
+.mv-lamp-sky {
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.mv-lamp-sky[aria-disabled='true'] {
+  cursor: default;
+}
+.mv-lamp-night {
+  fill: #0a0f22;
+}
+.mv-lamp-stars {
+  stroke: #dfe8ff;
+  stroke-width: 2;
+  opacity: 0.75;
+}
+.mv-lamp-moon {
+  fill: #28345c;
+}
+.mv-lamp-far {
+  fill: #141c38;
+}
+.mv-lamp-near {
+  fill: #05070f;
+}
+.mv-lamp-hint {
+  font: 700 16px/1 var(--mv-face);
+  fill: #dfe8ff;
+  opacity: 0.85;
+}
+.mv-lamp {
+  cursor: pointer;
+}
+.mv-lamp-bail {
+  fill: none;
+  stroke: #b9c4d8;
+  stroke-width: 5;
+}
+.mv-lamp-iron {
+  fill: #7d8aa3;
+  stroke: #04060c;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-lamp-glass {
+  fill: color-mix(in srgb, var(--p1) 42%, #06110f);
+  stroke: #04060c;
+  stroke-width: 2.6;
+}
+.mv-lamp-rib {
+  fill: none;
+  stroke: #04060c;
+  stroke-width: 3;
+}
+.mv-lamp-arc {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px var(--lamp));
+  pointer-events: none;
+}
+.mv-lamp-rock {
+  fill: #46536a;
+  stroke: #04060c;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-lamp-ring {
+  cursor: grab;
+  touch-action: none;
+}
+.mv-lamp-ring:active {
+  cursor: grabbing;
+}
+.mv-lamp-band-edge {
+  fill: none;
+  stroke: #04060c;
+  stroke-width: 13;
+}
+.mv-lamp-band {
+  fill: none;
+  stroke-width: 8;
+}
+.mv-lamp-pip {
+  fill: #fff;
+}
+.mv-lamp-plate {
+  fill: color-mix(in srgb, var(--p1) 55%, #0b1512);
+  stroke: #04060c;
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.mv-lamp-stone {
+  fill: color-mix(in srgb, var(--p1) 45%, #fff);
+}
+.mv-lamp-facet {
+  fill: none;
+  stroke: #04060c;
+  stroke-width: 1.2;
+  opacity: 0.5;
+}
+.mv-lamp-made {
+  pointer-events: none;
+}
+.mv-lamp-beam,
+.mv-lamp-body {
+  fill: var(--lamp);
+}
+.mv-lamp-line {
+  fill: none;
+  stroke: color-mix(in srgb, var(--p1) 40%, #fff);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  filter: drop-shadow(0 0 4px var(--lamp));
+}
+
+/* Scouter */
+.mv-scouter-lens {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.mv-scouter-glass {
+  fill: color-mix(in srgb, var(--p1) 16%, #0c3f3a);
+  stroke: #14102a;
+  stroke-width: 4;
+}
+.mv-scouter-shine {
+  stroke: none;
+  pointer-events: none;
+}
+.mv-scouter-grid {
+  stroke: #fff;
+  stroke-width: 1;
+  opacity: 0.12;
+}
+.mv-scouter-aura {
+  fill: #ffe14a;
+  stroke: #fff6c4;
+  stroke-width: 3;
+  stroke-linejoin: round;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: mv-scouter-aura 0.16s ease-in-out infinite alternate;
+}
+@keyframes mv-scouter-aura {
+  to {
+    transform: scale(1.06, 0.93);
+  }
+}
+.mv-scouter-skin {
+  fill: #ffd2a3;
+  stroke: #14102a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.mv-scouter-suit {
+  fill: #5568e8;
+  stroke: #14102a;
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+}
+.mv-scouter-belt {
+  fill: #ff5148;
+}
+.mv-scouter-hair {
+  fill: #221b3a;
+  stroke: #14102a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.mv-scouter-gold {
+  fill: #ffd92e;
+  stroke: #14102a;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.mv-scouter-aim {
+  fill: none;
+  stroke: #ffe14a;
+  stroke-width: 3;
+}
+.mv-scouter-bar {
+  stroke: #ffe14a;
+  stroke-width: 5.4;
+}
+.mv-scouter-read {
+  font: 800 42px/1 var(--mv-face);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  fill: #ffe14a;
+}
+.mv-scouter-say {
+  font: 700 15px/1 var(--mv-face);
+  fill: #fff;
+}
+.mv-scouter-unit {
+  font: 700 12px/1 var(--mv-face);
+  fill: #fff;
+  opacity: 0.75;
+}
+.mv-scouter-alarm {
+  fill: #ff2b2b;
+}
+.mv-scouter-crack {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.4;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.mv-scouter-arm {
+  fill: #c9d2e6;
+  stroke: #14102a;
+  stroke-width: 3;
+}
+.mv-scouter-ear {
+  fill: #f1f4fb;
+  stroke: #14102a;
+  stroke-width: 3.4;
+}
+.mv-scouter-vent {
+  stroke: #14102a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.35;
+}
+.mv-scouter-dial {
+  cursor: pointer;
+}
+.mv-scouter-knob {
+  fill: var(--p1);
+  stroke: #14102a;
+  stroke-width: 3;
+}
+.mv-scouter-eye {
+  fill: #fff;
+  stroke: #14102a;
+  stroke-width: 2;
+}
+.mv-scouter-pupil {
+  fill: #14102a;
+}
+.mv-scouter-shut {
+  stroke: #14102a;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+.mv-scouter-shard {
+  fill: color-mix(in srgb, var(--p1) 45%, #fff);
+  stroke: #14102a;
+  stroke-width: 1.2;
+  pointer-events: none;
+}
+.mv-scouter label {
+  display: block;
+  margin: 8px 0 5px;
+  font: 700 14px/1.2 var(--mv-face);
+}
+.mv-c.mv-scouter input {
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  color: var(--k);
+  background: var(--sf);
+  border: 2px solid var(--k);
+  border-radius: var(--mv-rounding);
+  box-shadow: var(--hard);
+  font: 650 15px/1 var(--mv-face);
+}
+.mv-c.mv-scouter input:focus-visible {
+  outline: 3px solid var(--p1);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv-signal-rain path,
+  .mv-scouter-aura,
+  .mv-gauntlet-aura,
+  .mv-vault-shine path {
+    animation: none !important;
+  }
+}

@@ -81,6 +81,8 @@ export const themes = {
   'hunter-x-hunter': theme('Hunter x Hunter', '#bd218e', '#61dcff', 152, 7, -121, 1050, 12),
   'classic-anime': theme('Classic Anime', '#e92942', '#ffe92a', 330, 11, 416, 720, 8),
 } satisfies Record<Power, ReturnType<typeof theme>>
+/** Corner radius each universe is drawn with unless a control asks for another. */
+const corners: Record<Universe, number> = { marvel: 5, dc: 1, anime: 14 }
 export function universeOf(power: Power): Universe {
   return (
     (Object.keys(collections) as Universe[]).find((u) =>
@@ -90,6 +92,7 @@ export function universeOf(power: Power): Universe {
 }
 export function resolve(options: EffectOptions = {}): Settings {
   const power = options.power ?? collections[options.universe ?? 'marvel'][0]
+  const universe = universeOf(power)
   const { name: _name, tilt: _tilt, ...character } = themes[power]
   return {
     ...character,
@@ -102,10 +105,11 @@ export function resolve(options: EffectOptions = {}): Settings {
     sound: false,
     volume: 0.35,
     reducedFlash: false,
+    lettering: true,
     size: 1,
-    rounding: 9,
+    rounding: corners[universe],
     ...options,
     power,
-    universe: universeOf(power),
+    universe,
   }
 }
