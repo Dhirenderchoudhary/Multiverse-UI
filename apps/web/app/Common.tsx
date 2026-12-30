@@ -18,12 +18,14 @@ export function Tool({
 }
 export function CopyAction({
   get,
+  children,
   label = 'Copy code',
   icon = <Copy />,
   tip,
   text = false,
 }: {
   get: () => string
+  children?: ReactNode
   label?: string
   icon?: ReactNode
   tip?: string
@@ -50,6 +52,7 @@ export function CopyAction({
       className={`copy ${text ? 'action' : ''}`}
       onClick={copy}
     >
+      {children}
       {status === 'Copied!' ? <Check className="pop" /> : icon}
       {text && (status ? <span role="status">{status}</span> : label)}
       {!text && status && (
@@ -60,14 +63,13 @@ export function CopyAction({
     </Tool>
   )
 }
-export function CopyPrompt({ get, text }: { get: () => string; text?: boolean }) {
+export function CopyPrompt({ label, ...props }: Omit<ComponentProps<typeof CopyAction>, 'icon' | 'tip'>) {
   return (
     <CopyAction
-      label="Copy prompt"
+      label={label ?? 'Copy prompt'}
       icon={<img src="/agent.svg" width={22} height={22} alt="" />}
-      tip="Copy prompt for your agent"
-      text={text}
-      get={get}
+      tip={label ?? 'Copy prompt for your agent'}
+      {...props}
     />
   )
 }

@@ -27,7 +27,7 @@ Open [the gallery](http://localhost:3000). Choose a universe and a power, then t
 - **Playground** edits motion, colors, and audio. Shared links include the configuration. Presets and favorites stay in the browser.
 - **Documentation** covers npm installation, component props and usage examples.
 
-Choose **Copy prompt** beside **Copy code** to give a coding agent the example and instructions to recreate it. Component prompts include a **Playground** link with the current settings. For the icon alone, select the icon beside the power name on a gallery card.
+Choose **Copy prompt** beside the power name to copy just the icon. The **Copy prompt** button beside **Copy code** copies the full component example, setup instructions, and a **Playground** link with the current settings.
 
 ## Install in a React project
 

@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
@@ -68,9 +68,12 @@ export default function PowerIcon() {
     return agentPrompt(code, { kind: 'icon', name, power, ...look })
   }
   return (
-    <span className="power-label" style={{ '--tone': look.color } as CSSProperties}>
-      <CopyAction label={label} tip={label} icon={<Icon {...look} />} get={prompt} />
-      {themes[power].name}
+    <span className="power-label">
+      <CopyPrompt key={power} label={label} get={prompt}>
+        <Icon {...look} />
+        {themes[power].name}
+        <span className="icon-prompt">Copy prompt</span>
+      </CopyPrompt>
     </span>
   )
 }

@@ -55,19 +55,25 @@ test('a denied clipboard shows an error and allows retry', async ({ page, contex
   expect(await copy(action)).toContain(await page.locator('.bench code').textContent())
 })
 
-test('each power icon copies its displayed artwork and color', async ({ page }) => {
+test('each power icon has a visible Copy prompt action for its own artwork', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 })
   await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
   for (const [key, powers] of Object.entries(collections)) {
     await page.getByRole('button', { name: universes[key as keyof typeof universes], exact: true }).click()
     for (const [index, power] of powers.entries()) {
-      const icon = page
-        .locator('.demo')
-        .nth(index)
-        .getByRole('button', { name: /^Copy icon prompt/ })
+      const card = page.locator('.demo').nth(index)
+      const icon = card.getByRole('button', { name: /^Copy icon prompt/ })
+      await expect(icon.getByText('Copy prompt', { exact: true })).toBeVisible()
+      await expect(icon.locator('img')).toBeVisible()
+      const button = await icon.boundingBox()
+      const favorite = await card.getByRole('button', { name: /^Favorite / }).boundingBox()
+      expect(button!.x + button!.width, power).toBeLessThan(favorite!.x)
       const prompt = await copy(icon)
       expect(prompt).toContain(themes[power].name)
       expect(prompt).toContain(themes[power].primary)
       expect(prompt).toContain('lucide-react')
+      expect(prompt).not.toContain('@multiverse-ui/react')
       if (power === 'arc-reactor') expect(prompt).toContain('Atom')
     }
   }
@@ -76,6 +82,7 @@ test('each power icon copies its displayed artwork and color', async ({ page }) 
 test('expanded and documentation prompts track the selected example', async ({ page }) => {
   await page.goto('/?component=icon-button&power=chakra')
   const dialog = page.getByRole('dialog')
+  await expect(dialog.getByRole('button', { name: 'Copy icon prompt for Naruto' })).toBeVisible()
   await dialog.getByLabel('Copy prompt', { exact: true }).press('Enter')
   await expect(dialog.getByRole('status')).toHaveText('Copied!')
   const prompt = await page.evaluate(() => navigator.clipboard.readText())
