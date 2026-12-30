@@ -1,3 +1,4 @@
+import { GEMS } from '../gems'
 import {
   blade,
   blast,
@@ -21,6 +22,18 @@ import { byDistance, fit, inkOf, kick, now, others, rest, send, type Act, type P
 const span = (m: number, from: number, long: number) => Math.min(1, Math.max(0, (m - from) / long))
 const inside = (m: number, from: number, long: number) => m >= from && m < from + long
 
+/** One of the six stones, cut like the ones in the gauntlet. */
+function jewel(c: CanvasRenderingContext2D, i: number, color: string, line: string) {
+  const { outline, top, facets } = GEMS[i]!
+  c.scale(1.35, 1.35)
+  ink(c, new Path2D(outline), color, line, 3)
+  for (const { d, light } of facets) {
+    c.fillStyle = light > 0 ? `rgb(255 255 255 / ${light * 0.62})` : `rgb(18 6 31 / ${-light * 0.5})`
+    c.fill(new Path2D(d))
+  }
+  c.fillStyle = '#ffffff50'
+  c.fill(new Path2D(top))
+}
 export const marvel: Record<string, Act> = {
   // Repulsors pick off every element, nearest first.
   'arc-reactor': (a) => {
@@ -226,11 +239,7 @@ export const marvel: Record<string, Act> = {
               y = Math.sin(e) * r
             c.save()
             c.translate(x, y)
-            ink(c, star(6, 15, 15, 0.84, i), color, inkOf(s), 2.6)
-            c.fillStyle = '#fffc'
-            c.beginPath()
-            c.arc(-4, -5, 3, 0, tau)
-            c.fill()
+            jewel(c, i, color, inkOf(s))
             c.restore()
           })
         const ring = span(m, 700, 520)

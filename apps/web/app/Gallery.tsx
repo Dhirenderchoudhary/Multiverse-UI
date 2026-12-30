@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
 import {
+  ArrowUp,
   Atom,
   Bolt,
   Check,
@@ -58,7 +59,7 @@ import { HeroArt, HeroScene } from './Hero'
 import { Arena } from './Arena'
 import { GlobalPower, Tool, CopyAction, CopyPrompt, Modal, Code } from './Common'
 import { agentPrompt } from './prompt'
-import { universeKeys, settings, usePrefs, snippet, powers, type Entry } from './state'
+import { universeKeys, settings, useBrowse, usePrefs, snippet, powers, type Entry } from './state'
 
 const categories = [
   'All',
@@ -137,14 +138,34 @@ export default function PowerIcon() {
       <CopyPrompt key={power} label={label} get={prompt}>
         <Icon {...look} style={{ stroke: inkOf(power) }} />
         {themes[power].name}
-        <span className="icon-prompt">Copy prompt</span>
+        <span className="icon-prompt">Icon prompt</span>
       </CopyPrompt>
     </span>
   )
 }
 
+/** Changes the universe, with the portal opening from the button that was pressed. */
+function useTravel() {
+  const prefs = usePrefs()
+  return (u: Universe) => (e: React.MouseEvent<HTMLButtonElement>) => {
+    const b = e.currentTarget.getBoundingClientRect()
+    if (u !== prefs.universe) {
+      prefs.set({ universe: u, power: 'mixed' })
+      if (!prefs.reducedFlash) portal(b.x + b.width * 0.6, b.y + b.height * 0.5, u, prefs.intensity)
+    }
+    emit(
+      {
+        x: e.detail ? e.clientX : b.x + b.width * 0.6,
+        y: e.detail ? e.clientY : b.y + b.height * 0.5,
+        phase: 'release',
+      },
+      settings({ ...prefs, universe: u, power: 'mixed' }),
+    )
+  }
+}
 export function UniverseBar() {
   const prefs = usePrefs()
+  const travel = useTravel()
   const reduced = useReducedMotion()
   return (
     <div className="universes" role="group" aria-label="Universe">
@@ -155,21 +176,7 @@ export function UniverseBar() {
           data-world={u}
           aria-label={universes[u]}
           aria-pressed={prefs.universe === u}
-          onClick={(e) => {
-            const b = e.currentTarget.getBoundingClientRect()
-            if (u !== prefs.universe) {
-              prefs.set({ universe: u, power: 'mixed' })
-              if (!prefs.reducedFlash) portal(b.x + b.width * 0.6, b.y + b.height * 0.5, u, prefs.intensity)
-            }
-            emit(
-              {
-                x: e.detail ? e.clientX : b.x + b.width * 0.6,
-                y: e.detail ? e.clientY : b.y + b.height * 0.5,
-                phase: 'release',
-              },
-              settings({ ...prefs, universe: u, power: 'mixed' }),
-            )
-          }}
+          onClick={travel(u)}
         >
           <span className="banner">
             <span style={{ backgroundPositionY: i * 50 + '%' }} />
@@ -281,7 +288,9 @@ function Demo({ entry, options, expand }: { entry: Entry; options: EffectOptions
       </div>
       <div className="caption">
         <div>
-          <h2>{entry.name}</h2>
+          <h2 className="opens" onClick={expand}>
+            {entry.name}
+          </h2>
           <p>{entry.hint}</p>
         </div>
         <div className="tools">
@@ -372,12 +381,43 @@ const made: Record<Universe, string> = {
   anime: 'Draw it. Crank it. Scan it.',
 }
 const isHome = (entry: Entry, u: Universe) => 'signature' in entry && universeOf(entry.signature) === u
+/** "9 sliders", "1 button", "6 gear controls for \"ring\"". */
+function tally(n: number, kind: string, words: string) {
+  const name = kind === 'All' ? 'controls' : kind.toLowerCase() + (kind.endsWith('s') ? '' : ' controls')
+  return `${n} ${n === 1 ? name.slice(0, -1) : name}${words ? ` for “${words}”` : ''}`
+}
 export function Gallery() {
   const s = usePrefs()
-  const [category, filter] = useState('All')
-  const [search, query] = useState('')
-  const [faves, onlyFaves] = useState(false)
-  const input = useRef<HTMLInputElement>(null)
+  const { category, search, faves } = useBrowse()
+  const filter = (category: string) => useBrowse.setState({ category })
+  const query = (search: string) => useBrowse.setState({ search })
+  const onlyFaves = (faves: boolean) => useBrowse.setState({ faves })
+  const clear = () => useBrowse.setState({ category: 'All', search: '', faves: false })
+  const input = useRef<HTMLInputElement>(null),
+    mark = useRef<HTMLDivElement>(null),
+    dock = useRef<HTMLDivElement>(null),
+    results = useRef<HTMLDivElement>(null)
+  const travel = useTravel()
+  const reduced = useReducedMotion()
+  // Once the filters stick to the top of the window, they also carry the universes.
+  const [stuck, stick] = useState(false)
+  useEffect(() => {
+    // The area reaches far below the window, so only leaving through the top counts, however fast.
+    const watch = new IntersectionObserver(([e]) => stick(!e.isIntersecting), {
+      rootMargin: '0px 0px 1000000px 0px',
+    })
+    watch.observe(mark.current!)
+    return () => watch.disconnect()
+  }, [])
+  // A new filter starts at its first result, wherever the last one was scrolled to.
+  const shown = useRef(category + faves + search)
+  useEffect(() => {
+    const next = category + faves + search
+    if (shown.current === next) return
+    shown.current = next
+    const top = results.current!.getBoundingClientRect().top - dock.current!.offsetHeight - 18
+    if (top < 0) scrollBy({ top, behavior: 'instant' })
+  }, [category, faves, search])
   useEffect(() => {
     function focus(e: KeyboardEvent) {
       if (
@@ -406,6 +446,8 @@ export function Gallery() {
       ? [{ entry, options }]
       : []
   })
+  const words = search.trim()
+  const filtered = category !== 'All' || faves || !!words
   const home = visible.filter(({ entry }) => isHome(entry, s.universe))
   const card = ({ entry, options }: (typeof visible)[number]) => (
     <Demo
@@ -419,7 +461,23 @@ export function Gallery() {
     <>
       <Arena />
       <UniverseBar />
-      <div className="filters" data-mv-piece>
+      <div ref={mark} />
+      <div className="filters dock" data-stuck={stuck || undefined} data-mv-piece ref={dock}>
+        {stuck && (
+          <div className="dock-worlds" role="group" aria-label="Switch universe">
+            {universeKeys.map((u, i) => (
+              <button
+                key={u}
+                aria-label={'Switch to ' + universes[u]}
+                aria-pressed={s.universe === u}
+                onClick={travel(u)}
+                style={{ backgroundPositionY: i * 50 + '%' }}
+              >
+                {universes[u]}
+              </button>
+            ))}
+          </div>
+        )}
         <GlobalPower />
         <div className="categories" aria-label="Categories">
           {categories.map((cat) => (
@@ -459,24 +517,44 @@ export function Gallery() {
               <kbd>/</kbd>
             )}
           </label>
+          {stuck && (
+            <Tool
+              label="Back to top"
+              className="favorites"
+              onClick={() => scrollTo({ top: 0, behavior: reduced ? 'instant' : 'smooth' })}
+            >
+              <ArrowUp />
+            </Tool>
+          )}
         </div>
       </div>
-      <div data-mv-scene="hold">
-        {!!home.length && (
-          <>
-            <div className="gallery-head" data-mv-piece>
-              <h2>{made[s.universe]}</h2>
-              <p>Each one is a real form control. Grab it.</p>
-            </div>
-            <section className="gear-cards" aria-label="Gear">
-              {home.map(card)}
-            </section>
-          </>
+      <div data-mv-scene="hold" ref={results}>
+        {filtered && !!visible.length && (
+          <div className="gallery-head found" data-mv-piece>
+            <h2 role="status">{tally(visible.length, faves ? 'Favorites' : category, words)}</h2>
+            <button className="action" onClick={clear}>
+              <X />
+              Clear filters
+            </button>
+          </div>
         )}
-        <div className="gallery-head" data-mv-piece>
-          <h2>{components.length} controls that share the same powers</h2>
-          <p>Click any of them. Hold a button down, or mash it five times, and the whole grid gets hit.</p>
-        </div>
+        {!filtered && (
+          <div className="gallery-head" data-mv-piece>
+            <h2>{made[s.universe]}</h2>
+            <p>Each one is a real form control. Grab it.</p>
+          </div>
+        )}
+        {!!home.length && (
+          <section className="gear-cards" aria-label="Gear">
+            {home.map(card)}
+          </section>
+        )}
+        {!filtered && (
+          <div className="gallery-head" data-mv-piece>
+            <h2>{components.length} controls that share the same powers</h2>
+            <p>Click any of them. Hold a button down, or mash it five times, and the whole grid gets hit.</p>
+          </div>
+        )}
         <section className="grid-cards" aria-label="Components">
           {visible.filter((v) => !home.includes(v)).map(card)}
         </section>
@@ -488,14 +566,7 @@ export function Gallery() {
             {faves && !s.favorites.length ? 'Your favorites will appear here' : 'No matching components'}
           </h2>
           <p>{faves ? 'Tap a heart to save a component.' : 'Try a different name or category.'}</p>
-          <button
-            className="action"
-            onClick={() => {
-              filter('All')
-              onlyFaves(false)
-              query('')
-            }}
-          >
+          <button className="action" onClick={clear}>
             Show all components
           </button>
         </section>

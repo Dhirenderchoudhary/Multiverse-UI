@@ -45,6 +45,12 @@ export const usePrefs = create<Store>()(
     { name: 'multiverse.ui.v1', skipHydration: true },
   ),
 )
+/** What the gallery is showing. Kept while moving between pages, forgotten on a reload. */
+export const useBrowse = create<{ category: string; search: string; faves: boolean }>()(() => ({
+  category: 'All',
+  search: '',
+  faves: false,
+}))
 export function settings(s: Prefs, index = 0): EffectOptions {
   const { universe, sound, volume, intensity, chaos, reducedFlash } = s
   const list = collections[universe]

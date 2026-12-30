@@ -161,11 +161,14 @@
   position: relative;
   z-index: 1;
   grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
+/* A shorter second row stretches, so an odd number of powers leaves no hole. */
 .arsenal button {
+  flex: 1 0 calc((100% - (var(--n) - 1) * 8px) / var(--n) - 1px);
   display: grid;
   justify-items: center;
   align-content: center;
@@ -261,9 +264,20 @@
     gap: 8px;
   }
   .arsenal {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: grid;
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    margin-inline: -16px;
+    padding: 0 16px 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
   }
   .arsenal button {
+    white-space: nowrap;
+    min-width: 97px;
+    padding-inline: 9px;
     min-height: 70px;
     font-size: 14px;
   }

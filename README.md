@@ -83,7 +83,7 @@ Nine controls are objects with their own physics. Each one is still a form contr
 | `id`              | What it does                                                             | Main props                              |
 | ----------------- | ------------------------------------------------------------------------ | --------------------------------------- |
 | `web-sling`       | A slider. Drag it, click the line to swing there, or pull it down to aim | `value`, `min`, `max`, `onChange`       |
-| `stone-gauntlet`  | Picks up to six things. A full glove can snap                            | `stones`, `value`, `onChange`, `onSnap` |
+| `stone-gauntlet`  | Picks up to six things. One button adds the rest, then snaps             | `stones`, `value`, `onChange`, `onSnap` |
 | `storm-hammer`    | Slam to confirm. It charges while you hold it high                       | `label`, `doneLabel`, `onConfirm`       |
 | `signal-light`    | A switch with a beam you can aim                                         | `checked`, `emblem`, `onCheckedChange`  |
 | `vault-dial`      | A combination lock with a heavy dial                                     | `code`, `showCode`, `onUnlock`          |
