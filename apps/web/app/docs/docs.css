@@ -1,0 +1,81 @@
+.documentation {
+  display: grid;
+  grid-template-columns: 205px minmax(0, 780px);
+  justify-content: center;
+  gap: 6vw;
+  align-items: start;
+  padding: 50px 0;
+}
+.documentation aside {
+  position: sticky;
+  top: 30px;
+  display: grid;
+  gap: 13px;
+  font-size: 15px;
+}
+.documentation aside h2,
+.documentation article > h2 {
+  font: italic 900 26px/1.15 var(--display);
+  text-transform: uppercase;
+}
+.documentation a:hover,
+.documentation p a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.documentation article > h2 {
+  margin-top: 42px;
+  margin-bottom: 14px;
+  font-size: 32px;
+}
+.documentation p {
+  font-size: 16px;
+  line-height: 1.65;
+  margin: 16px 0;
+  max-width: 70ch;
+}
+.documentation .source,
+.documentation .select-power {
+  margin: 18px 0;
+}
+.documentation .select-power {
+  width: fit-content;
+}
+.documentation .stage {
+  min-height: 240px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+.documentation dl > div {
+  display: grid;
+  grid-template-columns: 170px 1fr;
+  gap: 15px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.documentation dt {
+  font-weight: 750;
+}
+@media (max-width: 760px) {
+  .documentation {
+    display: block;
+    padding-top: 25px;
+  }
+  .documentation aside {
+    display: none;
+  }
+  .documentation dl > div {
+    display: block;
+  }
+  .documentation dt {
+    margin-bottom: 4px;
+  }
+}
+
+.documentation .api-types {
+  overflow-wrap: anywhere;
+}
+.documentation .api-types code {
+  font-size: 13px;
+}
