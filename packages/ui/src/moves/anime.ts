@@ -181,4 +181,76 @@ export const anime: Record<string, Move> = {
     ],
     settle: { ms: 380, hz: 4.6, decay: 9 },
   }),
+  // Bored. Then one straight right, and it is bored again.
+  'one-punch-man': ({ w }) => ({
+    hit: 190,
+    poses: [
+      { at: 60, ease: 'io' },
+      { at: 150, x: -26, sx: 0.8, sy: 1.06, r: -5, ease: 'in' },
+      { at: 190, x: w * 0.36, sx: 1.55, sy: 0.7, lean: -14, filter: 'brightness(1.7)', ease: 'cut' },
+      { at: 330, x: w * 0.36, sx: 1.5, sy: 0.72, lean: -14, ease: 'io' },
+      { at: 560, x: 0 },
+    ],
+    settle: { ms: 200, hz: 4, decay: 14 },
+  }),
+  // Stands like nobody stands. Then it is everywhere at once.
+  jojo: ({ seed }) => ({
+    hit: 180,
+    poses: [
+      { at: 90, r: -17, lean: 16, sx: 0.94, sy: 1.14, ease: 'cut' },
+      {
+        at: 180,
+        r: -17,
+        lean: 16,
+        sx: 0.94,
+        sy: 1.14,
+        filter: 'hue-rotate(60deg) contrast(1.3)',
+        ease: 'cut',
+      },
+      ...Array.from({ length: 14 }, (_, i): Pose => ({
+        at: 200 + i * 30,
+        x: Math.sin(i * 2.6 + seed) * 20,
+        y: Math.cos(i * 3.7 + seed) * 12,
+        r: Math.sin(i * 1.9 + seed) * 7,
+        sx: i % 2 ? 1.14 : 0.94,
+        sy: i % 2 ? 0.92 : 1.1,
+        filter: i % 4 ? 'none' : 'brightness(1.5)',
+        ease: 'cut',
+      })),
+      { at: 640, r: 14, lean: -16, sx: 1.12, sy: 1.12, ease: 'over' },
+      { at: 860, r: 15, lean: -17, sx: 1.13, sy: 1.13 },
+    ],
+    echo: { count: 2, gap: 40, filter: 'hue-rotate(-50deg) saturate(2)' },
+    settle: { ms: 260, hz: 5, decay: 12 },
+  }),
+  // Taken apart, understood, put back together.
+  'fullmetal-alchemist': () => ({
+    hit: 170,
+    poses: [
+      { at: 80, sx: 1.08, sy: 0.9, y: 5, ease: 'in' },
+      { at: 170, sx: 0.5, sy: 0.5, r: 45, filter: 'brightness(2.4) saturate(.4)', ease: 'cut' },
+      { at: 260, sx: 0.62, sy: 0.4, r: 90, filter: 'brightness(1.9) saturate(.3)', ease: 'cut' },
+      { at: 350, sx: 0.4, sy: 0.72, r: 135, filter: 'brightness(2.3) saturate(.3)', ease: 'cut' },
+      { at: 440, sx: 0.6, sy: 0.6, r: 180, filter: 'brightness(2.6) saturate(.4)', ease: 'cut' },
+      { at: 441, sx: 0.6, sy: 0.6, r: 0, filter: 'brightness(2.6) saturate(.4)', ease: 'out' },
+      { at: 580, y: -18, sx: 1.3, sy: 1.3, filter: 'brightness(1.3)', ease: 'in' },
+      { at: 680, y: 6, sx: 1.12, sy: 0.84 },
+    ],
+    settle: { ms: 320, hz: 6, decay: 10 },
+  }),
+  // Rises, twirls twice, and lands on one foot.
+  'sailor-moon': () => ({
+    hit: 170,
+    poses: [
+      { at: 80, y: 9, sx: 1.12, sy: 0.82, ease: 'out' },
+      { at: 170, y: -18, flip: 60, sx: 0.98, sy: 1.08, filter: 'brightness(1.3)', ease: 'linear' },
+      { at: 420, y: -44, flip: 360, r: -6, filter: 'brightness(1.5) hue-rotate(40deg)', ease: 'linear' },
+      { at: 680, y: -46, flip: 720, r: 6, filter: 'brightness(1.4) hue-rotate(-30deg)', ease: 'cut' },
+      { at: 681, y: -46, flip: 0.01, r: 6, filter: 'brightness(1.4)', ease: 'in' },
+      { at: 820, y: 7, sx: 1.18, sy: 0.8, ease: 'over' },
+      { at: 940, y: -6, r: -9, sx: 1.04, sy: 1.08, ease: 'io' },
+    ],
+    echo: { count: 2, gap: 60, filter: 'hue-rotate(50deg) saturate(1.5)' },
+    settle: { ms: 420, hz: 4, decay: 7 },
+  }),
 }

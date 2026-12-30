@@ -3,6 +3,7 @@ import {
   PAPER,
   blade,
   chunk,
+  crescent,
   ease,
   glow,
   halftone,
@@ -21,6 +22,7 @@ import {
   type Paint,
   type XY,
 } from './brush'
+import { chain, flames, shield } from './props'
 const K = INK.marvel
 type Lightning = [string, string, string]
 type C = CanvasRenderingContext2D
@@ -118,6 +120,28 @@ function tether({ c, g, t, w, h }: Brush, zap?: Lightning) {
         1.6,
       )
     }
+  }
+}
+
+/** One ant, seen from above, walking to the right. */
+function ant(c: C, q: number, step: number) {
+  c.strokeStyle = c.fillStyle = K
+  c.lineWidth = Math.max(1, q * 0.22)
+  c.beginPath()
+  for (let i = -1; i < 2; i++)
+    for (const d of [-1, 1]) {
+      c.moveTo(i * q * 0.4, 0)
+      c.lineTo(i * q * 0.9 + Math.sin(step + i * 2 + d) * q * 0.3, d * q * 1.15)
+    }
+  c.stroke()
+  for (const [x, k] of [
+    [-1.15, 0.72],
+    [0, 0.42],
+    [0.95, 0.52],
+  ]) {
+    c.beginPath()
+    c.ellipse(x * q, 0, q * k * 1.2, q * k, 0, 0, tau)
+    c.fill()
   }
 }
 
@@ -757,6 +781,213 @@ export const marvel: Record<string, Paint> = {
         )
         ink(c, drop, tar, s.secondary, 1.2)
       }
+    }
+  },
+  // Thrown once. It comes off four walls and is back in hand before the last star fades.
+  'star-shield': (b) => {
+    if (!b.back) return
+    const { c, t, r, w, h, s, seed } = b
+    const u = run(t)
+    burst(b, s.primary, '#fff', '#0b2466', 12)
+    ;[s.secondary, '#fff', s.primary].forEach((tone, i) => {
+      const k = span(u, 0.04 + i * 0.09, 0.6 + i * 0.13)
+      if (k > 0 && k < 1)
+        ink(
+          c,
+          crescent(w + r * (0.2 + ease(k)), h + r * (0.2 + ease(k) * 0.8), 0, tau * 0.999, 20 * (1 - k), 0.1),
+          tone,
+          K,
+          2,
+        )
+    })
+    const stops: XY[] = [
+      [0, 0],
+      [w + r * 0.85, -h - r * 0.36],
+      [-w - r * 0.7, -h - r * 0.12],
+      [w + r * 0.45, h + r * 0.55],
+      [-w * 0.8 - r * 0.5, h + r * 0.45],
+      [0, 0],
+    ]
+    const leg = span(u, 0.05, 0.84) * 5,
+      i = Math.min(4, Math.floor(leg)),
+      k = leg - i,
+      from = stops[i],
+      pos: XY = [lerp(from[0], stops[i + 1][0], k), lerp(from[1], stops[i + 1][1], k)],
+      q = r * 0.27
+    if (leg < 5) {
+      ink(
+        c,
+        blade([from, [lerp(from[0], pos[0], 0.6), lerp(from[1], pos[1], 0.6)], pos], (e) => q * 1.5 * e),
+        i % 2 ? '#fff' : s.secondary,
+        K,
+        2,
+      )
+      shield(c, pos[0], pos[1], q, u * 60, [s.secondary, s.primary], K)
+    }
+    for (let j = 1; j < 5; j++) {
+      const age = leg - j
+      if (age <= 0 || age >= 1.2) continue
+      const size = r * 0.4 * (1 - age / 1.2) ** 0.7
+      c.save()
+      c.translate(stops[j][0], stops[j][1])
+      ink(c, star(9, size, size, 0.42, seed + j), '#ffe14a', K, 2)
+      c.restore()
+    }
+  },
+  // Three cuts one way, three cuts back.
+  'adamantium-claws': (b) => {
+    const { c, t, r, w, h, s, seed } = b
+    const u = run(t),
+      x = w + r * 0.72,
+      y = h + r * 0.68
+    if (b.back) {
+      burst(b, s.primary, s.secondary, '#a86400', 10)
+      return
+    }
+    for (const [swipe, way] of [
+      [0, 1],
+      [1, -1],
+    ]) {
+      const from = 0.02 + swipe * 0.27,
+        head = ease(span(u, from, from + 0.16)),
+        tail = span(u, from + 0.2, from + 0.56) ** 1.5
+      if (head <= tail + 0.01) continue
+      for (let j = -1; j < 2; j++) {
+        const off = j * (17 + h * 0.3),
+          size = 1 - Math.abs(j) * 0.14
+        const cut = Array.from({ length: 13 }, (_, i): XY => {
+          const k = lerp(tail, head, i / 12) * 2 - 1
+          return [way * k * x * size + off * 1.35, -k * y * size + off * 0.7 * way - (1 - k * k) * 15 * way]
+        })
+        ink(
+          c,
+          blade(cut, (k) => 17 * Math.sin(Math.PI * k) ** 0.8 * (1 - tail * 0.6)),
+          '#e9f1fb',
+          K,
+          2.6,
+        )
+        c.fillStyle = s.secondary
+        c.fill(blade(cut, (k) => 4.6 * Math.sin(Math.PI * k) * (1 - tail)))
+        if (head < 1 || tail > 0.5) continue
+        const [ex, ey] = cut[12],
+          size2 = 17 * (1 - tail * 2)
+        c.save()
+        c.translate(ex, ey)
+        ink(c, star(7, size2, size2, 0.36, seed + j + swipe), '#fff', K, 1.8)
+        c.restore()
+      }
+    }
+  },
+  // Its outline rushes past in every size it could have been. Ants take the long way round.
+  'quantum-shrink': (b) => {
+    const { c, t, r, w, h, s, seed } = b
+    const u = run(t),
+      all = ease(u * 7) * (1 - span(u, 0.72, 1))
+    const x = w + r * 0.55,
+      y = h + r * 0.5
+    if (b.back) {
+      glow(c, w + r, h + r, s.secondary, 0.7 * s.glow * all)
+      const rings = Array.from({ length: 8 }, (_, i) => ({ i, d: (i / 8 + u * 1.7) % 1 }))
+      for (const { i, d } of rings.sort((p, q) => q.d - p.d)) {
+        const far = d ** 1.4 * r * 1.05 * all,
+          band = 13 * (1 - d) * all
+        if (band < 1.2) continue
+        const frame = new Path2D()
+        const rect = (grow: number) => {
+          const gw = Math.max(1, w + grow),
+            gh = Math.max(1, h + grow * 0.86)
+          frame.roundRect(-gw, -gh, gw * 2, gh * 2, Math.min(gw, gh, 10 + grow * 0.3))
+        }
+        rect(far)
+        rect(far - band)
+        ink(c, frame, [s.primary, '#fff', s.secondary][i % 3], K, 2)
+      }
+    }
+    // Three electrons, in front of the control for half of each turn.
+    for (let i = 0; i < 3; i++) {
+      const tilt = (i / 3) * Math.PI + 0.3,
+        a = u * 17 + i * 2.1
+      for (let j = 7; j >= 0; j--) {
+        const e = a - j * 0.13,
+          px = Math.cos(e) * x * 1.15,
+          py = Math.sin(e) * y * 0.42,
+          size = (j ? 7 - j * 0.8 : 10) * all
+        if (Math.sin(e) > 0 === b.back || size < 1.5) continue
+        const dot = new Path2D(),
+          lean = Math.sin(tilt) * 0.55
+        dot.arc(px, py + px * lean * (y / x), size, 0, tau)
+        ink(c, dot, j ? s.secondary : s.primary, K, j ? 0 : 2)
+      }
+    }
+    if (b.back) return
+    for (let i = 0; i < 7; i++) {
+      // Along the top edge, down the side, and back along the bottom.
+      const k = (i / 7 + u * 0.75 + noise(i, seed) * 0.05) % 1,
+        long = 4 * (w + h),
+        d = k * long,
+        q = 5 * all
+      if (q < 1.4) continue
+      const [ax, ay, turn] =
+        d < 2 * w
+          ? [d - w, -h - 4, 0]
+          : d < 2 * w + 2 * h
+            ? [w + 4, d - 2 * w - h, Math.PI / 2]
+            : d < 4 * w + 2 * h
+              ? [w - (d - 2 * w - 2 * h), h + 4, Math.PI]
+              : [-w - 4, h - (d - 4 * w - 2 * h), -Math.PI / 2]
+      c.save()
+      c.translate(ax, ay)
+      c.rotate(turn)
+      ant(c, q, u * 90 + i)
+      c.restore()
+    }
+  },
+  // A burning chain swings round it three times, then it lets go.
+  'hellfire-rider': (b) => {
+    const { c, t, r, w, h, s, seed } = b
+    const u = run(t),
+      beat = Math.floor(t * 17),
+      fire = ease(u * 6) * (1 - span(u, 0.52, 0.94) ** 1.3)
+    if (b.back) {
+      glow(c, w + r, h + r, s.primary, 0.8 * s.glow * fire)
+      const x = (w + r * 0.62) * (0.6 + 0.4 * fire)
+      flames(c, -x, x, h + 14, (h * 2 + r * 1.35) * fire, beat, ['#c01804', s.primary, s.secondary], K)
+      flames(c, -x * 0.62, x * 0.62, h + 10, (h * 2 + r * 0.72) * fire, beat + 3, ['#fff3c0'], K)
+      for (let i = 0; i < 16; i++) {
+        const k = (noise(i, seed) + u * 1.5) % 1,
+          px = (noise(i, seed + 1) - 0.5) * 2.2 * x + Math.sin(k * 9 + i) * 9,
+          q = (4 + noise(i, seed + 2) * 6) * (1 - k) * (1 - span(u, 0.8, 1))
+        if (q < 1.3) continue
+        const ember = new Path2D()
+        ember.rect(px - q / 2, h - k * (h * 2 + r * 2), q, q)
+        ink(c, ember, i % 2 ? s.secondary : '#fff3c0', K, 1.2)
+      }
+    }
+    const loose = span(u, 0.6, 1),
+      q = 9 * Math.min(1, u * 8) * (1 - loose) ** 0.6,
+      turn = seed + ease(u * 0.9) * 15
+    const loop = Array.from({ length: 46 }, (_, i): XY => {
+      const a = turn - i * 0.13,
+        d = 1 + i * 0.004 + ease(loose) * 0.9
+      return [Math.cos(a) * (w + r * 0.42) * d, Math.sin(a) * (h + r * 0.3) * d - r * 0.14 * Math.cos(a)]
+    })
+    // Only the near half passes in front.
+    let run2: XY[] = []
+    const lay = () => {
+      if (run2.length > 1) chain(c, run2, q, '#c9ccd6', K)
+      run2 = []
+    }
+    loop.forEach((p, i) => {
+      if (Math.sin(turn - i * 0.13) > 0.25 !== b.back) run2.push(p)
+      else lay()
+    })
+    lay()
+    const tip = loop[0]
+    if (Math.sin(turn) > 0.25 !== b.back && q > 2) {
+      c.save()
+      c.translate(tip[0], tip[1])
+      ink(c, star(8, q * 3, q * 3, 0.5, seed + beat), s.secondary, K, 2)
+      c.restore()
     }
   },
 }

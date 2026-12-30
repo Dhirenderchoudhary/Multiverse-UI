@@ -9,6 +9,10 @@ export type Power =
   | 'chaos-magic'
   | 'cosmic-infinity'
   | 'symbiote'
+  | 'star-shield'
+  | 'adamantium-claws'
+  | 'quantum-shrink'
+  | 'hellfire-rider'
   | 'dark-vigilante'
   | 'solar-strength'
   | 'speed-force'
@@ -17,6 +21,10 @@ export type Power =
   | 'ocean-king'
   | 'chaos-carnival'
   | 'cosmic-tyrant'
+  | 'absolute-zero'
+  | 'poison-garden'
+  | 'emerald-archer'
+  | 'fear-toxin'
   | 'chakra'
   | 'dragon-ball'
   | 'jujutsu-kaisen'
@@ -29,6 +37,10 @@ export type Power =
   | 'chainsaw-man'
   | 'hunter-x-hunter'
   | 'classic-anime'
+  | 'one-punch-man'
+  | 'jojo'
+  | 'fullmetal-alchemist'
+  | 'sailor-moon'
 export interface Settings {
   universe: Universe
   power: Power

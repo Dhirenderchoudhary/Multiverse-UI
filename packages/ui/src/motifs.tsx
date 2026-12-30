@@ -23,6 +23,7 @@ export function Motif({ power }: { power: Power }) {
     case 'thunder-god':
     case 'speed-force':
     case 'my-hero-academia':
+    case 'fullmetal-alchemist':
       return (
         <g fill="none" stroke="currentColor" strokeWidth="2.1">
           <path d="M-98 18 -79 0 -74 9 -60-18 -63-6 -29-28 -36-11 18-46 12-30 48-37 34-21 70-20 66-5 102-11 80 12 86 10 59 31" />
@@ -35,6 +36,8 @@ export function Motif({ power }: { power: Power }) {
     case 'gamma-rage':
     case 'attack-on-titan':
     case 'cosmic-tyrant':
+    case 'absolute-zero':
+    case 'jojo':
       return (
         <g fill="currentColor">
           {[0, 180].map((i) => (
@@ -69,6 +72,8 @@ export function Motif({ power }: { power: Power }) {
     case 'bleach':
     case 'chainsaw-man':
     case 'amazon-warrior':
+    case 'adamantium-claws':
+    case 'emerald-archer':
       return (
         <path
           fill="currentColor"
@@ -77,6 +82,7 @@ export function Motif({ power }: { power: Power }) {
       )
     case 'dragon-ball':
     case 'solar-strength':
+    case 'one-punch-man':
       return (
         <path
           fill="currentColor"
@@ -86,6 +92,9 @@ export function Motif({ power }: { power: Power }) {
     case 'symbiote':
     case 'chaos-magic':
     case 'chaos-carnival':
+    case 'hellfire-rider':
+    case 'fear-toxin':
+    case 'poison-garden':
       return (
         <path
           fill="currentColor"

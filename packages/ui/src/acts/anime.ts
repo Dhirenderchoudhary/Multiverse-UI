@@ -10,6 +10,7 @@ import {
   noise,
   poly,
   puff,
+  sector,
   star,
   strike,
   tau,
@@ -17,6 +18,7 @@ import {
   wedges,
   type XY,
 } from '../render/brush'
+import { fist, heart, moon } from '../render/props'
 import { byDistance, inkOf, kick, now, others, rest, send, type Act, type Piece, type Stage } from './stage'
 
 const span = (m: number, from: number, long: number) => Math.min(1, Math.max(0, (m - from) / long))
@@ -1265,6 +1267,554 @@ export const anime: Record<string, Act> = {
             if (q > 1) ink(c, star(5, q, q, 0.45, i), tones[i % 6], K, 2)
             c.restore()
           }
+      },
+    }
+  },
+  // Nothing. Nothing. Then there is no page.
+  'one-punch-man': (a) => {
+    const { s, front: c, hit, seed } = a,
+      K = inkOf(s),
+      punch = 820,
+      home = 2050
+    a.pieces.forEach((p) => {
+      p.k = 60
+      p.c = 14
+      p.to.sx = p.to.sy = 0.965
+    })
+    a.at(punch, () => {
+      a.flash()
+      a.stop(190)
+      a.shake(44)
+      a.cue('boom', 1.8, 0.8)
+      a.cue('thud', 1.4, 0.7)
+      for (const p of others(a)) {
+        const way = Math.atan2(p.y - hit[1], p.x - hit[0] + 60)
+        p.k = 26
+        p.c = 9
+        p.to.x = Math.cos(way) * 1500
+        p.to.y = Math.sin(way) * 420 - 120
+        p.to.r = (noise(p.i, seed) - 0.5) * 900
+        kick(p, 2600, way)
+      }
+    })
+    a.at(punch + 520, () => others(a).forEach((p) => (p.opacity = 0)))
+    const back = byDistance(others(a)),
+      gap = Math.min(70, 700 / back.length)
+    back.forEach((p, i) => {
+      const when = home + i * gap
+      a.at(when, () => {
+        p.opacity = 1
+        p.to = rest()
+        p.p = { ...rest(), y: -(p.y + p.h) - 60, r: (noise(p.i, seed + 1) - 0.5) * 40 }
+        p.v = { x: 0, y: 900, r: 0, sx: 0, sy: 0 }
+        p.k = 190
+        p.c = 17
+      })
+      a.at(when + 170, () => {
+        p.v.sy = -2.6
+        p.v.sx = 1.6
+        a.cue('thud', 0.45, 1 + noise(p.i, seed) * 0.5)
+        a.shake(4)
+      })
+    })
+    return {
+      ms: home + back.length * gap + 420,
+      say: punch,
+      front(m) {
+        c.translate(hit[0], hit[1])
+        // A very small fist, on its way.
+        if (m < punch) {
+          const k = span(m, punch - 260, 260) ** 3
+          fist(c, 26 + k * 70, 0, 20 + k * 26, 0, s.secondary, K)
+          return
+        }
+        const u = span(m, punch, 760)
+        if (u < 1) {
+          const wide = (1 - u) ** 1.3
+          // One straight line through everything, to the horizon.
+          const cone = Array.from({ length: 9 }, (_, i): XY => [lerp(40, 2200, (i / 8) * ease(u * 3)), 0])
+          ink(
+            c,
+            blade(cone, (q) => (60 + 900 * q) * wide),
+            s.primary,
+            K,
+            3,
+          )
+          c.fillStyle = '#fff'
+          c.fill(blade(cone, (q) => (34 + 520 * q) * wide))
+          c.fillStyle = K
+          c.fill(
+            wedges(46, [150 + 260 * u, 110 + 190 * u], [1500, 1000], 16 * (1 - u), seed + Math.floor(m / 62)),
+          )
+          for (let i = 0; i < 4; i++) {
+            const k = span(m, punch + i * 60, 560)
+            if (k <= 0 || k >= 1) continue
+            const x = 120 + i * 190 + ease(k) * 420,
+              y = 70 + ease(k) * (330 + i * 60),
+              ring = new Path2D()
+            ring.ellipse(x, 0, y * 0.3, y, 0, 0, tau)
+            ring.ellipse(x, 0, y * 0.3 * (0.7 + k * 0.28), y * (0.84 + k * 0.15), 0, 0, tau)
+            ink(c, ring, i % 2 ? s.primary : '#fff', K, 3)
+          }
+          fist(c, 130, 0, 92 * (1 - span(m, punch + 420, 300)), 0, s.secondary, K)
+        }
+        // What is left is a quiet round hole in the clouds.
+        const calm = span(m, punch + 380, 420) * (1 - span(m, home + 100, 420))
+        if (calm > 0.02)
+          for (let i = 0; i < 26; i++) {
+            const e = (i / 26) * tau + m / 5200
+            puff(
+              c,
+              Math.cos(e) * (440 + noise(i, seed) * 80),
+              Math.sin(e) * (250 + noise(i, seed + 1) * 50),
+              (40 + noise(i, seed + 2) * 34) * calm,
+              '#fff',
+              '#ffe9ae',
+              K,
+              i,
+            )
+          }
+      },
+    }
+  },
+  // Time stops. He does not.
+  jojo: (a) => {
+    const { s, front: c, box, hit, seed } = a,
+      K = inkOf(s),
+      stop = 260,
+      go = 2700,
+      reach = Math.hypot(box.w, box.h)
+    const marks = byDistance(others(a)),
+      frozen = new Set<Piece>()
+    // Everything is thrown into the air first, so it has somewhere to hang.
+    a.cue('whoosh', 0.8)
+    marks.forEach((p) => kick(p, 520, p.a - 0.5, (noise(p.i, seed) - 0.5) * 500))
+    marks.forEach((p) =>
+      a.at(stop + (p.d / reach) * 340, () => {
+        frozen.add(p)
+        p.to = { ...p.p }
+        p.v = { x: 0, y: 0, r: 0, sx: 0, sy: 0 }
+        p.k = 800
+        p.c = 60
+        p.filter = 'invert(1) grayscale(.75) contrast(1.15)'
+      }),
+    )
+    a.at(stop, () => {
+      a.cue('boom', 1, 0.5)
+      a.cue('snap', 1.2, 0.6)
+    })
+    for (let i = 0; i < 5; i++) a.at(760 + i * 380, () => a.cue('snap', 0.7, i % 2 ? 0.9 : 1.2))
+    const blows = Array.from({ length: 46 }, (_, i) => ({
+      when: 900 + i * 36,
+      p: marks[Math.floor(noise(i, seed + 2) * marks.length)],
+      ox: noise(i, seed + 3) - 0.5,
+      oy: noise(i, seed + 4) - 0.5,
+      aim: noise(i, seed + 5) * tau,
+    })).filter(({ p }) => p)
+    blows.forEach(({ when }, i) => {
+      if (i % 3 === 0) a.at(when, () => a.cue('thud', 0.4, 1.3 + noise(i, seed) * 0.5))
+    })
+    a.at(go, () => {
+      a.flash()
+      a.stop(150)
+      a.shake(34)
+      a.cue('boom', 1.5)
+      // Every blow of the last two seconds lands at once.
+      for (const p of marks) {
+        frozen.delete(p)
+        p.filter = ''
+        p.to = rest()
+        p.k = 90
+        p.c = 8
+        const hits = blows.filter((b) => b.p === p).length
+        kick(p, 700 + hits * 420, p.a, (noise(p.i, seed + 6) - 0.5) * (500 + hits * 260))
+      }
+    })
+    return {
+      ms: go + 520,
+      say: stop,
+      front(m) {
+        const open = span(m, stop, 420),
+          shut = span(m, go - 260, 260)
+        c.save()
+        c.translate(hit[0], hit[1])
+        if (open > 0 && open < 1) {
+          const r = 40 + ease(open) * reach
+          for (const [k, tone] of [
+            [1, s.primary],
+            [0.86, s.secondary],
+            [0.72, '#fff'],
+          ] as const)
+            ink(c, crescent(r * k, r * k, 0, tau * 0.999, 40 * (1 - open) + 4, 0.1), tone, K, 2.4)
+        }
+        const clock = ease((m - stop - 60) / 240) * (1 - shut)
+        if (clock > 0.03) {
+          // The hands do not move.
+          const R = 148 * clock
+          const rim = sector(R * 0.86, R, 0, tau - 0.001)
+          ink(c, rim, s.secondary, K, 3)
+          for (let i = 0; i < 12; i++) {
+            const e = (i / 12) * tau
+            ink(
+              c,
+              blade(
+                [
+                  [Math.cos(e) * R * 0.68, Math.sin(e) * R * 0.68],
+                  [Math.cos(e) * R * 0.82, Math.sin(e) * R * 0.82],
+                ],
+                () => (i % 3 ? 4 : 9),
+              ),
+              i % 3 ? '#fff' : s.primary,
+              K,
+              1.8,
+            )
+          }
+          for (const [e, long, w] of [
+            [-1.1, 0.46, 13],
+            [-2.35, 0.64, 9],
+          ])
+            ink(
+              c,
+              blade(
+                [
+                  [0, 0],
+                  [Math.cos(e) * R * long * 0.6, Math.sin(e) * R * long * 0.6],
+                  [Math.cos(e) * R * long, Math.sin(e) * R * long],
+                ],
+                (u) => w * (1 - u * 0.75),
+              ),
+              '#fff',
+              K,
+              2,
+            )
+        }
+        c.restore()
+        for (const { when, p, ox, oy, aim } of blows) {
+          const [px, py] = now(p),
+            x = px + ox * p.w * 0.9,
+            y = py + oy * p.h * 0.9
+          if (m > when && m < go) {
+            // Marks stay where they were made. They are waiting too.
+            c.save()
+            c.translate(x, y)
+            ink(c, star(7, 17, 17, 0.42, when), '#fff', K, 1.8)
+            c.restore()
+          }
+          if (!inside(m, when - 10, 130)) continue
+          const k = span(m, when - 10, 130),
+            d = 60 * (k < 0.5 ? 1 - k * 2 : (k - 0.5) * 2),
+            tone = when % 72 ? '#ffd9a0' : '#d9b3ff'
+          fist(c, x - Math.cos(aim) * (d + 26), y - Math.sin(aim) * (d + 26), 27, aim, tone, K, s.primary)
+        }
+        const bang = span(m, go - 10, 480)
+        for (const p of marks.slice(0, 9)) {
+          c.save()
+          c.translate(p.x, p.y)
+          blast(c, 170, 140, bang, seed + p.i, p.i % 2 ? s.primary : s.secondary, K, '#fff', 13)
+          c.restore()
+        }
+      },
+    }
+  },
+  // Understand it, take it apart, build it again. The ground helps.
+  'fullmetal-alchemist': (a) => {
+    const { s, front: c, back, box, hit, seed } = a,
+      K = inkOf(s),
+      clap = 760,
+      fall = 2300
+    const marks = byDistance(a.pieces).slice(0, 16),
+      foot = box.y + box.h + 10
+    const posts = marks.map((p, i) => ({
+      p,
+      when: clap + 40 + i * 45,
+      lift: 36 + noise(p.i, seed) * 62,
+      wide: Math.max(17, Math.min(44, p.w * 0.13)),
+    }))
+    a.cue('rise', 0.8, 0.8)
+    a.at(clap, () => {
+      a.flash()
+      a.stop(70)
+      a.shake(20)
+      a.cue('snap', 1.5, 0.7)
+      a.cue('zap', 1.1)
+    })
+    for (const { p, when, lift } of posts)
+      a.at(when, () => {
+        p.k = 230
+        p.c = 12
+        p.to.y = -lift
+        p.to.r = (noise(p.i, seed + 1) - 0.5) * 15
+        p.filter = 'brightness(1.5) saturate(.6)'
+        a.at(when + 160, () => (p.filter = ''))
+        a.shake(6)
+        a.cue('thud', 0.6, 0.8 + noise(p.i, seed) * 0.5)
+      })
+    a.at(fall, () => {
+      a.shake(16)
+      a.cue('snap', 1.3, 0.8)
+      a.cue('zap', 0.9, 0.8)
+      a.cue('boom', 0.7, 1.4)
+      for (const { p } of posts) {
+        p.to = rest()
+        p.k = 240
+        p.c = 14
+      }
+    })
+    /** The pillar an element stands on. */
+    const block = (cx: CanvasRenderingContext2D, x: number, top: number, wide: number, tilt: number) => {
+      const d = wide * 0.5
+      ink(
+        cx,
+        poly([
+          [x - wide, foot],
+          [x - wide, top + tilt],
+          [x + wide, top - tilt],
+          [x + wide, foot],
+        ]),
+        '#b7a58e',
+        K,
+        2.6,
+      )
+      ink(
+        cx,
+        poly([
+          [x + wide, foot],
+          [x + wide, top - tilt],
+          [x + wide + d, top - tilt - d * 0.7],
+          [x + wide + d, foot],
+        ]),
+        '#7c6a57',
+        K,
+        2.6,
+      )
+      cx.strokeStyle = K
+      cx.lineWidth = 2
+      for (let y = top + 34; y < foot; y += 38)
+        cx.stroke(new Path2D(`M${x - wide} ${y}H${x + wide}l${d} ${-d * 0.7}`))
+    }
+    return {
+      ms: fall + 620,
+      say: clap,
+      back(m) {
+        for (const { p, when, wide } of posts) {
+          const up = ease((m - when) / 170) * (1 - span(m, fall, 200))
+          if (up <= 0) continue
+          const [x, y] = now(p)
+          block(back, x, lerp(foot, y + p.h / 2 + 2, up), wide, (p.p.r * Math.PI * wide) / 180)
+        }
+      },
+      front(m) {
+        const draw = ease(m / 680),
+          fade = 1 - span(m, fall + 60, 380)
+        // Broken ground, piled where each pillar came through.
+        for (const { p, when, wide } of posts) {
+          const up = ease((m - when) / 170) * (1 - span(m, fall, 260))
+          if (up <= 0.05) continue
+          for (let i = 0; i < 5; i++) {
+            const size = (8 + noise(i, p.i) * 9) * up,
+              x = now(p)[0] + (i / 4 - 0.4) * wide * 3
+            chunk(c, x, foot - 4 + noise(i, p.i + 3) * 9, size, i + p.i, ['#d9c9b2', '#b7a58e', '#7c6a57'], K)
+          }
+        }
+        c.save()
+        c.translate(hit[0], hit[1])
+        const R = Math.min(330, box.w * 0.36),
+          turn = m / 1900,
+          lines = new Path2D()
+        const spot = (e: number, k: number): XY => [Math.cos(e) * R * k, Math.sin(e) * R * 0.62 * k]
+        for (const k of [1, 0.9, 0.48]) {
+          lines.moveTo(...spot(turn, k))
+          lines.ellipse(0, 0, R * k, R * 0.62 * k, 0, turn, turn + tau * Math.min(0.9999, draw))
+        }
+        for (const [n, skip, k, way] of [
+          [6, 2, 0.9, 1],
+          [4, 1, 0.48, -1.6],
+        ])
+          for (let i = 0; i < n; i++) {
+            const e = way * turn + (i / n) * tau,
+              [ax, ay] = spot(e, k),
+              [bx, by] = spot(e + (skip / n) * tau, k)
+            lines.moveTo(ax, ay)
+            lines.lineTo(lerp(ax, bx, draw), lerp(ay, by, draw))
+          }
+        const bright = m > clap && m < clap + 260 ? 1.7 : 1
+        for (const [tone, wide] of [
+          [K, 11],
+          [s.secondary, 6],
+          ['#fff', 2],
+        ] as const) {
+          c.strokeStyle = tone
+          c.lineWidth = wide * fade * bright
+          if (fade > 0.03) c.stroke(lines)
+        }
+        c.restore()
+        const beat = Math.floor(m / 62),
+          tones: [string, string, string] = [K, s.secondary, '#fff']
+        for (const { p, when } of posts)
+          for (const from of [when, fall]) {
+            if (!inside(m, from, 360)) continue
+            const [x, y] = now(p),
+              k = 1 - span(m, from, 360)
+            for (let j = 0; j < 4; j++) {
+              const e = noise(j, beat + p.i) * tau
+              strike(
+                c,
+                [x + Math.cos(e) * p.w * 0.4, y + Math.sin(e) * p.h * 0.4],
+                [x + Math.cos(e) * (p.w * 0.5 + 60), y + Math.sin(e) * (p.h * 0.5 + 56)],
+                13 * k,
+                beat + j + p.i,
+                tones,
+                5,
+              )
+            }
+          }
+        const crumble = span(m, fall, 600)
+        if (crumble > 0 && crumble < 1)
+          for (const { p, lift, wide } of posts)
+            for (let i = 0; i < 6; i++) {
+              const n = i + p.i * 7,
+                size = (7 + noise(n, seed) * 12) * (1 - crumble)
+              chunk(
+                c,
+                p.x + (noise(n, seed + 1) - 0.5) * wide * 3 + (noise(n, seed + 2) - 0.5) * 190 * crumble,
+                p.y +
+                  p.h / 2 -
+                  lift +
+                  noise(n, seed + 3) * 90 -
+                  Math.sin(crumble * 3) * 40 +
+                  300 * crumble ** 2,
+                size,
+                crumble * 9 + n,
+                ['#f2e8d6', '#b7a58e', '#6e5c4a'],
+                K,
+              )
+            }
+      },
+    }
+  },
+  // Lifted on moonlight, dressed in ribbon, and set down exactly where it was.
+  'sailor-moon': (a) => {
+    const { s, front: c, back, box, seed } = a,
+      K = inkOf(s),
+      marks = byDistance(a.pieces),
+      gap = Math.min(55, 420 / marks.length),
+      down = 2350
+    const turns = marks.map((p, i) => ({ p, when: 320 + i * gap }))
+    a.cue('sparkle', 1, 0.8)
+    a.cue('rise', 0.5, 1.2)
+    for (const { p, when } of turns) {
+      a.at(when, () => {
+        p.k = 60
+        p.c = 11
+        p.to.y = -46 - noise(p.i, seed) * 34
+        a.cue('sparkle', 0.3, 1 + noise(p.i, seed) * 0.6)
+      })
+      a.at(down + (when - 320) * 0.7, () => {
+        p.to = rest()
+        p.p.sx = 1
+        p.v.sx = 1.4
+        p.filter = ''
+        p.k = 210
+        p.c = 11
+        a.cue('pop', 0.45, 1.3 + noise(p.i, seed) * 0.6)
+      })
+    }
+    a.at(1500, () => {
+      a.cue('whoosh', 1, 1.5)
+      a.shake(5)
+    })
+    /** A tiara, thrown. */
+    const disc = (m: number): XY => {
+      const u = span(m, 1450, 850) * tau
+      return [
+        box.x + box.w * (0.5 - 0.46 * Math.cos(u)),
+        box.y + box.h * (0.5 - 0.36 * Math.sin(u) + 0.1 * Math.sin(u * 2)),
+      ]
+    }
+    return {
+      ms: down + marks.length * gap * 0.7 + 420,
+      say: 320,
+      step(m) {
+        for (const { p, when } of turns) {
+          const k = span(m, when, 1500)
+          if (k <= 0 || m > down) continue
+          // Two and a half twirls, seen from the front.
+          p.p.sx = p.to.sx = Math.cos(k * k * (3 - 2 * k) * tau * 2)
+          p.v.sx = 0
+          p.to.r = Math.sin(m / 260 + p.i) * 5
+          p.filter = `brightness(${(1.1 + Math.abs(p.p.sx) * 0.12).toFixed(2)}) hue-rotate(${Math.round((k * 360 + p.i * 30) % 360)}deg)`
+        }
+      },
+      back(m) {
+        const k = ease(m / 700) * (1 - span(m, down + 100, 400))
+        if (k < 0.03) return
+        const q = Math.min(box.h * 0.46, 260) * k
+        // Centred on the page, where the whole moon and its light fit.
+        back.translate(box.x + box.w / 2, box.y + box.h / 2 + (1 - k) * 160)
+        glow(back, box.w / 2, box.h / 2, '#ffb7de', 0.9 * k)
+        back.rotate(-0.5 + m / 5200)
+        ink(back, moon(q), s.secondary, K, 3)
+        back.fillStyle = '#fff6c9'
+        back.translate(-q * 0.05, 0)
+        back.fill(moon(q * 0.87))
+      },
+      front(m) {
+        for (const { p, when } of turns.slice(0, 12)) {
+          const head = ease((m - when) / 520),
+            tail = span(m, when + 900, 700)
+          if (m < when || tail >= 0.98) continue
+          const [x, y] = now(p),
+            hw = Math.min(190, p.w / 2) + 26
+          for (const strand of [0, Math.PI]) {
+            let part: XY[] = []
+            const lay = () => {
+              if (part.length > 2)
+                ink(
+                  c,
+                  blade(part, (u) => 12 * Math.sin(Math.PI * u) ** 0.4),
+                  strand ? '#fff' : s.primary,
+                  K,
+                  2,
+                )
+              part = []
+            }
+            for (let j = 0; j <= 34; j++) {
+              const u = lerp(tail, head, j / 34),
+                e = u * 11 + m / 210 + strand
+              if (Math.cos(e) < 0) lay()
+              else part.push([x + lerp(-hw, hw, u), y + Math.sin(e) * (p.h / 2 + 15)])
+            }
+            lay()
+          }
+        }
+        if (inside(m, 1450, 850)) {
+          for (let j = 9; j >= 0; j--) {
+            const [x, y] = disc(m - j * 26)
+            if (j) ink(c, twinkle(x, y, 26 - j * 2.2), j % 2 ? '#fff' : s.secondary, K, 1.6)
+            else {
+              c.save()
+              c.translate(x, y)
+              c.scale(1, 0.42)
+              ink(c, sector(20, 40, 0, tau - 0.001), s.secondary, K, 3)
+              c.restore()
+            }
+          }
+        }
+        const drift = span(m, 200, 300) * (1 - span(m, down + 300, 400))
+        for (let i = 0; i < 38; i++) {
+          const u = (noise(i, seed + 1) + m / 2900) % 1,
+            q = (10 + noise(i, seed + 2) * 13) * Math.sin(Math.PI * u) * drift
+          if (q < 2) continue
+          const x = box.x + noise(i, seed + 3) * box.w + Math.sin(m / 420 + i) * 24,
+            y = box.y + box.h - u * box.h
+          ink(
+            c,
+            i % 3 ? twinkle(x, y, q * 1.5) : heart(x, y, q),
+            i % 3 ? (i % 2 ? '#fff' : s.secondary) : i % 2 ? s.primary : '#ff9ccd',
+            K,
+            2,
+          )
+        }
       },
     }
   },

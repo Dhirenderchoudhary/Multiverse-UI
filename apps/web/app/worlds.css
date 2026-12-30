@@ -397,6 +397,43 @@ body {
 .stage[data-universe='marvel'] .power-label svg {
   color: #17120f;
 }
+/* Effect previews: a burst drawn behind and in front of one key */
+.demo .fx-stage {
+  width: 100%;
+  min-height: 236px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+}
+.fx-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.fx-key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border: 3px solid #17120f;
+  border-radius: min(var(--corner), 14px);
+  background: var(--tone);
+  color: #fff;
+}
+.fx-key svg {
+  width: 32px;
+  height: 32px;
+}
+[data-universe='dc'] .fx-key {
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, #fff);
+  background: color-mix(in srgb, var(--tone) 46%, #0b101d);
+}
+[data-universe='anime'] .fx-key {
+  border-color: #1f1a4a;
+}
 /* DC stage: light through a blind, a roofline, and nothing else */
 .stage[data-universe='dc'] {
   color: #edf1ff;

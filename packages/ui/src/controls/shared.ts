@@ -46,6 +46,18 @@ const FX: Record<Power, Fx> = {
   chakra: 'zap',
   'hunter-x-hunter': 'zap',
   'classic-anime': 'zap',
+  'star-shield': 'shatter',
+  'adamantium-claws': 'slash',
+  'quantum-shrink': 'zap',
+  'hellfire-rider': 'dust',
+  'absolute-zero': 'shatter',
+  'poison-garden': 'dust',
+  'emerald-archer': 'slash',
+  'fear-toxin': 'dust',
+  'one-punch-man': 'shatter',
+  jojo: 'shatter',
+  'fullmetal-alchemist': 'zap',
+  'sailor-moon': 'zap',
 }
 export const fxOf = (o?: EffectOptions): Fx => (o?.power && FX[o.power]) || 'shatter'
 

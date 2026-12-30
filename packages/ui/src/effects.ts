@@ -42,6 +42,10 @@ const modes: Record<Power, Mode> = {
   'chaos-magic': 'flame',
   'cosmic-infinity': 'dust',
   symbiote: 'ink',
+  'star-shield': 'star',
+  'adamantium-claws': 'spark',
+  'quantum-shrink': 'dust',
+  'hellfire-rider': 'flame',
   'dark-vigilante': 'smoke',
   'solar-strength': 'flame',
   'speed-force': 'spark',
@@ -50,6 +54,10 @@ const modes: Record<Power, Mode> = {
   'ocean-king': 'bubble',
   'chaos-carnival': 'confetti',
   'cosmic-tyrant': 'stone',
+  'absolute-zero': 'chip',
+  'poison-garden': 'leaf',
+  'emerald-archer': 'spark',
+  'fear-toxin': 'smoke',
   chakra: 'smoke',
   'dragon-ball': 'flame',
   'jujutsu-kaisen': 'ink',
@@ -62,6 +70,10 @@ const modes: Record<Power, Mode> = {
   'chainsaw-man': 'spark',
   'hunter-x-hunter': 'chip',
   'classic-anime': 'confetti',
+  'one-punch-man': 'stone',
+  jojo: 'star',
+  'fullmetal-alchemist': 'chip',
+  'sailor-moon': 'star',
 }
 type Particle = {
   x: number
@@ -231,7 +243,8 @@ function draw(c: CanvasRenderingContext2D, p: Particle, b: Burst, t: number) {
 }
 /** Marvel and anime are drawn on held frames. DC moves continuously. */
 const HOLD: Record<Universe, number> = { marvel: 42, dc: 0, anime: 83 }
-function paint(c: CanvasRenderingContext2D, b: Burst, ms: number, back: boolean) {
+type Drawn = Pick<Burst, 'g' | 's' | 'paint' | 'seed' | 'radius' | 'ttl' | 'box'>
+function paint(c: CanvasRenderingContext2D, b: Drawn, ms: number, back: boolean) {
   if (!ink || !b.paint) return
   const { s, g } = b,
     [w, h] = b.box
@@ -372,6 +385,44 @@ function wake(g: Gesture) {
     frame = requestAnimationFrame(tick)
   }
 }
+const lasting = (s: Settings) => s.duration * (s.universe === 'dc' ? 1.2 : 1.3)
+export interface BurstPlayer {
+  /** How long the burst lasts, in milliseconds. */
+  duration: number
+  /**
+   * Draws the burst as it looks `ms` after the hit, centred on the origin of `c`. `box` is the width
+   * and height of the thing it surrounds. Draw the `back` layer behind that thing and `front` over it.
+   */
+  draw: (
+    c: CanvasRenderingContext2D,
+    ms: number,
+    look?: { box?: [number, number]; layer?: 'back' | 'front'; seed?: number },
+  ) => void
+}
+/** Loads a burst you draw yourself, for previews, posters and canvases with their own clock. */
+export async function loadBurst(options: EffectOptions = {}): Promise<BurstPlayer> {
+  const s = resolve(options)
+  const [table] = await Promise.all([paints(s.universe), tools()])
+  const duration = Math.max(100, lasting(s)),
+    radius = Math.min(620, s.radius * Math.sqrt(s.intensity))
+  return {
+    duration,
+    draw(c, ms, { box = [52, 40] as [number, number], layer, seed = 1 } = {}) {
+      if (s.intensity <= 0 || ms < 0 || ms >= duration) return
+      const b: Drawn = {
+        g: { x: 0, y: 0, phase: 'release', box },
+        s,
+        paint: table[s.power],
+        seed,
+        radius,
+        ttl: duration,
+        box: [box[0] / 2, box[1] / 2],
+      }
+      if (layer !== 'front') paint(c, b, ms, true)
+      if (layer !== 'back') paint(c, b, ms, false)
+    },
+  }
+}
 function spawn(g: Gesture, s: Settings, speak: boolean) {
   const phase = g.phase ?? 'release'
   // A press only squashes the control. The hit belongs to the release.
@@ -399,7 +450,7 @@ function spawn(g: Gesture, s: Settings, speak: boolean) {
     box,
     start: now,
     // Held drawings need a beat longer to read than a continuous move does.
-    ttl: Math.max(100, s.duration * (trail ? 0.36 : s.universe === 'dc' ? 1.2 : 1.3)),
+    ttl: Math.max(100, trail ? s.duration * 0.36 : lasting(s)),
     parts: [],
     seed,
     panel: g.calm || (!g.box && !!g.target && (g.target.offsetWidth > 270 || g.target.offsetHeight > 130)),

@@ -7,12 +7,14 @@ import {
   lerp,
   noise,
   poly,
+  puff,
   star,
   strike,
   tau,
   twinkle,
   type XY,
 } from '../render/brush'
+import { arrow, crow, crystal, flake, flower, leaf } from '../render/props'
 import { byDistance, inkOf, kick, now, others, rest, send, type Act, fit } from './stage'
 
 const span = (m: number, from: number, long: number) => Math.min(1, Math.max(0, (m - from) / long))
@@ -703,6 +705,552 @@ export const dc: Record<string, Act> = {
         }
         const e = (0.5 + Math.sin(m / 80) * 0.12) * (1 - span(m, stand, 200))
         glow(c, 190, 120, s.primary, e * 0.7)
+      },
+    }
+  },
+  // The cold spreads. Everything stops, properly stops, and for a second it is beautiful.
+  'absolute-zero': (a) => {
+    const { front: c, box, hit, seed } = a,
+      K = inkOf(a.s),
+      reach = Math.hypot(box.w, box.h),
+      crack = 2500
+    const ice = byDistance(a.pieces).map((p) => ({ p, when: 160 + (p.d / reach) * 1300 }))
+    a.cue('whoosh', 0.8, 0.5)
+    for (const { p, when } of ice)
+      a.at(when, () => {
+        p.k = 900
+        p.c = 60
+        p.to.r = (noise(p.i, seed) - 0.5) * 3
+        p.filter = 'saturate(.2) brightness(1.28)'
+        a.cue('sparkle', 0.3, 0.8 + noise(p.i, seed) * 0.7)
+      })
+    for (const when of [crack - 420, crack - 160])
+      a.at(when, () => {
+        a.cue('snap', 0.8, 0.8)
+        a.shake(4)
+      })
+    a.at(crack, () => {
+      a.flash()
+      a.stop(110)
+      a.shake(20)
+      a.cue('clang', 1, 1.6)
+      a.cue('boom', 0.8, 1.3)
+      for (const { p } of ice) {
+        p.filter = ''
+        p.k = 230
+        p.c = 13
+        p.to = rest()
+        kick(p, 260, p.a, (noise(p.i, seed + 1) - 0.5) * 260)
+      }
+    })
+    return {
+      ms: crack + 900,
+      say: 500,
+      front(m) {
+        const melt = span(m, crack, 900),
+          cold = smooth(span(m, 0, 1300)) * (1 - span(m, crack, 300))
+        // A thin film of frost on the glass.
+        c.fillStyle = `rgba(196,238,255,${(0.16 * cold).toFixed(3)})`
+        c.fillRect(box.x, box.y, box.w, box.h)
+        const front = smooth(span(m, 60, 1350)) * reach
+        if (m < 1410) {
+          c.save()
+          c.translate(hit[0], hit[1])
+          ink(c, crescent(front, front, 0, tau * 0.999, 12, 0.1), '#e9fbff', '#5bb7ee', 1)
+          c.restore()
+        }
+        const n = 40
+        for (let i = 0; i < n; i++) {
+          // Crystals grow in from the edges of the scene.
+          const side = i % 4,
+            u = noise(i, seed + 3),
+            x = side === 0 ? box.x : side === 1 ? box.x + box.w : box.x + box.w * u,
+            y = side === 2 ? box.y : side === 3 ? box.y + box.h : box.y + box.h * u
+          const a0 = [0, Math.PI, Math.PI / 2, -Math.PI / 2][side] + (noise(i, seed + 4) - 0.5) * 1.1,
+            k =
+              ease(span(m, 300 + noise(i, seed + 5) * 900, 420)) *
+              (1 - span(m, crack + noise(i, seed) * 160, 300))
+          crystal(c, x, y, a0, (46 + noise(i, seed + 6) * 96) * k, (9 + noise(i, seed + 7) * 10) * k, K)
+        }
+        for (const { p, when } of ice) {
+          const k = ease(span(m, when - 60, 220))
+          if (k <= 0) continue
+          const [x, y] = now(p),
+            hw = p.w / 2 + 9,
+            hh = p.h / 2 + 7
+          if (m < crack) {
+            c.save()
+            c.translate(x, y)
+            c.rotate((p.p.r * Math.PI) / 180)
+            const block: XY[] = []
+            const corner: XY[] = [
+              [-hw, -hh],
+              [hw, -hh],
+              [hw, hh],
+              [-hw, hh],
+            ]
+            corner.forEach(([ax, ay], i) => {
+              const [bx, by] = corner[(i + 1) % 4]
+              for (let j = 0; j < 5; j++) {
+                const u = j / 5,
+                  off = (noise(j + i * 7, p.i + seed) - 0.3) * 9
+                block.push([
+                  (lerp(ax, bx, u) + (i === 1 ? off : i === 3 ? -off : 0)) * (0.7 + 0.3 * k),
+                  (lerp(ay, by, u) + (i === 2 ? off : i === 0 ? -off : 0)) * (0.7 + 0.3 * k),
+                ])
+              }
+            })
+            const slab = poly(block)
+            c.globalAlpha = 0.52 * k
+            c.fillStyle = '#a9e4ff'
+            c.fill(slab)
+            c.globalAlpha = k
+            c.strokeStyle = '#f4fdff'
+            c.lineWidth = 2.6
+            c.stroke(slab)
+            // Light runs across the block at an angle.
+            c.clip(slab)
+            c.globalAlpha = 0.5 * k
+            c.fillStyle = '#fff'
+            for (const [at, wide] of [
+              [0.2, 20],
+              [0.34, 7],
+              [0.8, 12],
+            ]) {
+              const px = lerp(-hw, hw, at)
+              c.fill(
+                poly([
+                  [px + hh, -hh - 9],
+                  [px + hh + wide, -hh - 9],
+                  [px - hh + wide, hh + 9],
+                  [px - hh, hh + 9],
+                ]),
+              )
+            }
+            if (m > crack - 420) {
+              c.globalAlpha = 1
+              c.strokeStyle = '#1c6da8'
+              c.lineWidth = 1.8
+              const split = new Path2D()
+              for (let i = 0; i < (m > crack - 160 ? 5 : 2); i++) {
+                let px = (noise(i, p.i + seed) - 0.5) * hw,
+                  py = (noise(i, p.i + 3) - 0.5) * hh
+                split.moveTo(px, py)
+                const e = noise(i, p.i + 5) * tau
+                for (let j = 0; j < 5; j++) {
+                  px += Math.cos(e + (noise(j, i + p.i) - 0.5) * 1.8) * hw * 0.2
+                  py += Math.sin(e + (noise(j, i + p.i) - 0.5) * 1.8) * hh * 0.4
+                  split.lineTo(px, py)
+                }
+              }
+              c.stroke(split)
+            }
+            c.restore()
+            const drips = Math.min(7, Math.max(2, Math.round(p.w / 60)))
+            for (let i = 0; i < drips; i++)
+              crystal(
+                c,
+                p.x + p.p.x + lerp(-hw, hw, (i + 0.5) / drips) * 0.9,
+                p.y + p.p.y + hh - 2,
+                Math.PI / 2,
+                (9 + noise(i, p.i + seed) * 17) * k,
+                3.4 * k,
+                K,
+              )
+          } else {
+            const chips = Math.min(11, 4 + Math.round(p.w / 70))
+            for (let i = 0; i < chips; i++) {
+              const e = noise(i, p.i + seed + 2) * tau,
+                fast = 90 + noise(i, p.i + seed + 3) * 260,
+                size = (9 + noise(i, p.i + seed + 4) * 17) * (1 - melt)
+              crystal(
+                c,
+                p.x + lerp(-hw, hw, noise(i, p.i + seed)) + Math.cos(e) * fast * melt,
+                p.y + Math.sin(e) * hh + Math.sin(e) * fast * melt * 0.6 + 620 * melt * melt,
+                e + melt * 8,
+                size * 1.7,
+                size * 0.46,
+                K,
+              )
+            }
+          }
+        }
+        for (let i = 0; i < 26; i++)
+          flake(
+            c,
+            box.x + noise(i, seed + 8) * box.w + Math.sin(m / 500 + i) * 22,
+            box.y + ((noise(i, seed + 9) * box.h + m * (0.05 + noise(i, seed) * 0.07)) % box.h),
+            (5 + noise(i, seed + 2) * 9) * cold,
+            m / 900 + i,
+            '#f2fcff',
+          )
+      },
+    }
+  },
+  // It comes up from below and it takes its time, because it knows it has already won.
+  'poison-garden': (a) => {
+    const { s, front: c, box, seed } = a,
+      K = inkOf(s),
+      marks = byDistance(a.pieces).slice(0, 14),
+      wilt = 3000
+    const vines = marks.map((p, i) => ({
+      p,
+      when: 60 + i * 60,
+      x: lerp(box.x + 20, box.x + box.w - 20, (i + 0.5) / marks.length),
+      way: noise(i, seed) > 0.5 ? 1 : -1,
+    }))
+    a.cue('whoosh', 0.7, 0.4)
+    for (const { p, when, way } of vines) {
+      a.at(when + 560, () => {
+        p.k = 70
+        p.c = 9
+        p.to.y = 15
+        p.to.x = way * 9
+        p.to.r = way * (3 + noise(p.i, seed + 1) * 6)
+        a.cue('thud', 0.3, 1.5)
+      })
+      a.at(when + 1050, () => a.cue('pop', 0.6, 0.8 + noise(p.i, seed) * 0.8))
+    }
+    a.at(wilt, () => {
+      a.cue('whoosh', 0.9, 1.1)
+      a.shake(6)
+      for (const { p, way } of vines) {
+        p.to = rest()
+        p.k = 190
+        p.c = 9
+        kick(p, 260, -Math.PI / 2, -way * 160)
+      }
+    })
+    return {
+      ms: wilt + 620,
+      say: 900,
+      step(m) {
+        if (m > 900 && m < wilt)
+          for (const { p, way } of vines)
+            p.to.r = way * (3 + noise(p.i, seed + 1) * 6) + Math.sin(m / 330 + p.i) * 2.6
+      },
+      front(m) {
+        for (const { p, when, x, way } of vines) {
+          const k = smooth(span(m, when, 620)) * (1 - smooth(span(m, wilt, 420)))
+          if (k < 0.02) continue
+          const [px, py] = now(p),
+            hw = p.w / 2 + 5,
+            hh = p.h / 2 + 4,
+            foot = box.y + box.h + 12
+          // Up from the ground, then once around whatever it finds.
+          const full = Array.from({ length: 41 }, (_, j): XY => {
+            const u = j / 40
+            if (u < 0.55) {
+              const v = u / 0.55
+              return [
+                lerp(x, px + way * hw, v) +
+                  Math.sin(v * 8 + p.i) * 20 * (1 - v) +
+                  Math.sin(m / 400 + p.i) * 5 * v,
+                lerp(foot, py + hh, v ** 0.9),
+              ]
+            }
+            const e = ((u - 0.55) / 0.45) * 4.4
+            return [px + way * hw * Math.cos(e), py + hh * Math.cos(e * 0.5 + 0.2) - Math.sin(e) * hh * 0.5]
+          })
+          const stem = full.slice(0, Math.max(2, Math.ceil(k * 41)))
+          ink(
+            c,
+            blade(stem, (u) => 13 * (1 - u * 0.72)),
+            '#2f9a45',
+            K,
+            1.8,
+          )
+          for (let j = 5; j < stem.length - 1; j += 5) {
+            const [ax, ay] = stem[j],
+              [bx, by] = stem[j + 1]
+            leaf(
+              c,
+              ax,
+              ay,
+              12 * Math.min(1, (stem.length - j) / 6),
+              Math.atan2(by - ay, bx - ax) + (j % 2 ? 1 : -1),
+              j % 2 ? '#62cf5c' : '#3fb551',
+              K,
+            )
+          }
+          const open = ease(span(m, when + 1000, 260)) * (1 - span(m, wilt, 240))
+          flower(
+            c,
+            px - way * hw * 0.92,
+            py - hh * 0.8,
+            21 * open,
+            m / 900 + p.i,
+            [s.secondary, '#ff9ccb', '#ffe36b'],
+            K,
+          )
+          flower(
+            c,
+            px + way * hw * 0.86,
+            py + hh * 0.7,
+            14 * open,
+            -m / 800,
+            ['#ffd1e6', s.secondary, '#ffe36b'],
+            K,
+          )
+        }
+        for (let i = 0; i < 40; i++) {
+          const u = span(m, wilt + noise(i, seed + 4) * 120, 480)
+          if (u <= 0 || u >= 1) continue
+          const { p } = vines[i % vines.length]
+          leaf(
+            c,
+            p.x + (noise(i, seed + 5) - 0.5) * p.w + Math.sin(u * 8 + i) * 26,
+            p.y + (noise(i, seed + 6) - 0.7) * 60 + u * u * 150,
+            10 * (1 - u * 0.7),
+            u * 9 + i,
+            i % 3 ? s.secondary : '#ffb8da',
+            K,
+          )
+        }
+      },
+    }
+  },
+  // Every element gets its own arrow. The last arrow blinks.
+  'emerald-archer': (a) => {
+    const { s, front: c, hit, seed } = a,
+      K = inkOf(s),
+      marks = byDistance(others(a)),
+      gap = Math.min(110, 1200 / marks.length),
+      last = 420 + marks.length * gap + 200,
+      bang = last + 640
+    const shots = marks.map((p, i) => ({
+      p,
+      when: 380 + i * gap,
+      // From up in the dark on the left, with a little spread.
+      aim: 0.5 + (noise(i, seed) - 0.5) * 0.3,
+      ox: (noise(i, seed + 1) - 0.5) * p.w * 0.72,
+      oy: -p.h * 0.28,
+    }))
+    a.cue('rise', 0.4, 0.7)
+    for (const { p, when, aim, ox } of shots)
+      a.at(when, () => {
+        // It hangs from the arrow by one corner now.
+        p.k = 120
+        p.c = 5
+        p.to.r = Math.max(-13, Math.min(13, (-ox / p.w) * 34))
+        p.to.y = 7
+        kick(p, 460, aim, ox > 0 ? -180 : 180)
+        a.cue('thud', 0.7, 1.5 + noise(p.i, seed) * 0.5)
+        a.shake(4)
+      })
+    a.at(last, () => {
+      a.cue('thud', 1, 1.2)
+      a.shake(9)
+    })
+    for (const wait of [120, 280, 400, 480, 540, 590]) a.at(last + wait, () => a.cue('pop', 0.6, 1.8))
+    a.at(bang, () => {
+      a.flash()
+      a.stop(80)
+      a.shake(26)
+      a.cue('boom', 1.3)
+      for (const p of a.pieces) {
+        p.to = rest()
+        p.k = 170
+        p.c = 12
+        kick(p, p === a.hero ? 300 : 1200, p.a, (noise(p.i, seed + 3) - 0.5) * 700)
+      }
+    })
+    return {
+      ms: bang + 480,
+      say: bang,
+      front(m) {
+        const fly = (
+          x: number,
+          y: number,
+          when: number,
+          aim: number,
+          turn: number,
+          long: number,
+          tone: string,
+        ) => {
+          const k = span(m, when - 130, 130)
+          if (k <= 0 || m > bang) return
+          const away = (1 - k) * 1100,
+            since = Math.max(0, m - when),
+            shiver = Math.sin(since / 9) * 0.13 * Math.exp(-since / 90)
+          const ax = x - Math.cos(aim) * away,
+            ay = y - Math.sin(aim) * away
+          if (k < 1)
+            ink(
+              c,
+              blade(
+                [
+                  [ax - Math.cos(aim) * 340, ay - Math.sin(aim) * 340],
+                  [ax, ay],
+                ],
+                (u) => 13 * u,
+              ),
+              s.secondary,
+              K,
+              1.4,
+            )
+          arrow(c, ax, ay, aim + turn + shiver, long, tone, K, 1.15)
+        }
+        for (const { p, when, aim, ox, oy } of shots) {
+          const [x, y] = now(p),
+            r = (p.p.r * Math.PI) / 180
+          fly(
+            x + ox * Math.cos(r) - oy * Math.sin(r) + 7,
+            y + ox * Math.sin(r) + oy * Math.cos(r) + 5,
+            when,
+            aim,
+            r * 0.4,
+            94,
+            p.i % 3 ? s.primary : s.secondary,
+          )
+        }
+        fly(hit[0], hit[1], last, 0.5, 0, 128, s.secondary)
+        const since = m - last
+        if (since > 0 && m < bang) {
+          const on = [120, 280, 400, 480, 540, 590].some((at) => since > at && since < at + 60)
+          c.save()
+          c.translate(hit[0] - 40, hit[1] - 22)
+          if (on) glow(c, 90, 90, '#ff3b2f', 0.9)
+          c.fillStyle = on ? '#ff5b46' : '#5a1510'
+          c.beginPath()
+          c.arc(0, 0, 7, 0, tau)
+          c.fill()
+          c.restore()
+        }
+        const k = span(m, bang, 440)
+        if (k <= 0 || k >= 1) return
+        c.translate(hit[0], hit[1])
+        glow(c, 520, 360, s.secondary, 1 - k)
+        ink(c, star(20, 80 + 520 * ease(k), 60 + 380 * ease(k), 0.66, seed, ease(k) * 0.72), s.primary, K, 3)
+        const ring = 90 + 620 * ease(k)
+        ink(c, crescent(ring, ring * 0.66, 0, tau * 0.999, 30 * (1 - k), 0.1), s.secondary, K, 2)
+      },
+    }
+  },
+  // Nothing on the page has moved. It only looks that way to you.
+  'fear-toxin': (a) => {
+    const { s, front: c, back, box, hit, seed } = a,
+      K = inkOf(s),
+      over = 3100,
+      marks = others(a)
+    const doubles = [...marks]
+      .sort((p, q) => noise(p.i, seed) - noise(q.i, seed))
+      .slice(0, 6)
+      .map((p) => {
+        const q = a.ghost(p)
+        q.opacity = 0
+        q.k = 40
+        q.c = 7
+        return q
+      })
+    a.cue('dust', 1.2, 0.5)
+    for (const when of [700, 1500, 2250])
+      a.at(when, () => {
+        a.cue('slash', 0.5, 0.5)
+        a.cue('thud', 0.8, 0.6)
+        a.shake(8)
+        for (const p of marks) kick(p, 260, noise(p.i, seed + when) * tau, (noise(p.i, when) - 0.5) * 300)
+      })
+    a.at(over, () => {
+      a.flash()
+      a.stop(120)
+      a.cue('snap', 1.4)
+      for (const p of a.pieces) {
+        p.to = rest()
+        p.filter = ''
+        p.k = 300
+        p.c = 22
+      }
+      for (const q of doubles) q.opacity = 0
+    })
+    return {
+      ms: over + 260,
+      say: 700,
+      step(m) {
+        if (m > over) return
+        const e = smooth(span(m, 200, 900))
+        for (const p of a.pieces) {
+          const n = p.i * 1.7 + seed
+          p.k = 70
+          p.c = 9
+          p.to.x = Math.sin(m / 290 + n) * 24 * e
+          p.to.y = Math.cos(m / 340 + n * 1.3) * 15 * e
+          p.to.r = Math.sin(m / 380 + n) * 8 * e
+          p.to.sx = 1 + Math.sin(m / 210 + n) * 0.17 * e
+          p.to.sy = 1 - Math.sin(m / 210 + n) * 0.24 * e
+          p.filter = `hue-rotate(${Math.round(Math.sin(m / 420 + n) * 75 * e)}deg) contrast(${(1 + 0.35 * e).toFixed(2)})`
+        }
+        doubles.forEach((q, i) => {
+          const pulse = Math.sin(m / 460 + i * 2)
+          q.opacity = Math.max(0, pulse * 0.42 * e)
+          q.to.sx = q.to.sy = 1.35 + pulse * 0.25
+          q.to.x = Math.cos(m / 520 + i) * 60
+          q.to.y = -24 + Math.sin(m / 610 + i) * 40
+          q.filter = 'hue-rotate(80deg) contrast(1.5) blur(1.5px)'
+        })
+      },
+      back(m) {
+        back.translate(hit[0], hit[1])
+        glow(back, box.w * 0.6, box.h * 0.7, s.primary, 0.55 * span(m, 0, 700) * (1 - span(m, over, 200)))
+      },
+      front(m) {
+        const e = smooth(span(m, 100, 900)) * (1 - span(m, over, 120))
+        if (e > 0) {
+          const dark = c.createRadialGradient(
+            hit[0],
+            hit[1],
+            120,
+            hit[0],
+            hit[1],
+            Math.max(box.w, box.h) * 0.72,
+          )
+          dark.addColorStop(0, 'rgba(10,8,4,0)')
+          dark.addColorStop(1, `rgba(10,8,4,${(0.82 * e).toFixed(3)})`)
+          c.fillStyle = dark
+          c.fillRect(0, 0, innerWidth, innerHeight)
+        }
+        // Eyes open wherever you are not looking.
+        for (let i = 0; i < 9; i++) {
+          const open = Math.sin(m / 300 + i * 2.6) - 0.35
+          if (open <= 0 || e < 0.4) continue
+          const edge = (i / 9) * tau + Math.floor((m / 300 + i * 2.6) / tau) * 1.3,
+            x = box.x + box.w / 2 + Math.cos(edge) * box.w * 0.45,
+            y = box.y + box.h / 2 + Math.sin(edge) * box.h * 0.42,
+            q = 17 + noise(i, seed) * 15
+          c.fillStyle = s.secondary
+          for (const d of [-1, 1])
+            c.fill(
+              poly([
+                [x + d * q * 0.35, y + q * 0.12],
+                [x + d * q * 1.25, y - q * 0.42 * open * 1.6],
+                [x + d * q * 1.05, y + q * 0.2],
+                [x + d * q * 0.6, y + q * 0.32 * open * 1.6],
+              ]),
+            )
+        }
+        for (const [flock, when] of [700, 1500, 2250].entries())
+          for (let i = 0; i < 13; i++) {
+            const u = span(m, when + noise(i, seed + flock) * 260, 760)
+            if (u <= 0 || u >= 1) continue
+            const way = flock % 2 ? -1 : 1,
+              x = way > 0 ? lerp(-60, innerWidth + 60, u) : lerp(innerWidth + 60, -60, u),
+              y = box.y + box.h * (0.12 + noise(i, seed + flock + 3) * 0.7) + Math.sin(u * 7 + i) * 40
+            ink(c, crow(x, y, 20 + noise(i, seed + 5) * 24, m / 34 + i * 2), '#07080c', s.primary, 1.4)
+          }
+        for (let i = 0; i < 22; i++) {
+          const k = (noise(i, seed + 6) + m / 2600) % 1,
+            q = (30 + noise(i, seed + 7) * 46) * Math.sin(Math.PI * k) * e
+          puff(
+            c,
+            box.x + noise(i, seed + 8) * box.w + Math.sin(m / 600 + i) * 40,
+            box.y + box.h + 20 - k * 150,
+            q,
+            i % 3 ? '#9a5a1c' : '#a9c832',
+            i % 3 ? '#4f2a0c' : '#5b7413',
+            K,
+            i + m / 1400,
+          )
+        }
       },
     }
   },

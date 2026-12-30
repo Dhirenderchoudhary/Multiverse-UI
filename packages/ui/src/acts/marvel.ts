@@ -15,7 +15,8 @@ import {
   tau,
   type XY,
 } from '../render/brush'
-import { byDistance, fit, inkOf, kick, now, others, send, type Act, type Piece } from './stage'
+import { chain, flames, shield } from '../render/props'
+import { byDistance, fit, inkOf, kick, now, others, rest, send, type Act, type Piece } from './stage'
 
 const span = (m: number, from: number, long: number) => Math.min(1, Math.max(0, (m - from) / long))
 const inside = (m: number, from: number, long: number) => m >= from && m < from + long
@@ -765,6 +766,370 @@ export const marvel: Record<string, Act> = {
             }
         })
         ink(c, goo(hit[0], hit[1], 30, 24, 1 - span(m, leave, 400), m), '#0b0a12', s.secondary, 1)
+      },
+    }
+  },
+  // One throw. It finds every element by itself and comes home.
+  'star-shield': (a) => {
+    const { s, front: c, hit, seed } = a,
+      K = inkOf(s)
+    const left = others(a),
+      marks: Piece[] = []
+    let at: XY = hit
+    while (left.length && marks.length < 13) {
+      // A good ricochet crosses the page. The nearest neighbour would only look like a rattle.
+      left.sort(
+        (p, q) =>
+          Math.abs(Math.hypot(p.x - at[0], p.y - at[1]) - 320) -
+          Math.abs(Math.hypot(q.x - at[0], q.y - at[1]) - 320),
+      )
+      const next = left.shift()!
+      marks.push(next)
+      at = [next.x, next.y]
+    }
+    const gap = Math.max(95, Math.min(170, 1500 / marks.length)),
+      first = 360,
+      home = first + (marks.length + 1) * gap
+    const stops: XY[] = [hit, ...marks.map((p): XY => [p.x, p.y]), hit]
+    a.cue('rise', 0.5, 1.5)
+    a.at(first, () => {
+      a.cue('whoosh', 1, 1.3)
+      a.shake(6)
+    })
+    marks.forEach((p, i) =>
+      a.at(first + (i + 1) * gap, () => {
+        const way = Math.atan2(stops[i + 1][1] - stops[i][1], stops[i + 1][0] - stops[i][0])
+        kick(p, 1150, way, noise(i, seed) > 0.5 ? 420 : -420)
+        a.cue('clang', 0.7, 1 + i * 0.06)
+        a.shake(6)
+      }),
+    )
+    a.at(home, () => {
+      a.stop(70)
+      a.shake(16)
+      a.cue('thud', 1.1)
+      a.cue('clang', 0.8, 0.8)
+      if (a.hero) kick(a.hero, 700, Math.PI / 2)
+    })
+    return {
+      ms: home + 420,
+      say: first + gap,
+      front(m) {
+        const leg = Math.min(marks.length + 1, Math.max(0, (m - first) / gap)),
+          i = Math.min(marks.length, Math.floor(leg)),
+          k = leg - i
+        const pos = (n: number, u: number): XY => [
+          lerp(stops[n][0], stops[n + 1][0], u),
+          lerp(stops[n][1], stops[n + 1][1], u),
+        ]
+        const [x, y] = pos(i, k),
+          size = 46 * ease(m / 260) * (1 - span(m, home + 160, 200))
+        if (leg > 0 && m < home) {
+          // The streak it leaves bends at every wall.
+          for (const [back, tone] of [
+            [1, s.primary],
+            [0, s.secondary],
+          ] as const) {
+            const n = i - back
+            if (n < 0) continue
+            ink(
+              c,
+              blade(
+                [pos(n, back ? k * 0.8 : 0), pos(n, back ? 1 : k)],
+                (u) => (back ? 26 * (1 - k) : 54) * u + 2,
+              ),
+              tone,
+              K,
+              2,
+            )
+          }
+        }
+        marks.forEach((_, j) => {
+          const u = span(m, first + (j + 1) * gap - 10, 260)
+          if (u <= 0 || u >= 1) return
+          c.save()
+          c.translate(stops[j + 1][0], stops[j + 1][1])
+          blast(c, 96, 84, u, seed + j, '#ffe14a', K, '#fff', 11)
+          c.restore()
+        })
+        shield(c, x, y, size, m * 0.05, [s.secondary, s.primary], K)
+        c.translate(hit[0], hit[1])
+        const wave = span(m, home, 380)
+        for (const [d, tone] of [
+          [1, s.secondary],
+          [0.8, '#fff'],
+          [0.6, s.primary],
+        ] as const)
+          if (wave > 0 && wave < 1)
+            ink(
+              c,
+              crescent(
+                70 + 460 * d * ease(wave),
+                50 + 330 * d * ease(wave),
+                0,
+                tau * 0.999,
+                38 * (1 - wave),
+                0.1,
+              ),
+              tone,
+              K,
+              2.4,
+            )
+      },
+    }
+  },
+  // Three swipes. The first one opens the page, the other two make sure.
+  'adamantium-claws': (a) => {
+    const { s, front: c, hit, box, seed } = a,
+      K = inkOf(s),
+      far = Math.hypot(box.w, box.h) * 0.62
+    const swipes = [
+      { when: 260, angle: -0.55 },
+      { when: 640, angle: 0.5 },
+      { when: 1000, angle: -0.95 },
+    ]
+    const shut = 1750
+    swipes.forEach(({ when, angle }, i) =>
+      a.at(when, () => {
+        const nx = -Math.sin(angle),
+          ny = Math.cos(angle)
+        a.cue('slash', 1.1, 1 + i * 0.12)
+        a.shake(i > 1 ? 22 : 12)
+        if (i > 1) {
+          a.flash()
+          a.stop(80)
+        }
+        for (const p of a.pieces) {
+          const way = (p.x - hit[0]) * nx + (p.y - hit[1]) * ny > 0 ? 1 : -1,
+            halves = i ? undefined : a.cut(p, hit, angle)
+          if (halves)
+            halves.forEach((q, j) => {
+              q.k = 170
+              q.c = 17
+              q.to.x = nx * 26 * (j ? 1 : -1) + Math.cos(angle) * 14 * (j ? 1 : -1)
+              q.to.y = ny * 26 * (j ? 1 : -1) + Math.sin(angle) * 14 * (j ? 1 : -1)
+              q.to.r = j ? 3 : -3
+            })
+          else kick(p, 620, Math.atan2(ny * way, nx * way), (noise(p.i, seed + i) - 0.5) * 500)
+        }
+        if (i) a.ghosts().forEach((q) => kick(q, 420, angle, (noise(q.i, seed + i) - 0.5) * 300))
+      }),
+    )
+    a.at(shut, () => {
+      a.cue('clang', 0.7, 1.4)
+      a.ghosts().forEach((q) => {
+        q.to = rest()
+        q.k = 420
+        q.c = 32
+      })
+    })
+    a.at(shut + 300, () => a.pieces.forEach(a.mend))
+    return {
+      ms: shut + 340,
+      say: 260,
+      front(m) {
+        c.translate(hit[0], hit[1])
+        for (const { when, angle } of swipes) {
+          const head = ease((m - when + 60) / 150),
+            heal = span(m, when + 330, 420) ** 1.4
+          if (m < when - 60 || heal >= 1) continue
+          c.save()
+          c.rotate(angle)
+          for (let j = -1; j < 2; j++) {
+            const long = far * (1 - Math.abs(j) * 0.12)
+            const cut = Array.from({ length: 21 }, (_, i): XY => {
+              const u = lerp(heal * 0.4, head, i / 20)
+              return [
+                lerp(-long, long, u),
+                j * 54 - Math.sin(u * Math.PI) * 26 + (noise(i, seed + j) - 0.5) * 5,
+              ]
+            })
+            const wide = (k: number) => (u: number) => k * Math.sin(Math.PI * u) ** 0.7 * (1 - heal)
+            // Torn paper: a pale edge, then nothing behind it.
+            ink(c, blade(cut, wide(34)), '#fffdf4', K, 2.6)
+            c.fillStyle = j ? s.primary : s.secondary
+            c.fill(blade(cut, wide(23)))
+            c.fillStyle = K
+            c.fill(blade(cut, wide(15)))
+          }
+          if (head < 1) {
+            c.translate(lerp(-far, far, head), 0)
+            blast(c, 130, 150, 0.2, seed, '#fff', K, s.secondary, 13)
+          }
+          c.restore()
+        }
+      },
+    }
+  },
+  // Everything goes down to ant size and gets in line. One of them comes back wrong.
+  'quantum-shrink': (a) => {
+    const { s, front: c, hit, box, seed } = a,
+      K = inkOf(s),
+      line = byDistance(a.pieces),
+      giant = [...others(a)].sort((p, q) => Math.abs(p.w - 190) - Math.abs(q.w - 190))[0] ?? a.pieces[0]
+    const grow = 2350,
+      done = grow + 720,
+      rx = Math.min(330, box.w * 0.34),
+      ry = Math.min(150, box.h * 0.3)
+    const cx = Math.max(box.x + rx + 40, Math.min(box.x + box.w - rx - 40, hit[0])),
+      cy = Math.max(box.y + ry + 40, Math.min(box.y + box.h - ry - 40, hit[1]))
+    const track = (k: number): XY => {
+      const e = k * tau
+      return [
+        cx + Math.cos(e) * rx * (1 + Math.sin(e * 3) * 0.14),
+        cy + Math.sin(e) * ry * (1 + Math.cos(e * 2) * 0.2),
+      ]
+    }
+    a.cue('boing', 0.9, 0.6)
+    line.forEach((p, i) =>
+      a.at(60 + i * 26, () => {
+        p.k = 120
+        p.c = 15
+        p.to.sx = p.to.sy = Math.max(0.07, Math.min(0.4, 52 / p.w))
+        a.cue('pop', 0.4, 1.9 - i * 0.03)
+      }),
+    )
+    a.at(grow, () => {
+      a.cue('boom', 1.2, 0.8)
+      a.cue('boing', 1, 0.5)
+      a.shake(24)
+      a.flash()
+      giant.k = 200
+      giant.c = 11
+      giant.to.sx = giant.to.sy = Math.min(4.5, Math.max(1.6, 620 / giant.w))
+      giant.to.r = -5
+      giant.el.style.zIndex = '9'
+      send(giant, cx, cy)
+      for (const p of line) if (p !== giant) kick(p, 900, Math.atan2(p.y + p.p.y - cy, p.x + p.p.x - cx), 300)
+    })
+    a.at(done, () => {
+      a.cue('boing', 0.9)
+      for (const p of line) {
+        p.to = rest()
+        p.k = 190
+        p.c = 11
+      }
+    })
+    return {
+      ms: done + 200,
+      say: grow,
+      step(m) {
+        if (m < 480 || m > grow) return
+        line.forEach((p, i) => {
+          send(p, ...track(i / line.length + (m - 480) * 0.00016))
+          // They waddle.
+          p.to.r = Math.sin(m / 55 + i * 2) * 13
+        })
+      },
+      front(m) {
+        // The room falls away around them.
+        const zoom = span(m, 0, 700)
+        if (zoom < 1)
+          for (let i = 0; i < 7; i++) {
+            const d = 1 - ((i / 7 + zoom * 1.6) % 1),
+              fat = 20 * d * (1 - zoom)
+            if (fat < 1.4) continue
+            const frame = new Path2D(),
+              gw = 60 + d * box.w * 0.6,
+              gh = 40 + d * box.h * 0.6
+            frame.roundRect(hit[0] - gw, hit[1] - gh, gw * 2, gh * 2, 24)
+            frame.roundRect(hit[0] - gw + fat, hit[1] - gh + fat, (gw - fat) * 2, (gh - fat) * 2, 18)
+            ink(c, frame, [s.primary, '#fff', s.secondary][i % 3], K, 2)
+          }
+        if (inside(m, 480, grow - 480)) {
+          // Crumbs, so they have a reason to walk.
+          c.fillStyle = K
+          for (let i = 0; i < 48; i++) {
+            const [x, y] = track(i / 48)
+            c.fillRect(x + (noise(i, seed) - 0.5) * 16, y + 18 + (noise(i, seed + 1) - 0.5) * 8, 3, 3)
+          }
+        }
+        c.translate(cx, cy)
+        blast(c, 620, 430, span(m, grow - 10, 460), seed, s.secondary, K, '#fff', 22)
+      },
+    }
+  },
+  // The chain finds them one by one, and whatever it touches burns.
+  'hellfire-rider': (a) => {
+    const { s, front: c, back, box, hit, seed } = a,
+      K = inkOf(s),
+      marks = byDistance(others(a)),
+      gap = Math.min(120, 1200 / marks.length),
+      out = 300 + marks.length * gap + 700
+    const lit = new Set<Piece>(),
+      tones = ['#c01804', s.primary, s.secondary, '#fff3c0']
+    a.cue('rise', 0.7, 0.6)
+    marks.forEach((p, i) => {
+      const when = 300 + i * gap
+      a.at(when, () => {
+        lit.add(p)
+        p.filter = 'sepia(.7) saturate(3) hue-rotate(-18deg) brightness(1.08)'
+        // Yanked toward the rider, and turned over on the way.
+        kick(p, 820, p.a + Math.PI, noise(i, seed) > 0.5 ? 340 : -340)
+        a.shake(6)
+        a.cue('clang', 0.45, 0.7 + noise(i, seed) * 0.4)
+        a.cue('dust', 0.4, 1.4)
+      })
+    })
+    a.at(out, () => {
+      a.flash()
+      a.stop(70)
+      a.shake(24)
+      a.cue('boom', 1.2, 0.9)
+      for (const p of a.pieces) {
+        p.filter = ''
+        kick(p, 780, p === a.hero ? -Math.PI / 2 : p.a - 0.4, 200)
+      }
+      lit.clear()
+    })
+    return {
+      ms: out + 460,
+      say: 300,
+      step(m) {
+        for (const p of lit) p.p.r += Math.sin(m / 24 + p.i) * 0.5
+      },
+      back(m) {
+        const up = ease(m / 700) * (1 - span(m, out, 260))
+        flames(back, box.x - 20, box.x + box.w + 20, box.y + box.h, 150 * up, Math.floor(m / 68), tones, K)
+      },
+      front(m) {
+        const beat = Math.floor(m / 68)
+        for (const p of lit) {
+          const [x, y] = now(p),
+            age = ease((m - 300) / 300)
+          flames(
+            c,
+            x - p.w * 0.48,
+            x + p.w * 0.48,
+            y - p.h * 0.36,
+            Math.min(58, 26 + p.h * 0.5) * age,
+            beat + p.i,
+            tones,
+            K,
+          )
+        }
+        marks.forEach((p, i) => {
+          const when = 300 + i * gap,
+            k = ease((m - when + 90) / 100) * (1 - span(m, when + 130, 150))
+          if (k <= 0.02) return
+          const [x, y] = now(p),
+            dx = (x - hit[0]) * k,
+            dy = (y - hit[1]) * k,
+            l = Math.hypot(dx, dy) || 1,
+            wave = 70 * (1 - span(m, when - 90, 150)) + 8
+          const lash = Array.from({ length: 19 }, (_, j): XY => {
+            const u = j / 18,
+              off = Math.sin(u * 7 + m / 40 + i) * wave * Math.sin(Math.PI * u)
+            return [hit[0] + dx * u - (dy / l) * off, hit[1] + dy * u + (dx / l) * off]
+          })
+          chain(c, lash, 10, '#c9ccd6', K)
+          c.save()
+          c.translate(hit[0] + dx, hit[1] + dy)
+          ink(c, star(10, 34, 34, 0.55, seed + beat), s.secondary, K, 2.4)
+          c.restore()
+        })
+        c.translate(hit[0], hit[1])
+        blast(c, 600, 430, span(m, out - 10, 440), seed, s.primary, K, s.secondary, 20)
       },
     }
   },

@@ -11,6 +11,7 @@ import {
   noise,
   poly,
   pop,
+  puff,
   sector,
   star,
   strike,
@@ -20,6 +21,7 @@ import {
   type Paint,
   type XY,
 } from './brush'
+import { arrow, crow, crystal, flake, flower, leaf } from './props'
 const K = INK.dc
 
 /** 0 before `from`, 1 after `from + long`. */
@@ -689,5 +691,257 @@ export const dc: Record<string, Paint> = {
           )
       }
     })
+  },
+  // Ice grows out of it in a moment and stands there. Then something taps it.
+  'absolute-zero': (b) => {
+    const { c, t, r, w, h, s, seed } = b
+    const crack = span(t, 0.56, 0.4)
+    if (b.back) {
+      glow(c, w + r, h + r, s.secondary, 0.65 * s.glow * ease(t * 6) * (1 - crack))
+      for (let i = 0; i < 7; i++) {
+        const a = noise(i, seed + 8) * tau,
+          d = 0.7 + noise(i, seed + 9) * 0.55
+        flake(
+          c,
+          Math.cos(a) * (w + r * d),
+          Math.sin(a) * (h + r * d * 0.8) + t * 60,
+          (9 + noise(i, seed) * 12) * ease(t * 4) * (1 - span(t, 0.7, 0.28)),
+          t * (i % 2 ? 2 : -2),
+          '#eafcff',
+        )
+      }
+    }
+    const n = b.back ? 24 : 9
+    for (let i = 0; i < n; i++) {
+      // In front, only icicles that hang from the lower edge.
+      const a = b.back
+          ? ((i + noise(i, seed) * 0.6) / n) * tau
+          : Math.PI / 2 + (noise(i, seed + 4) - 0.5) * 0.2,
+        late = b.back ? noise(i, seed + 1) * 0.1 : 0.05 + noise(i, seed + 1) * 0.12
+      const grow = pop(span(t, late, 0.16), 0.9),
+        fall = span(crack, noise(i, seed + 2) * 0.3, 0.7),
+        long =
+          (b.back ? r * (0.42 + noise(i, seed + 3) * 0.66) : 9 + noise(i, seed + 3) * 20) * grow * (1 - fall)
+      const wide = (b.back ? 8 + noise(i, seed + 5) * 9 : 3.4) * Math.min(1, grow) * (1 - fall * 0.6)
+      const x = b.back ? Math.cos(a) * w * 0.86 : lerp(-w * 0.92, w * 0.92, (i + 0.5) / n),
+        y = b.back ? Math.sin(a) * h * 0.74 : h - 1
+      crystal(
+        c,
+        x + Math.cos(a) * r * 0.75 * ease(fall),
+        y + Math.sin(a) * r * 0.5 * ease(fall) + fall * fall * r * 0.9,
+        a + fall * (noise(i, seed + 6) - 0.5) * 5,
+        long,
+        wide,
+        K,
+      )
+    }
+    if (b.back && crack > 0 && crack < 0.7) {
+      const k = crack / 0.7
+      ink(
+        c,
+        crescent(w + r * (0.5 + k), h + r * (0.4 + k * 0.8), 0, tau * 0.999, 9 * (1 - k), 0.1),
+        '#fff',
+        K,
+        1,
+      )
+    }
+  },
+  // Vines feel their way out, flower, and pull back in.
+  'poison-garden': (b) => {
+    const { c, t, r, w, h, s, seed } = b
+    if (b.back) glow(c, w + r, h + r, s.primary, 0.6 * s.glow * ease(t * 5) * (1 - span(t, 0.7, 0.28)))
+    const n = b.back ? 11 : 4,
+      wilt = span(t, 0.66, 0.32)
+    for (let i = 0; i < n; i++) {
+      const late = noise(i, seed + 1) * 0.14,
+        k = ease(span(t, late, 0.42)) * (1 - wilt ** 1.6)
+      if (k < 0.04) continue
+      const way = i % 2 ? 1 : -1,
+        // The ones in front stay along the edges, clear of the label.
+        a0 = b.back ? ((i + noise(i, seed) * 0.5) / n) * tau : [-2.5, -0.6, 0.6, 2.5][i],
+        step = (r * (b.back ? 1.25 : 0.55) * (0.75 + noise(i, seed + 2) * 0.5)) / 26
+      let x = Math.cos(a0) * w * (b.back ? 0.88 : 1),
+        y = Math.sin(a0) * h * (b.back ? 0.8 : 1.05)
+      const stem: XY[] = [[x, y]],
+        aim: number[] = [a0]
+      for (let j = 1; j <= Math.floor(26 * k); j++) {
+        const u = j / 26,
+          a = a0 + way * (u ** 2.2 * 5.2 - 0.5 * Math.sin(u * 5)) + Math.sin(t * 9 + i) * 0.1 * u
+        x += Math.cos(a) * step
+        y += Math.sin(a) * step
+        stem.push([x, y])
+        aim.push(a)
+      }
+      if (stem.length < 3) continue
+      ink(
+        c,
+        blade(stem, (u) => (b.back ? 12 : 6) * (1 - u * 0.8)),
+        '#2f9a45',
+        K,
+        1.6,
+      )
+      for (const [q, j] of [6, 11, 16].entries())
+        if (stem[j])
+          leaf(
+            c,
+            stem[j][0],
+            stem[j][1],
+            (b.back ? 10 : 6) * Math.min(1, (stem.length - j) / 5),
+            aim[j] + (q % 2 ? 0.9 : -0.9),
+            q % 2 ? '#62cf5c' : '#3fb551',
+            K,
+          )
+      const bloom = pop(span(t, late + 0.26, 0.22), 0.9) * (1 - wilt)
+      const end = stem[stem.length - 1]
+      if (b.back || i % 2)
+        flower(
+          c,
+          end[0],
+          end[1],
+          (b.back ? 15 : 9) * bloom * (0.8 + noise(i, seed + 3) * 0.5),
+          t * 2 * way + i,
+          [s.secondary, '#ff9ccb', '#ffe36b'],
+          K,
+        )
+    }
+    if (!b.back) return
+    for (let i = 0; i < 12; i++) {
+      const u = span(t, 0.3 + noise(i, seed + 5) * 0.2, 0.5)
+      if (u <= 0 || u >= 1) continue
+      const a = noise(i, seed + 6) * tau
+      leaf(
+        c,
+        Math.cos(a) * (w + r * (0.5 + u * 0.6)) + Math.sin(u * 9 + i) * 12,
+        Math.sin(a) * (h + r * 0.6) + u * u * r * 0.7,
+        7 * (1 - u) + 2,
+        u * 8 + i,
+        i % 2 ? s.secondary : '#ffb8da',
+        K,
+      )
+    }
+  },
+  // A whole quiver, from every side, and every one of them hits.
+  'emerald-archer': (b) => {
+    if (!b.back) return
+    const { c, t, r, w, h, s, seed } = b
+    ;[1, 0.72, 0.44].forEach((k, i) => {
+      const open = ease(span(t, i * 0.05, 0.2)),
+        thin = 1 - span(t, 0.38 + i * 0.05, 0.4)
+      if (thin <= 0) return
+      ink(
+        c,
+        crescent((w + r * 0.95 * k) * open, (h + r * 0.85 * k) * open, 0, tau * 0.999, r * 0.17 * thin, 0.06),
+        i % 2 ? '#f2f7e4' : s.primary,
+        K,
+        1.6,
+      )
+    })
+    const n = 13
+    for (let i = 0; i < n; i++) {
+      const a = ((i + noise(i, seed) * 0.7) / n) * tau,
+        when = 0.02 + ((i * 5) % n) * 0.024,
+        fly = span(t, when, 0.07),
+        drop = span(t, 0.62 + noise(i, seed + 1) * 0.12, 0.26)
+      if (fly <= 0 || drop >= 1) continue
+      const rim: XY = [Math.cos(a) * (w - 3), Math.sin(a) * (h - 3)],
+        aim = Math.atan2(Math.sin(a) * (h + r * 0.7), Math.cos(a) * (w + r * 0.7)),
+        away = r * 3.2 * (1 - fly) - 5
+      const x = rim[0] + Math.cos(aim) * away,
+        y = rim[1] + Math.sin(aim) * away
+      if (fly < 1)
+        ink(
+          c,
+          blade(
+            [
+              [x + Math.cos(aim) * r * 1.5, y + Math.sin(aim) * r * 1.5],
+              [x, y],
+            ],
+            (u) => 9 * u,
+          ),
+          s.secondary,
+          K,
+          1,
+        )
+      const since = Math.max(0, t - when - 0.07),
+        shiver = Math.sin(since * 130) * 0.16 * Math.exp(-since * 13)
+      arrow(
+        c,
+        x + Math.cos(aim) * drop * 20,
+        y + Math.sin(aim) * drop * 20 + drop * drop * r * 1.3,
+        aim + Math.PI + shiver + drop * (i % 2 ? 1.6 : -1.6),
+        r * (0.5 + noise(i, seed + 2) * 0.16),
+        i % 3 ? s.primary : s.secondary,
+        K,
+        1 - drop * 0.5,
+      )
+    }
+  },
+  // Gas, and in the gas a face, and out of the face the crows.
+  'fear-toxin': (b) => {
+    const { c, t, r, w, h, s, seed } = b
+    if (b.back) {
+      glow(c, w + r * 1.1, h + r * 1.1, s.primary, 0.8 * s.glow * (1 - t))
+      for (let i = 0; i < 13; i++) {
+        const a = (i / 13) * tau + t * 1.4 + noise(i, seed),
+          d = ease(t * 2.6) * (0.4 + noise(i, seed + 1) * 0.6),
+          q =
+            (17 + noise(i, seed + 2) * 24) *
+            ease(t * 6) *
+            (1 - span(t, 0.42 + noise(i, seed + 3) * 0.2, 0.36))
+        puff(
+          c,
+          Math.cos(a) * (w * 0.8 + r * d),
+          Math.sin(a) * (h * 0.7 + r * d * 0.8) - t * 26,
+          q,
+          i % 3 ? '#9a5a1c' : '#a9c832',
+          i % 3 ? '#4f2a0c' : '#5b7413',
+          K,
+          i + t * 2,
+        )
+      }
+      // It is there for a few frames at a time.
+      const seen = t > 0.1 && t < 0.62 && Math.sin(t * 61 + seed) > -0.55
+      if (seen) {
+        const k = 0.86 + t * 0.5,
+          x = (w + r * 0.62) * k,
+          y = (h + r * 0.72) * k
+        c.fillStyle = s.secondary
+        for (const d of [-1, 1])
+          c.fill(
+            poly([
+              [d * x * 0.62, -y * 0.3],
+              [d * x * 1.06, -y * 0.74],
+              [d * x * 1.0, -y * 0.3],
+              [d * x * 0.8, -y * 0.12],
+            ]),
+          )
+        const grin: XY[] = Array.from({ length: 15 }, (_, i) => {
+          const u = (i / 14) * 2 - 1
+          return [u * x * 0.74, y * (0.86 - u * u * 0.34) + (i % 2 ? 9 : -7)]
+        })
+        c.fill(blade(grin, (u) => 9 * Math.sin(Math.PI * u) ** 0.5))
+        // Stitches.
+        c.strokeStyle = s.secondary
+        c.lineWidth = 2.4
+        for (const [px, py] of grin.filter((_, i) => i % 2))
+          c.stroke(new Path2D(`M${px} ${py - 13}V${py + 9}`))
+      }
+      return
+    }
+    for (let i = 0; i < 9; i++) {
+      const u = span(t, 0.1 + noise(i, seed + 5) * 0.26, 0.58)
+      if (u <= 0 || u >= 1) continue
+      const a = -Math.PI * noise(i, seed + 6),
+        far = 0.3 + ease(u) * 1.3
+      const x = Math.cos(a) * (w + r * far),
+        y = -h - 12 + Math.sin(a) * r * far * 0.9
+      ink(
+        c,
+        crow(x, y, (10 + noise(i, seed + 7) * 12) * Math.sin(Math.PI * u) ** 0.5, t * 44 + i * 2),
+        '#0a0b10',
+        i % 2 ? s.primary : '#5d6b20',
+        1,
+      )
+    }
   },
 }
