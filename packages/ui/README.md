@@ -1,40 +1,47 @@
 # Multiverse UI for React
 
-By [Dhirender Choudhary](https://github.com/Dhirenderchoudhary)
+I built Multiverse UI to bring comic book physics to React. Pull a web to set a slider, swing a hammer to confirm an action, or snap six stones to scatter the page.
 
-Install the package in a project with React 19 and React DOM 19.
+[Gallery](https://multiverse-ui.dhirenderchoudhary.com/) · [Playground](https://multiverse-ui.dhirenderchoudhary.com/playground) · [Effects](https://multiverse-ui.dhirenderchoudhary.com/effects) · [Docs](https://multiverse-ui.dhirenderchoudhary.com/docs)
+
+[![Web Sling, Stone Gauntlet, and Storm Hammer](https://raw.githubusercontent.com/Dhirenderchoudhary/Multiverse-UI/main/docs/gallery.png)](https://multiverse-ui.dhirenderchoudhary.com/)
+
+## Install
+
+Use React 19 and React DOM 19. The package includes TypeScript declarations.
 
 ```sh
 npm install @multiverse-ui/react
 ```
 
-Import the CSS once in your app. The package includes ES modules, styles and TypeScript declarations.
+## Try the Stone Gauntlet
+
+Import the stylesheet once. Choose **Add all**, then **Snap**. The effect reaches the other elements inside `PowerScene`.
 
 ```tsx
 'use client'
-import { useState } from 'react'
-import { PowerButton, PowerSwitch, PowerSlider } from '@multiverse-ui/react'
+
+import { PowerComponent, PowerScene } from '@multiverse-ui/react'
 import '@multiverse-ui/react/styles.css'
 
-export function Controls() {
-  const [on, setOn] = useState(true)
-  const [level, setLevel] = useState(40)
+export default function Gauntlet() {
   return (
-    <div style={{ display: 'grid', gap: 48 }}>
-      <PowerButton power="arc-reactor" disabled={!on} onClick={() => setLevel(100)}>
-        Activate
-      </PowerButton>
-      <PowerSwitch power="chakra" checked={on} onCheckedChange={setOn} />
-      <PowerSlider power="speed-force" value={level} onValueChange={setLevel} />
-    </div>
+    <PowerScene>
+      <h2>Collect all six stones</h2>
+      <PowerComponent id="stone-gauntlet" power="cosmic-infinity" />
+    </PowerScene>
   )
 }
 ```
 
-Import `PowerComponent` for the whole registry. Use `id` to pick a control, pass its props in `componentProps` and set `power` or `universe` on the wrapper. Read `components`, `collections`, `themes` and `words` for the available choices. Use `PowerSurface` to attach effects to custom children. Render animated lettering with `<ComicWord word="boom" />`. Use `wordSvg` for standalone SVG output.
+Pass `componentProps={{ onSnap: handleSnap }}` to `PowerComponent` to receive the selected stone IDs. For a standalone control, omit `PowerScene`.
 
-Wrap plain HTML or library controls in `<PowerScene power="bleach" trigger="tap">` and the power cuts, floods or throws the real elements inside, then puts them back. Without React, call `unleash(element, { power: "bleach" })` from `@multiverse-ui/react/effects`. Add `data-mv-piece` to choose which elements move.
+## Pick an effect
 
-The vanilla renderer is available as `emit` from `@multiverse-ui/react/effects`. Call it with viewport coordinates and an options object. Use `loadBurst` from the same entry to draw a burst on your own canvas.
+- Use `PowerButton`, `PowerSwitch`, or `PowerSlider` directly. Set `power` to change the effect.
+- Wrap your own controls in `PowerSurface` or render animated lettering with `<ComicWord word="boom" />`.
+- Without React, import `emit`, `unleash`, or `loadBurst` from `@multiverse-ui/react/effects` in a browser bundle.
 
-Sound requires a user gesture and explicit opt-in. Set intensity to zero to disable motion effects. Use descriptive labels for keyboard and screen reader users. Test contrast when changing colors.
+Sound is off by default. Set `intensity={0}` to disable effects.
+
+By [Dhirender Choudhary](https://github.com/Dhirenderchoudhary) · [MIT license](https://github.com/Dhirenderchoudhary/Multiverse-UI/blob/main/LICENSE)

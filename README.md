@@ -15,9 +15,11 @@
 
 [![Web Sling, Stone Gauntlet, and Storm Hammer in the Multiverse UI gallery](docs/gallery.png)](https://multiverse-ui.dhirenderchoudhary.com/)
 
-I built Multiverse UI to bring comic book physics to React. Try **Web Sling** in the [gallery](https://multiverse-ui.dhirenderchoudhary.com/). Pull the slider down, aim, and let go. The arrow keys work too.
+I built Multiverse UI to bring comic book physics to React. In the [gallery](https://multiverse-ui.dhirenderchoudhary.com/), drag a stone into the gauntlet. Select **Add all** to fill the remaining slots, then **Snap**.
 
-## Add a button to your app
+As you scroll, the filters stay at the top. Switch universes without losing your place, or click a component name to open its preview.
+
+## Add the Stone Gauntlet
 
 Install [`@multiverse-ui/react`](https://www.npmjs.com/package/@multiverse-ui/react) in a project with React 19 and React DOM 19.
 
@@ -25,24 +27,27 @@ Install [`@multiverse-ui/react`](https://www.npmjs.com/package/@multiverse-ui/re
 npm install @multiverse-ui/react
 ```
 
-Import the stylesheet once in your app.
+Import the stylesheet once. Wrap the controls in `PowerScene` so the snap reaches the heading too.
 
 ```tsx
 'use client'
 
-import { PowerButton } from '@multiverse-ui/react'
+import { PowerComponent, PowerScene } from '@multiverse-ui/react'
 import '@multiverse-ui/react/styles.css'
 
-export default function LightningButton() {
-  return <PowerButton power="thunder-god">Call lightning</PowerButton>
+export default function Gauntlet() {
+  return (
+    <PowerScene>
+      <h2>Collect all six stones</h2>
+      <PowerComponent id="stone-gauntlet" power="cosmic-infinity" />
+    </PowerScene>
+  )
 }
 ```
 
-Click the button to see the lightning. For a portal, try `power="mystic-portal"`. You can adjust the motion and colors in the [playground](https://multiverse-ui.dhirenderchoudhary.com/playground), then select **Copy code**.
+Try the 77 controls and 41 powers in the [playground](https://multiverse-ui.dhirenderchoudhary.com/playground). Adjust the motion and colors, then select **Copy code**.
 
 ## Run the gallery locally
-
-Run the gallery from source to try Web Sling and page-wide effects. The npm release (`1.0.0`) doesn't include them.
 
 With Node.js 22.18 or later, run these commands from the repository root.
 

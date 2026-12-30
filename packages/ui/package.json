@@ -1,6 +1,6 @@
 {
   "name": "@multiverse-ui/react",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Interactive React controls, procedural visual effects and animated SVG lettering.",
   "author": "Dhirender Choudhary (https://github.com/Dhirenderchoudhary)",
   "license": "MIT",
@@ -9,7 +9,7 @@
     "url": "git+https://github.com/Dhirenderchoudhary/Multiverse-UI.git",
     "directory": "packages/ui"
   },
-  "homepage": "https://github.com/Dhirenderchoudhary/Multiverse-UI#readme",
+  "homepage": "https://multiverse-ui.dhirenderchoudhary.com/",
   "bugs": "https://github.com/Dhirenderchoudhary/Multiverse-UI/issues",
   "type": "module",
   "sideEffects": [
