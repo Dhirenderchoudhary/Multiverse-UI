@@ -118,6 +118,16 @@ test('playground configuration round trip and presets', async ({ page: p }) => {
   await byName(p, 'Reset').click()
   await expect(p.locator('.studio .mv-activate')).toBeVisible()
 })
+test('link previews share a public image on Open Graph and X', async ({ page }) => {
+  const image = new URL((await page.locator('meta[property="og:image"]').getAttribute('content'))!)
+  expect(image.protocol).toBe('https:')
+  await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute('content', 'summary_large_image')
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', image.href)
+  const response = await page.request.get(image.pathname)
+  expect(response.status()).toBe(200)
+  expect(response.headers()['content-type']).toContain('image/jpeg')
+})
+
 test('routes, effects and package', async ({ page: p }) => {
   await p.locator('.nav').getByText('Effects').click()
   await expect(p.locator('.mv-lettering').first()).toBeVisible()
