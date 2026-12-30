@@ -1,0 +1,398 @@
+'use client'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import { motion, useReducedMotion } from 'motion/react'
+import {
+  Atom,
+  Bolt,
+  Box,
+  Check,
+  CircleDot,
+  Flame,
+  Heart,
+  Layers3,
+  LayoutGrid,
+  Maximize2,
+  Orbit,
+  RotateCcw,
+  Search,
+  Swords,
+  Waves,
+  Wind,
+  X,
+  Zap,
+  Globe,
+  Sparkles,
+  Sun,
+  Hexagon,
+  Shield,
+  Split,
+  Frown,
+} from 'lucide-react'
+import {
+  collections,
+  components,
+  emit,
+  portal,
+  PowerComponent,
+  themes,
+  universes,
+  universeOf,
+  type Power,
+  type EffectOptions,
+} from '@multiverse-ui/react'
+import { GlobalPower, Tool, CopyAction, Modal, Code } from './Common'
+import { universeKeys, settings, usePrefs, snippet, powers, type Entry } from './state'
+
+const categories = ['All', 'Buttons', 'Inputs', 'Sliders', 'Navigation', 'Feedback', 'Loaders', 'Cards']
+const icons = {
+  marvel: [Atom, Zap, Orbit, Globe, CircleDot, Flame, Hexagon, Sparkles, Bolt],
+  dc: [Shield, Zap, Hexagon, Sun, Swords, Waves, Frown, Flame],
+  anime: [Wind, Flame, Waves, Orbit, Sparkles, Swords, Swords, Hexagon, Zap, Bolt, Atom, Globe],
+}
+function PowerLabel({ power }: { power: Power }) {
+  const u = universeOf(power)
+  const Icon = icons[u][(collections[u] as readonly Power[]).indexOf(power)]
+  return (
+    <span className="power-label" style={{ '--tone': themes[power].primary } as CSSProperties}>
+      <Icon strokeWidth={2.6} />
+      {themes[power].name}
+    </span>
+  )
+}
+
+export function UniverseBar() {
+  const prefs = usePrefs()
+  const reduced = useReducedMotion()
+  return (
+    <div className="universes" role="group" aria-label="Universe">
+      {universeKeys.map((u, i) => (
+        <button
+          key={u}
+          data-world={u}
+          aria-label={universes[u]}
+          aria-pressed={prefs.universe === u}
+          onClick={(e) => {
+            const b = e.currentTarget.getBoundingClientRect()
+            if (u !== prefs.universe) {
+              prefs.set({ universe: u, power: 'mixed' })
+              if (!prefs.reducedFlash) portal(b.x + b.width * 0.6, b.y + b.height * 0.5, u, prefs.intensity)
+            }
+            emit(
+              {
+                x: e.detail ? e.clientX : b.x + b.width * 0.6,
+                y: e.detail ? e.clientY : b.y + b.height * 0.5,
+                phase: 'release',
+              },
+              settings({ ...prefs, universe: u, power: 'mixed' }),
+            )
+          }}
+        >
+          <span className="banner">
+            <span style={{ backgroundPositionY: i * 50 + '%' }} />
+          </span>
+          <span className="banner-name">{universes[u]}</span>
+          {prefs.universe === u && (
+            <motion.span
+              layoutId="selected-world"
+              className="chosen"
+              transition={
+                reduced || !prefs.intensity
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 490, damping: 32 }
+              }
+            >
+              <Check strokeWidth={3.7} />
+            </motion.span>
+          )}
+        </button>
+      ))}
+    </div>
+  )
+}
+export function Intro({ title, accent, children }: { title: string; accent: string; children: ReactNode }) {
+  const s = usePrefs()
+  const reduce = useReducedMotion()
+  return (
+    <div className="intro">
+      <div>
+        <h1>
+          {title} <em>{accent}</em>
+        </h1>
+        {children}
+      </div>
+      <button
+        className="pow"
+        title="Play impact"
+        aria-label="Play comic impact"
+        onClick={(e) => {
+          const el = e.currentTarget,
+            b = el.getBoundingClientRect()
+          if (!reduce && s.intensity)
+            el.animate(
+              [
+                { scale: 1 },
+                { scale: 0.75, rotate: '-6deg', offset: 0.13 },
+                { scale: 1.14, rotate: '4deg', offset: 0.32 },
+                { scale: 1 },
+              ],
+              { duration: 490, easing: 'ease-out' },
+            )
+          emit(
+            {
+              x: e.detail ? e.clientX : b.x + b.width / 2,
+              y: e.detail ? e.clientY : b.y + b.height / 2,
+              phase: 'release',
+              held: 550,
+            },
+            { ...settings(s), radius: 180 },
+          )
+        }}
+      />
+    </div>
+  )
+}
+function Preview({ entry, options }: { entry: Entry; options: EffectOptions }) {
+  return <PowerComponent id={entry.id} {...options} />
+}
+function replay(el: HTMLElement | null, o: EffectOptions) {
+  if (!el) return
+  const target = el.querySelector<HTMLElement>('.mv-root') ?? el
+  const b = target.getBoundingClientRect()
+  if (o.intensity && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    target.animate(
+      [{ scale: 1 }, { scale: 0.8, rotate: '-5deg' }, { scale: 1.12, rotate: '3deg' }, { scale: 1 }],
+      { duration: 460 },
+    )
+  emit({ phase: 'release', x: b.x + b.width / 2, y: b.y + b.height / 2, target, held: 420 }, o)
+}
+function Demo({ entry, options, expand }: { entry: Entry; options: EffectOptions; expand: () => void }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const { favorites, set } = usePrefs()
+  const liked = favorites.includes(entry.id)
+  function favorite(e: React.MouseEvent) {
+    set({ favorites: liked ? favorites.filter((id) => id !== entry.id) : favorites.concat(entry.id) })
+    if (!liked)
+      emit(
+        { x: e.clientX, y: e.clientY, phase: 'release' },
+        { ...options, power: 'chaos-magic', particles: 18, radius: 54 },
+      )
+  }
+  return (
+    <article className="demo" data-id={entry.id}>
+      <div className="stage" ref={ref}>
+        <PowerLabel power={options.power!} />
+        <Tool
+          label={(liked ? 'Unfavorite ' : 'Favorite ') + entry.name}
+          className="fave"
+          onClick={favorite}
+          aria-pressed={liked}
+        >
+          <Heart fill={liked ? 'currentColor' : 'none'} />
+        </Tool>
+        <Preview entry={entry} options={options} />
+      </div>
+      <div className="caption">
+        <div>
+          <h2>{entry.name}</h2>
+          <p>{entry.hint}</p>
+        </div>
+        <div className="tools">
+          <Tool label="Replay animation" onClick={() => replay(ref.current, options)}>
+            <RotateCcw />
+          </Tool>
+          <Tool label="Expand preview" onClick={expand}>
+            <Maximize2 />
+          </Tool>
+          <CopyAction get={() => snippet(entry.id, options)} />
+        </div>
+      </div>
+    </article>
+  )
+}
+function Expanded({ entry, options, close }: { entry: Entry; options: EffectOptions; close: () => void }) {
+  const [compare, toggle] = useState(false)
+  const container = useRef<HTMLDivElement>(null)
+  const url = '?component=' + entry.id + '&power=' + options.power
+  const previews = compare
+    ? universeKeys.map((universe): EffectOptions => ({
+        ...options,
+        universe,
+        power: options.universe === universe ? options.power : collections[universe][0],
+      }))
+    : [options]
+  return (
+    <Modal title={entry.name} close={close} wide={compare}>
+      <div className="flex flex-wrap gap-2 mb-4">
+        <button className="action" aria-pressed={compare} onClick={() => toggle(!compare)}>
+          <Split />
+          Compare
+        </button>
+        <Tool
+          className="action"
+          label="Replay animation"
+          onClick={() =>
+            container.current
+              ?.querySelectorAll<HTMLElement>('.stage')
+              .forEach((el, i) => replay(el, previews[i]))
+          }
+        >
+          <RotateCcw />
+        </Tool>
+        <CopyAction link label="Share component" get={() => location.origin + '/' + url} />
+        <Link className="action ml-auto" href={'/playground' + url}>
+          Playground ↗
+        </Link>
+      </div>
+      <div className="comparison" ref={container}>
+        {previews.map((o) => (
+          <div className="stage" key={o.universe}>
+            <PowerLabel power={o.power!} />
+            {compare && <strong>{universes[o.universe!]}</strong>}
+            <Preview entry={entry} options={o} />
+          </div>
+        ))}
+      </div>
+      <p className="note my-3">{entry.hint}</p>
+      <Code code={snippet(entry.id, options)} />
+    </Modal>
+  )
+}
+export function SharedPreview() {
+  const params = useSearchParams()
+  const s = usePrefs()
+  const id = params.get('component')
+  const entry = components.find((c) => c.id === id)
+  const p = powers.find((p) => p === params.get('power'))
+  if (!entry) return null
+  const o = settings(s, components.indexOf(entry))
+  return (
+    <Expanded
+      key={id}
+      entry={entry}
+      options={p ? { ...o, power: p, universe: universeOf(p) } : o}
+      close={() => history.replaceState(null, '', '/')}
+    />
+  )
+}
+export function Gallery() {
+  const s = usePrefs()
+  const [category, filter] = useState('All')
+  const [search, query] = useState('')
+  const [faves, onlyFaves] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    function focus(e: KeyboardEvent) {
+      if (
+        e.key === '/' &&
+        !document.querySelector('dialog[open]') &&
+        !(e.target as HTMLElement).matches('input,select,textarea,[contenteditable]')
+      ) {
+        e.preventDefault()
+        input.current?.focus()
+      }
+    }
+    window.addEventListener('keydown', focus)
+    return () => window.removeEventListener('keydown', focus)
+  }, [])
+  const visible = components.flatMap((entry, i) => {
+    const options = settings(s, i)
+    const text = [
+      entry.name,
+      entry.id.replaceAll('-', ' '),
+      entry.category,
+      themes[options.power!].name,
+    ].join(' ')
+    return (category === 'All' || category === entry.category) &&
+      (!faves || s.favorites.includes(entry.id)) &&
+      text.toLowerCase().includes(search.trim().toLowerCase())
+      ? [{ entry, options }]
+      : []
+  })
+  return (
+    <>
+      <Intro title="Component" accent="Gallery">
+        <p>Every interaction has a superpower.</p>
+        <div className="counts">
+          <Box />
+          {components.length} components <span />
+          <Layers3 />
+          {powers.length} collections
+        </div>
+      </Intro>
+      <UniverseBar />
+      <div className="filters">
+        <GlobalPower />
+        <div className="categories" aria-label="Categories">
+          {categories.map((cat) => (
+            <button key={cat} aria-pressed={category === cat} onClick={() => filter(cat)}>
+              {cat === 'All' && <LayoutGrid size={15} />}
+              {cat}
+            </button>
+          ))}
+          <Link href="/effects">Effects</Link>
+        </div>
+        <div className="filters-end">
+          <Tool
+            label="Favorites"
+            aria-pressed={faves}
+            className="favorites"
+            onClick={() => onlyFaves(!faves)}
+          >
+            <Heart fill={faves ? 'currentColor' : 'none'} />
+          </Tool>
+          <label className="search">
+            <Search />
+            <input
+              placeholder="Search..."
+              aria-label="Search components"
+              value={search}
+              ref={input}
+              onChange={(e) => query(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') query('')
+              }}
+            />
+            {search ? (
+              <Tool label="Clear search" onClick={() => query('')}>
+                <X />
+              </Tool>
+            ) : (
+              <kbd>/</kbd>
+            )}
+          </label>
+        </div>
+      </div>
+      <section className="grid-cards" aria-label="Components">
+        {visible.map(({ entry, options }) => (
+          <Demo
+            key={entry.id}
+            entry={entry}
+            options={options}
+            expand={() => history.pushState(null, '', '?component=' + entry.id + '&power=' + options.power)}
+          />
+        ))}
+      </section>
+      {!visible.length && (
+        <section className="empty">
+          <Sparkles />
+          <h2>
+            {faves && !s.favorites.length ? 'Your favorites will appear here' : 'No matching components'}
+          </h2>
+          <p>{faves ? 'Tap a heart to save a component.' : 'Try a different name or category.'}</p>
+          <button
+            className="action"
+            onClick={() => {
+              filter('All')
+              onlyFaves(false)
+              query('')
+            }}
+          >
+            Show all components
+          </button>
+        </section>
+      )}
+    </>
+  )
+}
