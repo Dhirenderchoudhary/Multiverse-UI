@@ -152,6 +152,7 @@
 }
 .lt-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
@@ -159,6 +160,7 @@
   border-top: 1.5px solid var(--line);
 }
 .lt-name {
+  flex: 1 1 96px;
   min-width: 0;
 }
 .lt-name h2 {
@@ -192,11 +194,14 @@
 }
 .lt-tools {
   display: flex;
-  flex-shrink: 0;
+  min-width: 0;
+  margin-left: auto;
   gap: 1px;
 }
 .lt-tools .tool {
-  width: 31px;
+  flex-shrink: 1;
+  width: 28px;
+  min-width: 24px;
   height: 32px;
 }
 .lt-tools svg,

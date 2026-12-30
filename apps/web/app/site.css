@@ -528,6 +528,11 @@ h1 em {
   width: 16px;
   height: 16px;
 }
+.power-label .tool {
+  width: 24px;
+  height: 24px;
+  margin-inline: -4px;
+}
 .fave {
   right: 9px;
   top: 7px;
@@ -580,7 +585,8 @@ h1 em {
 .caption .copy:hover {
   border-color: var(--ink);
 }
-.copied {
+.copied,
+[data-tip]::after {
   position: absolute;
   bottom: 120%;
   right: 0;
@@ -590,7 +596,27 @@ h1 em {
   font-weight: 700;
   font-size: 12px;
   border-radius: 5px;
+  line-height: 1.5;
   white-space: nowrap;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  display: none;
+  z-index: 1;
+  pointer-events: none;
+}
+[data-tip]:focus-visible::after {
+  display: block;
+}
+@media (hover: hover) {
+  [data-tip]:hover::after {
+    display: block;
+  }
+}
+.power-label .copied,
+.power-label [data-tip]::after {
+  right: auto;
+  left: 0;
 }
 .pop,
 .copied {
@@ -727,10 +753,14 @@ body:has(dialog[open]) {
   line-height: 1.6;
   max-height: 42dvh;
 }
-.source .copy {
+.source-tools {
   position: absolute;
   right: 10px;
   top: 10px;
+  display: flex;
+  gap: 6px;
+}
+.source .copy {
   background: #31313b;
   color: white;
 }

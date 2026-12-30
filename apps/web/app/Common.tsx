@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState, type ReactNode, type ComponentProps } from 'react'
-import { Check, Copy, X, ChevronDown, Layers3, Link2 } from 'lucide-react'
+import { Check, Copy, X, ChevronDown, Layers3 } from 'lucide-react'
 import { collections, themes, type Power, type Universe } from '@multiverse-ui/react'
 import { usePrefs } from './state'
 
@@ -19,13 +19,15 @@ export function Tool({
 export function CopyAction({
   get,
   label = 'Copy code',
+  icon = <Copy />,
+  tip,
   text = false,
-  link = false,
 }: {
   get: () => string
   label?: string
+  icon?: ReactNode
+  tip?: string
   text?: boolean
-  link?: boolean
 }) {
   const [status, update] = useState('')
   const timer = useRef(0)
@@ -40,17 +42,33 @@ export function CopyAction({
     clearTimeout(timer.current)
     timer.current = window.setTimeout(() => update(''), 1650)
   }
-  const Icon = link ? Link2 : Copy
   return (
-    <Tool label={label} className={`copy ${text ? 'action' : ''}`} onClick={copy}>
-      {status === 'Copied!' ? <Check className="pop" /> : <Icon />}
-      {text && (status || label)}
+    <Tool
+      label={label}
+      title={tip ? undefined : label}
+      data-tip={status ? undefined : tip}
+      className={`copy ${text ? 'action' : ''}`}
+      onClick={copy}
+    >
+      {status === 'Copied!' ? <Check className="pop" /> : icon}
+      {text && (status ? <span role="status">{status}</span> : label)}
       {!text && status && (
         <span role="status" className="copied">
           {status}
         </span>
       )}
     </Tool>
+  )
+}
+export function CopyPrompt({ get, text }: { get: () => string; text?: boolean }) {
+  return (
+    <CopyAction
+      label="Copy prompt"
+      icon={<img src="/agent.svg" width={22} height={22} alt="" />}
+      tip="Copy prompt for your agent"
+      text={text}
+      get={get}
+    />
   )
 }
 export function Modal({
@@ -120,10 +138,13 @@ export function PowerSelect({
     </label>
   )
 }
-export function Code({ code }: { code: string }) {
+export function Code({ code, prompt }: { code: string; prompt?: () => string }) {
   return (
     <div className="source">
-      <CopyAction get={() => code} />
+      <div className="source-tools">
+        <CopyAction get={() => code} />
+        {prompt && <CopyPrompt get={prompt} />}
+      </div>
       <pre>
         <code>{code}</code>
       </pre>

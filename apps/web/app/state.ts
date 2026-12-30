@@ -76,7 +76,7 @@ ${props}
     />`
   const output = background
     ? `<div style={{ background: "${background}", padding: 48 }}>
-      ${element}
+      ${element.replaceAll('\n', '\n  ')}
     </div>`
     : element
   return `"use client"
