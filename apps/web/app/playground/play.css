@@ -1,0 +1,116 @@
+.play-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 22px 0;
+}
+.play > .play-header {
+  margin: 34px 0;
+}
+.play-header h1 {
+  font-size: 50px;
+}
+.laboratory {
+  display: grid;
+  grid-template-columns: 335px minmax(0, 1fr);
+  gap: 30px;
+  align-items: start;
+}
+.laboratory aside {
+  background: var(--panel);
+  border: 1.5px solid var(--edge);
+  border-radius: 12px;
+  padding: 23px;
+}
+.bench {
+  position: sticky;
+  top: 14px;
+  min-width: 0;
+}
+.swatches,
+.saved > div {
+  display: flex;
+  justify-content: space-between;
+}
+.saved > div > button:first-child {
+  max-width: 80%;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.swatches label {
+  flex-direction: column;
+  text-transform: capitalize;
+  font-size: 12px;
+}
+.swatches input {
+  border: 0;
+  width: 62px;
+  height: 36px;
+  max-width: none;
+  background: transparent;
+}
+.laboratory .tune {
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tune span {
+  font-variant-numeric: tabular-nums;
+}
+.laboratory .tune input {
+  width: 100%;
+  max-width: none;
+}
+.studio {
+  min-height: clamp(290px, 41vh, 550px);
+  border: 1.6px solid var(--edge);
+  border-radius: 12px;
+  box-shadow: 3px 4px var(--shadow);
+  --dots: #8883;
+}
+.studio.full {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  border-radius: 0;
+}
+.bench:has(.full) {
+  position: static;
+}
+body:has(.studio.full) {
+  overflow: hidden;
+}
+.studio > .tool {
+  position: absolute;
+  right: 18px;
+  top: 18px;
+}
+.bench pre {
+  max-height: 28dvh;
+}
+@media (max-width: 900px) {
+  .laboratory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .bench {
+    position: relative;
+    top: auto;
+    grid-row: 1;
+  }
+  .studio {
+    min-height: 240px;
+  }
+  .play-header h1 {
+    font-size: 39px;
+  }
+  .play > .play-header {
+    margin: 20px 0;
+  }
+  .bench pre {
+    max-height: 150px;
+  }
+  .play-header {
+    margin: 12px 0;
+  }
+}
