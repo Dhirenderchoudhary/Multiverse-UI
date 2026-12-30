@@ -9,57 +9,17 @@ import {
   type CSSProperties,
   type RefObject,
 } from 'react'
-import type { EffectOptions, Gesture, Power } from '../types'
+import { specs } from '../powers'
+import type { Fx } from '../powers/spec'
+import type { EffectOptions, Gesture } from '../types'
+
+export type { Fx }
 
 export interface ControlProps {
   options?: EffectOptions
 }
 
-export type Fx = 'slash' | 'dust' | 'shatter' | 'zap'
-const FX: Record<Power, Fx> = {
-  'demon-slayer': 'slash',
-  'chainsaw-man': 'slash',
-  'jujutsu-kaisen': 'slash',
-  bleach: 'slash',
-  'one-piece': 'slash',
-  'amazon-warrior': 'slash',
-  'dark-vigilante': 'dust',
-  'attack-on-titan': 'slash',
-  'cosmic-infinity': 'dust',
-  'cosmic-tyrant': 'dust',
-  'chaos-magic': 'dust',
-  'mystic-portal': 'dust',
-  symbiote: 'dust',
-  'solo-leveling': 'dust',
-  'chaos-carnival': 'dust',
-  'gamma-rage': 'shatter',
-  vibranium: 'shatter',
-  'solar-strength': 'shatter',
-  'emerald-constructs': 'shatter',
-  'ocean-king': 'shatter',
-  'my-hero-academia': 'shatter',
-  'web-slinger': 'shatter',
-  'arc-reactor': 'zap',
-  'thunder-god': 'zap',
-  'speed-force': 'zap',
-  'dragon-ball': 'zap',
-  chakra: 'zap',
-  'hunter-x-hunter': 'zap',
-  'classic-anime': 'zap',
-  'star-shield': 'shatter',
-  'adamantium-claws': 'slash',
-  'quantum-shrink': 'zap',
-  'hellfire-rider': 'dust',
-  'absolute-zero': 'shatter',
-  'poison-garden': 'dust',
-  'emerald-archer': 'slash',
-  'fear-toxin': 'dust',
-  'one-punch-man': 'shatter',
-  jojo: 'shatter',
-  'fullmetal-alchemist': 'zap',
-  'sailor-moon': 'zap',
-}
-export const fxOf = (o?: EffectOptions): Fx => (o?.power && FX[o.power]) || 'shatter'
+export const fxOf = (o?: EffectOptions): Fx => (o?.power && specs[o.power]?.impact) || 'shatter'
 
 export const GESTURE_EVENT = 'mv-gesture'
 export function emit(

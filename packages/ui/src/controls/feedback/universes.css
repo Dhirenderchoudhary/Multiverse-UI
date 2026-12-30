@@ -1,0 +1,62 @@
+.mv-root[data-universe='dc']
+  :is(
+    .mv-toast-trigger,
+    .mv-toast-act,
+    .mv-warn-act,
+    .mv-confirm-trigger,
+    .mv-modal-trigger,
+    .mv-tip-trigger,
+    .mv-pop-trigger,
+    .mv-pop-act,
+    .mv-party-btn,
+    .mv-cmd-trigger,
+    .mv-dialog-btn,
+    .mv-burger-btn,
+    .mv-bell-btn,
+    .mv-count-btns button
+  ) {
+  border-radius: 3px;
+  transform: skewX(-7deg);
+}
+.mv-root[data-universe='dc']
+  :is(
+    .mv-dialog,
+    .mv-bell-panel,
+    .mv-pop-box,
+    .mv-burger-panel,
+    .mv-tabs-panel,
+    .mv-toast,
+    .mv-warn,
+    .mv-seg,
+    .mv-side,
+    .mv-nav,
+    .mv-top-scroll,
+    .mv-crumbs span[aria-current='page']
+  ) {
+  border-radius: 5px;
+}
+.mv-root[data-universe='anime']
+  :is(
+    .mv-toast-trigger,
+    .mv-toast-act,
+    .mv-warn-act,
+    .mv-confirm-trigger,
+    .mv-modal-trigger,
+    .mv-tip-trigger,
+    .mv-pop-trigger,
+    .mv-pop-act,
+    .mv-party-btn,
+    .mv-cmd-trigger,
+    .mv-dialog-btn,
+    .mv-burger-btn,
+    .mv-bell-btn,
+    .mv-count-btns button
+  ) {
+  border-radius: 14px 18px 11px 16px/12px 16px 10px 14px;
+  box-shadow:
+    2px 3px var(--cast),
+    4px 5px color-mix(in srgb, var(--p2) 85%, var(--k));
+}
+.mv-root[data-universe='anime'] :is(.mv-dialog, .mv-bell-panel, .mv-pop-box, .mv-burger-panel) {
+  border-radius: 18px;
+}

@@ -23,6 +23,7 @@ import {
   type XY,
 } from './brush'
 import { chain, flames, shield } from './props'
+import type { PowerOf } from '../powers'
 const K = INK.marvel
 type Lightning = [string, string, string]
 type C = CanvasRenderingContext2D
@@ -145,7 +146,7 @@ function ant(c: C, q: number, step: number) {
   }
 }
 
-export const marvel: Record<string, Paint> = {
+export const marvel: Record<PowerOf<'marvel'>, Paint> = {
   // One shot to the right. Everything else is what the shot throws off.
   'arc-reactor': (b) => {
     const { c, t, r, w, h, s, seed } = b

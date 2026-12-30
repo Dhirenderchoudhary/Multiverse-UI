@@ -22,6 +22,7 @@ import {
   type XY,
 } from './brush'
 import { arrow, crow, crystal, flake, flower, leaf } from './props'
+import type { PowerOf } from '../powers'
 const K = INK.dc
 
 /** 0 before `from`, 1 after `from + long`. */
@@ -83,7 +84,7 @@ function bat(x: number, y: number, q: number, flap: number) {
   return p
 }
 
-export const dc: Record<string, Paint> = {
+export const dc: Record<PowerOf<'dc'>, Paint> = {
   'dark-vigilante': (b) => {
     const { c, t, r, s, w, h, seed } = b
     if (b.back) {

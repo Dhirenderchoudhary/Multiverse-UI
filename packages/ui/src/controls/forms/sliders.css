@@ -1,0 +1,375 @@
+.mv-dual {
+  display: grid;
+  gap: 6px;
+  width: 100%;
+}
+.mv-dual-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.mv-dual-head > span {
+  font: italic 900 14px/1.1 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--k);
+}
+.mv-dual-head output {
+  flex: none;
+  font: italic 900 13px/1.1 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  text-transform: uppercase;
+  color: var(--acc);
+  background: var(--tint);
+  border: 2px solid var(--k);
+  border-radius: 99px;
+  padding: 3px 8px;
+  box-shadow: 1.5px 2px 0 var(--cast);
+  white-space: nowrap;
+}
+.mv-dual-track {
+  position: relative;
+  height: 44px;
+  margin-top: 12px;
+}
+.mv-dual-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 18px;
+  height: 8px;
+  border-radius: 99px;
+  border: 2px solid var(--k);
+  background: var(--sf);
+  box-shadow: inset 0 2px 0 #14141912;
+}
+/* A browser stops a thumb at the ends of the track, so its centre runs 23px less than the full width. */
+.mv-dual {
+  --at-lo: calc(var(--lo) * 1% + (50 - var(--lo)) * 0.23px);
+  --at-hi: calc(var(--hi) * 1% + (50 - var(--hi)) * 0.23px);
+}
+.mv-dual-fill {
+  position: absolute;
+  top: 18px;
+  height: 8px;
+  left: var(--at-lo);
+  width: calc(var(--at-hi) - var(--at-lo));
+  border: 2px solid var(--k);
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--p1), var(--p2));
+  transition:
+    left 0.15s,
+    width 0.15s,
+    background 0.15s;
+}
+.mv-dual-tip {
+  position: absolute;
+  top: -10px;
+  translate: -50% 0;
+  padding: 2px 6px;
+  background: var(--sf);
+  border: 2px solid var(--k);
+  border-radius: 6px;
+  color: var(--k);
+  font: italic 900 11px/1.2 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  box-shadow: 1.5px 2px 0 var(--cast);
+  white-space: nowrap;
+  z-index: 2;
+}
+.mv-dual-tip::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  translate: -50% 0;
+  width: 7px;
+  height: 7px;
+  background: inherit;
+  border-right: 2px solid var(--k);
+  border-bottom: 2px solid var(--k);
+  rotate: 45deg;
+}
+.mv-dual-tip[data-k='lo'] {
+  left: var(--at-lo);
+}
+.mv-dual-tip[data-k='hi'] {
+  left: var(--at-hi);
+}
+.mv-dual-track:has(input[data-top]) .mv-dual-tip[data-k='lo'] {
+  top: auto;
+  bottom: -10px;
+}
+.mv-dual-track:has(input[data-top]) .mv-dual-tip[data-k='lo']::after {
+  bottom: auto;
+  top: -7px;
+  rotate: 225deg;
+}
+.mv-dual-track input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+  pointer-events: none;
+}
+.mv-dual-track input::-webkit-slider-runnable-track {
+  background: none;
+}
+.mv-dual-track input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  pointer-events: auto;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  border: 2px solid var(--k);
+  background: radial-gradient(circle at 50% 42%, var(--p1) 0 4px, #fff 4.5px);
+  box-shadow: var(--hard);
+  cursor: ew-resize;
+}
+.mv-dual-track input::-moz-range-track {
+  background: none;
+  border: 0;
+}
+.mv-dual-track input::-moz-range-thumb {
+  pointer-events: auto;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  border: 2px solid var(--k);
+  background: radial-gradient(circle at 50% 42%, var(--p1) 0 3.4px, #fff 3.9px);
+  box-shadow: var(--hard);
+  cursor: ew-resize;
+}
+.mv-dual-track input:focus-visible::-webkit-slider-thumb {
+  box-shadow:
+    var(--hard),
+    0 0 0 3px var(--p1);
+}
+.mv-dual-track input:focus-visible::-moz-range-thumb {
+  box-shadow:
+    var(--hard),
+    0 0 0 3px var(--p1);
+}
+.mv-dual-scale {
+  display: flex;
+  justify-content: space-between;
+  font: 800 10px/1 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--k);
+  opacity: 0.55;
+}
+
+.mv-vol {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+.mv-vol-mute {
+  flex: none;
+  width: 37px;
+  height: 37px;
+  display: grid;
+  place-items: center;
+  background: var(--tint);
+  border: 2px solid var(--k);
+  border-radius: 50%;
+  box-shadow: var(--hard);
+  color: var(--k);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    rotate 0.2s cubic-bezier(0.2, 1.8, 0.5, 1);
+}
+.mv-vol-mute[aria-pressed='true'] {
+  background: var(--slab);
+  color: #fff;
+  rotate: -10deg;
+}
+.mv-vol-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+}
+.mv-vol-bars {
+  display: flex;
+  gap: 3px;
+  align-items: flex-end;
+  height: 100%;
+  width: 100%;
+}
+.mv-vol-bars i {
+  flex: 1;
+  min-width: 2px;
+  height: calc(10px + var(--h) * 30px);
+  border-radius: 3px 3px 2px 2px;
+  background: color-mix(in srgb, var(--k) 9%, var(--sf));
+  transform-origin: bottom;
+  transition:
+    background 0.2s,
+    filter 0.2s;
+}
+.mv-vol-bars i[data-on] {
+  background: linear-gradient(to top, var(--p1), var(--p2));
+}
+.mv-vol[data-muted] .mv-vol-bars i {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+.mv-vol-track input {
+  position: absolute;
+  left: -10px;
+  right: -10px;
+  top: -8px;
+  bottom: -8px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.mv-vol-track:has(input:focus-visible) {
+  outline: 3px solid var(--p1);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+.mv-vol-num {
+  flex: none;
+  min-width: 30px;
+  text-align: right;
+  font: italic 900 19px/1 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  color: var(--acc);
+}
+.mv-vol[data-muted] .mv-vol-num {
+  color: color-mix(in srgb, var(--k) 55%, transparent);
+}
+
+.mv-bright {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+.mv-bright-panel {
+  position: relative;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--k);
+  border-radius: 8px;
+  box-shadow: var(--hard);
+  overflow: hidden;
+  background: linear-gradient(
+    color-mix(in srgb, var(--p1) calc(var(--v) * 72%), #232530),
+    color-mix(in srgb, var(--p1) calc(var(--v) * 48%), #14151d)
+  );
+}
+.mv-bright-panel::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#ffffffc4 1px, transparent 1.4px) 0 0/9px 9px;
+  opacity: calc(1 - var(--v));
+}
+.mv-bright-panel span {
+  position: relative;
+  font: italic 900 21px/1 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: #fff;
+  text-shadow: 2px 2px 0 var(--cast);
+  rotate: -4deg;
+  opacity: calc(0.3 + var(--v) * 0.7);
+}
+.mv-bright-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.mv-bright-lo {
+  flex: none;
+  color: var(--k);
+  opacity: calc(0.85 - var(--v) * 0.55);
+}
+.mv-bright-hi {
+  flex: none;
+  color: color-mix(
+    in srgb,
+    var(--p1) calc(30% + var(--v) * 70%),
+    color-mix(in srgb, var(--k) 45%, var(--sf))
+  );
+}
+.mv-bright-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+}
+.mv-bright-track::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 14px;
+  height: 8px;
+  border-radius: 99px;
+  border: 2px solid var(--k);
+  background: linear-gradient(90deg, var(--p2) calc(var(--v) * 100%), var(--sf) calc(var(--v) * 100%));
+}
+.mv-bright-sun {
+  position: absolute;
+  left: calc(var(--v) * 100%);
+  top: 50%;
+  translate: -50% -50%;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+}
+.mv-bright-sun::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff 0 4px, var(--p1) 4.5px);
+  border: 2px solid var(--k);
+}
+.mv-bright-sun i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--p1);
+  transform: translate(-50%, -50%) rotate(calc(var(--i) * 45deg)) translateY(-15px)
+    scale(calc(0.55 + var(--v) * 0.55));
+}
+.mv-bright-track input {
+  position: absolute;
+  left: -8px;
+  right: -8px;
+  top: -6px;
+  bottom: -6px;
+  width: auto;
+  height: auto;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+}
+.mv-bright-track:has(input:focus-visible) {
+  outline: 3px solid var(--p1);
+  outline-offset: 4px;
+  border-radius: 6px;
+}

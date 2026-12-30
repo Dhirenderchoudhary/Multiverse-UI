@@ -1,9 +1,10 @@
 import type { Move, Pose } from './engine'
+import type { PowerOf } from '../powers'
 
 /** Heavy things stop, they do not bounce. */
 const firm = { ms: 160, hz: 3, decay: 14 }
 
-export const dc: Record<string, Move> = {
+export const dc: Record<PowerOf<'dc'>, Move> = {
   // Gone into the dark. Then it drops from above, without a wobble.
   'dark-vigilante': () => ({
     hit: 230,

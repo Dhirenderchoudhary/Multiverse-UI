@@ -80,6 +80,11 @@ export interface Move {
 }
 export type Act = (stage: Stage) => Move
 
+/** How far `m` is through a stretch that starts at `from` and lasts `long`, from 0 to 1. */
+export const span = (m: number, from: number, long: number) => Math.min(1, Math.max(0, (m - from) / long))
+export const inside = (m: number, from: number, long: number) => m >= from && m < from + long
+export const smooth = (t: number) => t * t * (3 - 2 * t)
+
 const acts: Record<Universe, () => Promise<Record<string, Act>>> = {
   marvel: () => import('./marvel').then((m) => m.marvel),
   dc: () => import('./dc').then((m) => m.dc),

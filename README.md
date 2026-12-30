@@ -57,6 +57,6 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Open [localhost:3000](http://localhost:3000). Before opening a pull request, run `pnpm test` and check the [CI workflow](.github/workflows/ci.yml).
+Open [localhost:3000](http://localhost:3000). [CONTRIBUTING.md](CONTRIBUTING.md) lists the checks to run before a pull request, and the steps to add a power or a control.
 
 By [Dhirender Choudhary](https://github.com/Dhirenderchoudhary) · [MIT license](LICENSE)

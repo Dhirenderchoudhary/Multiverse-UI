@@ -5,42 +5,16 @@ import Link from 'next/link'
 import { motion, useReducedMotion } from 'motion/react'
 import {
   ArrowUp,
-  Atom,
-  Bolt,
   Check,
-  CircleDot,
-  Flame,
   Heart,
   LayoutGrid,
   Link2,
   Maximize2,
-  Orbit,
   RotateCcw,
   Search,
-  Swords,
-  Waves,
-  Wind,
   X,
-  Zap,
-  Globe,
   Sparkles,
-  Sun,
-  Hexagon,
-  Shield,
   Split,
-  Frown,
-  Star,
-  PawPrint,
-  Bug,
-  FlameKindling,
-  Snowflake,
-  Flower2,
-  BowArrow,
-  Ghost,
-  HandFist,
-  Hourglass,
-  Cog,
-  MoonStar,
 } from 'lucide-react'
 import {
   collections,
@@ -58,6 +32,7 @@ import {
 import { HeroArt, HeroScene } from './Hero'
 import { Arena } from './Arena'
 import { GlobalPower, Tool, CopyAction, CopyPrompt, Modal, Code } from './Common'
+import { icons } from './icons'
 import { agentPrompt } from './prompt'
 import { universeKeys, settings, useBrowse, usePrefs, snippet, powers, type Entry } from './state'
 
@@ -72,56 +47,16 @@ const categories = [
   'Cards',
   'Gear',
 ]
-const icons = {
-  marvel: [
-    Atom,
-    Zap,
-    Orbit,
-    Globe,
-    CircleDot,
-    Flame,
-    Hexagon,
-    Sparkles,
-    Bolt,
-    Star,
-    PawPrint,
-    Bug,
-    FlameKindling,
-  ],
-  dc: [Shield, Zap, Hexagon, Sun, Swords, Waves, Frown, Flame, Snowflake, Flower2, BowArrow, Ghost],
-  anime: [
-    Wind,
-    Flame,
-    Waves,
-    Orbit,
-    Sparkles,
-    Swords,
-    Swords,
-    Hexagon,
-    Zap,
-    Bolt,
-    Atom,
-    Globe,
-    HandFist,
-    Hourglass,
-    Cog,
-    MoonStar,
-  ],
-}
 /** Near-black powers light their panel with the second colour, otherwise it would have none. */
 const inky: Power[] = ['dark-vigilante', 'symbiote', 'bleach']
 const inkOf = (power: Power) => themes[power][inky.includes(power) ? 'secondary' : 'primary']
 export const toneOf = (power: Power) => ({ '--tone': inkOf(power) }) as CSSProperties
-function iconOf(power: Power) {
-  const u = universeOf(power)
-  return icons[u][(collections[u] as readonly Power[]).indexOf(power)]
-}
 export function PowerIcon({ power }: { power: Power }) {
-  const Icon = iconOf(power)
+  const Icon = icons[power]
   return <Icon strokeWidth={2.6} />
 }
 function PowerLabel({ power }: { power: Power }) {
-  const Icon = iconOf(power)
+  const Icon = icons[power]
   const look = { size: 16, strokeWidth: 2.6, color: themes[power].primary }
   const label = 'Copy icon prompt for ' + themes[power].name
   function prompt() {

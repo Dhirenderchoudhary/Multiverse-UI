@@ -20,6 +20,7 @@ import {
   type XY,
 } from './brush'
 import { fist, heart, moon } from './props'
+import type { PowerOf } from '../powers'
 const K = INK.anime
 type C = CanvasRenderingContext2D
 
@@ -226,7 +227,7 @@ function crackle(
   }
 }
 
-export const anime: Record<string, Paint> = {
+export const anime: Record<PowerOf<'anime'>, Paint> = {
   // A ball of wind that spins up, opens, and flings its own blades away.
   chakra: (b) => {
     const { c, t, r, s, w, h, seed } = b

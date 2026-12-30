@@ -1,51 +1,9 @@
 import { letters } from '../lettering/svg'
 import type { Look } from '../lettering/words'
-import type { Power, Settings } from '../types'
+import { specs } from '../powers'
+import type { Settings } from '../types'
 import { INK, ease, noise, pop } from './brush'
 
-const sfx: Record<Power, [text: string, look?: Look]> = {
-  'arc-reactor': ['VWOOM!', { turn: -18, tilt: -5 }],
-  'thunder-god': ['KRAKOOM!', { turn: 20, tilt: 4, bend: 10 }],
-  'cosmic-infinity': ['SNAP!', { turn: -20, tilt: -7 }],
-  'web-slinger': ['THWIP!', { turn: -24, skew: 18, tilt: -6 }],
-  'mystic-portal': ['FWOOSH!', { turn: 22, bend: 16 }],
-  'gamma-rage': ['SMASH!', { turn: 20, tilt: -5, lean: 14 }],
-  vibranium: ['CLANG!', { turn: -18, tilt: 5 }],
-  'chaos-magic': ['VOOSH!', { turn: 18, bend: 18, tilt: -4 }],
-  symbiote: ['SPLAT!', { turn: -16, bend: -14, tilt: 4 }],
-  'star-shield': ['WHANG!', { turn: -20, tilt: -6 }],
-  'adamantium-claws': ['SNIKT!', { turn: -18, tilt: -9, skew: 14 }],
-  'quantum-shrink': ['ZWIP!', { turn: 18, lean: -16, tilt: 5 }],
-  'hellfire-rider': ['FWOOM!', { turn: 20, bend: 14, tilt: -5 }],
-  'dark-vigilante': ['THWACK'],
-  'speed-force': ['ZOOM'],
-  'emerald-constructs': ['FORGED'],
-  'solar-strength': ['KABOOM'],
-  'amazon-warrior': ['CLASH'],
-  'ocean-king': ['CRASH'],
-  'chaos-carnival': ['HA HA HA'],
-  'cosmic-tyrant': ['KNEEL'],
-  'absolute-zero': ['FREEZE'],
-  'poison-garden': ['BLOOM'],
-  'emerald-archer': ['THUNK'],
-  'fear-toxin': ['SCREAM'],
-  chakra: ['バシュッ', { turn: -16, skew: 14 }],
-  'dragon-ball': ['ゴゴゴ', { turn: 14, lean: 14, tilt: -5 }],
-  'demon-slayer': ['ズバッ', { turn: -18, tilt: -8, skew: 12 }],
-  'jujutsu-kaisen': ['バチッ', { turn: 18, tilt: 6 }],
-  'one-piece': ['ドン!', { turn: -14, tilt: -8 }],
-  'attack-on-titan': ['ザシュッ', { turn: -20, skew: 16 }],
-  bleach: ['ズバァン', { turn: -20, tilt: -7, skew: 14 }],
-  'solo-leveling': ['ズズズ', { turn: 16, lean: 14 }],
-  'my-hero-academia': ['ドカン!', { turn: -20, tilt: -6 }],
-  'chainsaw-man': ['ギャリリ', { turn: 18, tilt: -5, skew: 10 }],
-  'hunter-x-hunter': ['ビリリッ', { turn: -16, tilt: 5 }],
-  'classic-anime': ['キラッ', { turn: 14, tilt: -6 }],
-  'one-punch-man': ['ドゴン!', { turn: -18, tilt: -8 }],
-  jojo: ['ドドド', { turn: 16, lean: 12, tilt: 6 }],
-  'fullmetal-alchemist': ['バチバチ', { turn: -14, tilt: 4 }],
-  'sailor-moon': ['キラン', { turn: -14, bend: 14, tilt: -5 }],
-}
 type Sprite = { image: HTMLCanvasElement; w: number; h: number }
 const sprites = new Map<string, Sprite>()
 const SCALE = 2
@@ -142,7 +100,7 @@ export function sprite(s: Settings): Sprite {
   const key = [s.power, s.primary, s.secondary].join()
   let made = sprites.get(key)
   if (!made) {
-    const [text, look = {}] = sfx[s.power]
+    const [text, look = {}] = specs[s.power].word
     made = s.universe === 'dc' ? card(text, s) : lettered(text, look, s)
     if (sprites.size > 60) sprites.delete(sprites.keys().next().value!)
     sprites.set(key, made)

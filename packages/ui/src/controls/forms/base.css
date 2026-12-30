@@ -1,0 +1,81 @@
+.mv-field-label,
+.mv-pw-label,
+.mv-step-label,
+.mv-otp-label,
+.mv-radio legend,
+.mv-stars legend,
+.mv-area label {
+  display: block;
+  margin: 0 0 7px;
+  font: italic 900 14px/1.1 var(--mv-display, 'Barlow Condensed', Impact, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--k);
+}
+.mv-search-list,
+.mv-ms-chips,
+.mv-up-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.mv-text-input,
+.mv-pw-field input,
+.mv-search-field input,
+.mv-area textarea,
+.mv-step-num input,
+.mv-otp-row input,
+.mv-cp-hex {
+  font: inherit;
+  color: inherit;
+  margin: 0;
+}
+.mv-list,
+.mv-search-list,
+.mv-cal {
+  background: var(--sf);
+  border: 2px solid var(--k);
+  border-radius: 10px;
+  box-shadow:
+    var(--hard),
+    4px 6px 0 color-mix(in srgb, var(--k) 15%, transparent);
+  padding: 6px;
+  transition:
+    opacity calc(var(--mv-duration, 600ms) * 0.3) cubic-bezier(0.2, 1.8, 0.5, 1),
+    translate calc(var(--mv-duration, 600ms) * 0.3) cubic-bezier(0.2, 1.8, 0.5, 1),
+    scale calc(var(--mv-duration, 600ms) * 0.3) cubic-bezier(0.2, 1.8, 0.5, 1);
+}
+.mv-list {
+  min-width: min(210px, 100%);
+  max-width: 300px;
+}
+.mv-cal {
+  width: 240px;
+}
+.mv-search-list {
+  min-width: 200px;
+  max-width: 300px;
+}
+.mv-c
+  :is(
+    .mv-pw-eye,
+    .mv-search-clear,
+    .mv-up-btn,
+    .mv-ms-btn,
+    .mv-date-btn,
+    .mv-dd-btn,
+    .mv-vol-mute,
+    .mv-cp-drop,
+    .mv-step-btn,
+    .mv-ms-chips button,
+    .mv-up-list button,
+    .mv-cp-swatches button,
+    .mv-cal-head button,
+    .mv-cal-foot button,
+    .mv-drop-zone,
+    .mv-radio-opt,
+    .mv-star
+  ):focus-visible {
+  outline: 3px solid var(--p1);
+  outline-offset: 2px;
+}
