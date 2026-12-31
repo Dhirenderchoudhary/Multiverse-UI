@@ -1,7 +1,19 @@
 {
   "name": "@multiverse-ui/react",
-  "version": "1.1.0",
-  "description": "Interactive React controls, procedural visual effects and animated SVG lettering.",
+  "version": "1.1.1",
+  "description": "React components with comic book physics, interactive visual effects, and animated SVG lettering. Includes TypeScript types.",
+  "keywords": [
+    "react",
+    "typescript",
+    "component-library",
+    "ui-components",
+    "animation",
+    "microinteractions",
+    "visual-effects",
+    "canvas",
+    "svg",
+    "comic-book"
+  ],
   "author": "Dhirender Choudhary (https://github.com/Dhirenderchoudhary)",
   "license": "MIT",
   "repository": {

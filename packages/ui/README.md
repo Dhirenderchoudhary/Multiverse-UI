@@ -4,7 +4,9 @@ I built Multiverse UI to bring comic book physics to React. Pull a web to set a 
 
 [Gallery](https://multiverse-ui.dhirenderchoudhary.com/) · [Playground](https://multiverse-ui.dhirenderchoudhary.com/playground) · [Effects](https://multiverse-ui.dhirenderchoudhary.com/effects) · [Docs](https://multiverse-ui.dhirenderchoudhary.com/docs)
 
-[![Web Sling, Stone Gauntlet, and Storm Hammer](https://raw.githubusercontent.com/Dhirenderchoudhary/Multiverse-UI/main/docs/gallery.png)](https://multiverse-ui.dhirenderchoudhary.com/)
+[![Multiverse UI — Every interaction has a superpower.](https://multiverse-ui.dhirenderchoudhary.com/multiverse-ui.jpg)](https://multiverse-ui.dhirenderchoudhary.com/)
+
+The library includes 77 React components, 41 powers, and 58 animated SVG words. [Try the Stone Gauntlet](https://multiverse-ui.dhirenderchoudhary.com/playground?component=stone-gauntlet&power=cosmic-infinity) to adjust the motion and copy the code.
 
 ## Install
 

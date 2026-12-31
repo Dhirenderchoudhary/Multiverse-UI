@@ -10,14 +10,15 @@
   <a href="https://multiverse-ui.dhirenderchoudhary.com/">Gallery</a> ·
   <a href="https://multiverse-ui.dhirenderchoudhary.com/playground">Playground</a> ·
   <a href="https://multiverse-ui.dhirenderchoudhary.com/effects">Effects</a> ·
-  <a href="https://multiverse-ui.dhirenderchoudhary.com/docs">Docs</a>
+  <a href="https://multiverse-ui.dhirenderchoudhary.com/docs">Docs</a> ·
+  <a href="https://www.npmjs.com/package/@multiverse-ui/react">npm</a>
 </p>
 
 [![Web Sling, Stone Gauntlet, and Storm Hammer in the Multiverse UI gallery](docs/gallery.png)](https://multiverse-ui.dhirenderchoudhary.com/)
 
 I built Multiverse UI to bring comic book physics to React. In the [gallery](https://multiverse-ui.dhirenderchoudhary.com/), drag a stone into the gauntlet. Select **Add all** to fill the remaining slots, then **Snap**.
 
-As you scroll, the filters stay at the top. Switch universes without losing your place, or click a component name to open its preview.
+Choose from 77 React components, 41 powers, and 58 animated SVG words. Switch between Marvel, DC, and Anime without losing your place in the gallery.
 
 ## Add the Stone Gauntlet
 
@@ -45,7 +46,7 @@ export default function Gauntlet() {
 }
 ```
 
-Try the 77 controls and 41 powers in the [playground](https://multiverse-ui.dhirenderchoudhary.com/playground). Adjust the motion and colors, then select **Copy code**.
+Try the [Stone Gauntlet in the playground](https://multiverse-ui.dhirenderchoudhary.com/playground?component=stone-gauntlet&power=cosmic-infinity). Adjust the motion and colors, then select **Copy code** or **Copy prompt**.
 
 ## Run the gallery locally
 
